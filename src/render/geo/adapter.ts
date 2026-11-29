@@ -7,6 +7,7 @@ import type { WorldData, WorldRoad } from '../../world/types';
 import type { Obstacle } from '../worldGeometry';
 import type { WorldAdapter, RenderPlace, PedestrianRoute } from './types';
 import type { GeoCollisionWorld } from './collision';
+import { createWalkRoutePlanner } from './pedestrianPath';
 import type { RoadIndex } from './roadIndex';
 
 const LEGACY_BOUNDS = { minX: -245, maxX: 255, minZ: -235, maxZ: 185 };
@@ -88,6 +89,7 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     maxZ: bounds.maxZ - 8,
   });
   const pedestrianCache = new Map<string, [number, number]>();
+  const scheduledPedestrianCache = new Map<string, [number, number]>();
 
   // Footways, paths and pedestrian streets are walkable across their width,
   // so their users stay near the centreline. Vehicle roads put walkers on the
@@ -137,12 +139,23 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     return collision.resolve(px, pz, 0.45);
   };
 
-  const placePedestrian = (x: number, z: number): [number, number] => {
+  const placePedestrianAt = (
+    x: number,
+    z: number,
+    maxDistance: number,
+    allowCarriageway: boolean,
+    cache: Map<string, [number, number]>,
+  ): [number, number] => {
     const [cx, cz] = clamp(x, z);
     const key = `${cx.toFixed(1)}:${cz.toFixed(1)}`;
-    const cached = pedestrianCache.get(key);
+    const cached = cache.get(key);
     if (cached) return cached;
-    const hit = roads.nearest(cx, cz, 32);
+    const hit = roads.nearest(
+      cx,
+      cz,
+      maxDistance,
+      allowCarriageway ? (road) => !road.tunnel : undefined,
+    );
     let resolved: [number, number] | null = null;
     if (hit) {
       const offset = pedestrianOffset(hit.road);
@@ -153,13 +166,23 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
         resolved = safeSidewalkPoint(px, pz);
         if (resolved) break;
       }
+      // A scheduled place can sit in a block whose pavements are occupied by
+      // frontage. Its named NPC still belongs on the street, so use the safe
+      // carriageway rather than leaving the body at an off-road place anchor.
+      if (!resolved && allowCarriageway) resolved = safeSidewalkPoint(hit.x, hit.z);
     }
     let [px, pz] = resolved ?? collision.resolve(cx, cz, 0.45);
     [px, pz] = clamp(px, pz);
-    if (pedestrianCache.size > 4000) pedestrianCache.clear();
-    pedestrianCache.set(key, [px, pz]);
+    if (cache.size > 4000) cache.clear();
+    cache.set(key, [px, pz]);
     return [px, pz];
   };
+
+  const placePedestrian = (x: number, z: number): [number, number] =>
+    placePedestrianAt(x, z, 32, false, pedestrianCache);
+
+  const placeNamedPedestrian = (x: number, z: number): [number, number] =>
+    placePedestrianAt(x, z, 160, true, scheduledPedestrianCache);
 
   const sidewalkRoute = (x: number, z: number, length: number): PedestrianRoute | null => {
     const hit = roads.nearest(x, z, 36);
@@ -215,6 +238,13 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     }
     return { ax: rax, az: raz, bx: rbx, bz: rbz };
   };
+
+  const walkRoute = createWalkRoutePlanner({
+    roads: world.roads,
+    collision,
+    clamp,
+    offsetFor: pedestrianOffset,
+  });
 
   const resolveCamera = (
     from: [number, number, number],
@@ -302,7 +332,9 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
       return mapLegacy(pos);
     },
     placePedestrian,
+    placeNamedPedestrian,
     sidewalkRoute,
+    walkRoute,
     resolveCamera,
   };
 }

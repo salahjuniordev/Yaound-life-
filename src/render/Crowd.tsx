@@ -15,6 +15,10 @@ import { crowdBuildFor, type CrowdBuild } from './crowdLooks';
 import type { DistrictId } from '../sim/types';
 import type { PedestrianRoute, WorldAdapter } from './geo/types';
 
+function placeScheduled(world: WorldAdapter, x: number, z: number): [number, number] {
+  return world.placeNamedPedestrian ? world.placeNamedPedestrian(x, z) : world.placePedestrian(x, z);
+}
+
 interface BodyMetrics {
   legLen: number;
   torsoLen: number;
@@ -45,6 +49,10 @@ interface Person {
   moving: boolean;
   heading: number;
   route: PedestrianRoute | null;
+  /** Named-NPC road route and the target it was planned for. */
+  path: Array<[number, number]> | null;
+  pathIndex: number;
+  targetKey: string;
   named?: boolean;
 }
 
@@ -280,7 +288,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
         const np = npcPositionFor(npc, minute);
         if (world.mode === 'geographic' && np.district !== playerDistrict) continue;
         const mapped = world.toWorldPosition(np.district, np.pos);
-        const placed = world.placePedestrian(mapped[0], mapped[1]);
+        const placed = placeScheduled(world, mapped[0], mapped[1]);
         const look = CAST_LOOKS[npc.id];
         const build = crowdBuildFor(npc.id);
         persons.push({
@@ -299,6 +307,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           moving: false,
           heading: 0,
           route: null,
+          path: null,
+          pathIndex: 0,
+          targetKey: '',
           named: true,
         });
       }
@@ -322,6 +333,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           moving: Boolean(route) && m.moving,
           heading: 0,
           route,
+          path: null,
+          pathIndex: 0,
+          targetKey: '',
         });
       }
       peopleRef.current = persons.slice(0, capacity);
@@ -415,34 +429,105 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
         if (npc) {
           const target = npcPositionFor(npc, minute);
           if (world.mode === 'geographic' && target.district !== playerDistrict) hidden = true;
-          const mapped = world.toWorldPosition(target.district, target.pos);
+          const anchor = world.toWorldPosition(target.district, target.pos);
+          const mapped = placeScheduled(world, anchor[0], anchor[1]);
           const smooth = smoothPosRef.current.get(p.id) ?? { x: mapped[0], z: mapped[1] };
           const dx = mapped[0] - smooth.x;
           const dz = mapped[1] - smooth.z;
           const d = Math.hypot(dx, dz);
-          if (d > 14) {
-            // A schedule change across the district should not teleport the
-            // visible body through every wall in between.
-            smooth.x = mapped[0];
-            smooth.z = mapped[1];
-            p.moving = false;
-          } else if (d > 0.35) {
-            const step = Math.min(d, 4.5 * dtc);
-            const nx = smooth.x + (dx / d) * step;
-            const nz = smooth.z + (dz / d) * step;
-            const [rx, rz] = world.collide(nx, nz, 0.36);
-            if (Math.hypot(rx - nx, rz - nz) > 0.28) {
+          const targetKey = `${target.district}:${mapped[0].toFixed(2)}:${mapped[1].toFixed(2)}`;
+          if (targetKey !== p.targetKey) {
+            p.targetKey = targetKey;
+            p.path = null;
+            p.pathIndex = 0;
+            if (!hidden && d > 0.5 && world.walkRoute) {
+              const path = world.walkRoute(smooth.x, smooth.z, mapped[0], mapped[1]);
+              if (path && path.length >= 2) {
+                p.path = path;
+                p.pathIndex = 0;
+              }
+            }
+          }
+
+          let pathBlocked = false;
+          if (p.path && p.path.length >= 2) {
+            let travel = 4.5 * dtc;
+            let nx = smooth.x;
+            let nz = smooth.z;
+            while (travel > 1e-4) {
+              while (p.pathIndex < p.path.length) {
+                const next = p.path[p.pathIndex];
+                if (Math.hypot(next[0] - nx, next[1] - nz) > 0.15) break;
+                p.pathIndex += 1;
+              }
+              if (p.pathIndex >= p.path.length) break;
+              const next = p.path[p.pathIndex];
+              const stepX = next[0] - nx;
+              const stepZ = next[1] - nz;
+              const stepLength = Math.hypot(stepX, stepZ);
+              if (stepLength < 1e-4) {
+                p.pathIndex += 1;
+                continue;
+              }
+              const step = Math.min(travel, stepLength);
+              const tx = nx + (stepX / stepLength) * step;
+              const tz = nz + (stepZ / stepLength) * step;
+              const [rx, rz] = world.collide(tx, tz, 0.36);
+              if (Math.hypot(rx - tx, rz - tz) > 0.3) {
+                pathBlocked = true;
+                break;
+              }
+              nx = rx;
+              nz = rz;
+              travel -= step;
+              p.heading = Math.atan2(-stepX, -stepZ);
+              if (step >= stepLength - 1e-4) p.pathIndex += 1;
+            }
+            if (!pathBlocked) {
+              smooth.x = nx;
+              smooth.z = nz;
+              if (p.pathIndex >= p.path.length || Math.hypot(mapped[0] - nx, mapped[1] - nz) <= 0.25) {
+                smooth.x = mapped[0];
+                smooth.z = mapped[1];
+                p.path = null;
+                p.moving = false;
+              } else {
+                p.moving = true;
+              }
+            } else {
+              p.path = null;
+              p.pathIndex = 0;
+            }
+          }
+
+          if (!p.path) {
+            const remainingX = mapped[0] - smooth.x;
+            const remainingZ = mapped[1] - smooth.z;
+            const remaining = Math.hypot(remainingX, remainingZ);
+            if (remaining > 14) {
+              // Fall back only when the road graph has no usable route between
+              // the two scheduled places.
               smooth.x = mapped[0];
               smooth.z = mapped[1];
               p.moving = false;
+            } else if (remaining > 0.35) {
+              const step = Math.min(remaining, 4.5 * dtc);
+              const nx = smooth.x + (remainingX / remaining) * step;
+              const nz = smooth.z + (remainingZ / remaining) * step;
+              const [rx, rz] = world.collide(nx, nz, 0.36);
+              if (Math.hypot(rx - nx, rz - nz) > 0.28) {
+                smooth.x = mapped[0];
+                smooth.z = mapped[1];
+                p.moving = false;
+              } else {
+                smooth.x = rx;
+                smooth.z = rz;
+                p.moving = true;
+                p.heading = Math.atan2(-remainingX, -remainingZ);
+              }
             } else {
-              smooth.x = rx;
-              smooth.z = rz;
-              p.moving = true;
-              p.heading = Math.atan2(-dx, -dz);
+              p.moving = false;
             }
-          } else {
-            p.moving = false;
           }
           smoothPosRef.current.set(p.id, smooth);
           x = smooth.x;

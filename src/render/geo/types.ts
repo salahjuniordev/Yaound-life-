@@ -29,8 +29,12 @@ export interface WorldAdapter {
   crowdRadius: (district: DistrictId) => number;
   toWorldPosition: (district: DistrictId, pos: [number, number]) => [number, number];
   placePedestrian: (x: number, z: number) => [number, number];
+  /** Places a named NPC schedule target on a pavement or, if blocked, the street. */
+  placeNamedPedestrian?: (x: number, z: number) => [number, number];
   /** A short sidewalk-following patrol between two collision-safe points. */
   sidewalkRoute?: (x: number, z: number, length: number) => PedestrianRoute | null;
+  /** A road-following route between two named-NPC schedule points. */
+  walkRoute?: (fromX: number, fromZ: number, toX: number, toZ: number) => Array<[number, number]> | null;
   /** Pulls the third-person camera in before terrain or a building blocks it. */
   resolveCamera?: (from: [number, number, number], to: [number, number, number]) => [number, number, number];
 }
