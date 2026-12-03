@@ -233,9 +233,19 @@ export function createWalkRoutePlanner(options: PlannerOptions): (
   };
 
   return (fromX, fromZ, toX, toZ) => {
+    // Some real places (museum gardens, trailheads, viewpoints) sit on a short
+    // disconnected footpath or plaza that is absent from the road graph. A safe
+    // direct leg keeps the NPC walking instead of teleporting across that gap.
+    const shortDirect = (): WalkPoint[] | null => {
+      if (distance(fromX, fromZ, toX, toZ) > 40) return null;
+      return sanitize([
+        [fromX, fromZ],
+        [toX, toZ],
+      ]);
+    };
     const start = snap(fromX, fromZ);
     const end = snap(toX, toZ);
-    if (!start || !end) return null;
+    if (!start || !end) return shortDirect();
 
     const startCoord: WalkPoint = [start.x, start.z];
     const endCoord: WalkPoint = [end.x, end.z];
@@ -313,7 +323,7 @@ export function createWalkRoutePlanner(options: PlannerOptions): (
         open.push({ id: neighbor.to, f: tentative + heuristic(neighbor.to) });
       }
     }
-    if (!found) return null;
+    if (!found) return shortDirect();
 
     const ids: string[] = [END];
     let cursor = END;
@@ -339,7 +349,7 @@ export function createWalkRoutePlanner(options: PlannerOptions): (
       centerPoints.push(coord);
       centerRoads.push(road);
     }
-    if (centerPoints.length < 2) return null;
+    if (centerPoints.length < 2) return shortDirect();
 
     const candidates: Array<{ route: WalkPoint[]; connector: number }> = [];
     for (const side of [1, -1]) {
@@ -356,7 +366,7 @@ export function createWalkRoutePlanner(options: PlannerOptions): (
     // down the carriageway is still preferable to walking through buildings.
     const center = sanitize(dedupe([[fromX, fromZ], ...centerPoints, [toX, toZ]]));
     if (center) candidates.push({ route: center, connector: Infinity });
-    if (candidates.length === 0) return null;
+    if (candidates.length === 0) return shortDirect();
     candidates.sort((a, b) => a.connector - b.connector || a.route.length - b.route.length);
     return candidates[0].route;
   };

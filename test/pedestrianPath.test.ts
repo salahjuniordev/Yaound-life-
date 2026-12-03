@@ -157,6 +157,40 @@ test('named NPC walk routes are null when no road is in reach', () => {
   assert.equal(adapter.walkRoute?.(5000, 5000, 4000, 4000), null);
 });
 
+test('named NPC routes bridge a short disconnected footpath gap directly', () => {
+  const roads = [
+    road({ id: 'west', points: [[50, -100], [50, -150]], nodeIds: [40, 41] }),
+    road({ id: 'east', points: [[74, -100], [74, -150]], nodeIds: [42, 43] }),
+  ];
+  const collision = new GeoCollisionWorld();
+  const adapter = createGeoAdapter({
+    world: world(roads),
+    collision,
+    roads: new RoadIndex(roads),
+    terrainHeight: () => 0,
+  });
+  const route: Array<[number, number]> | null = adapter.walkRoute?.(50, -125, 74, -125) ?? null;
+  assert.ok(route, 'a safe short gap should keep the NPC walking');
+  assert.equal(route!.length, 2);
+  assert.ok(Math.abs(route![0][0] - 50) < 0.1);
+  assert.ok(Math.abs(route![1][0] - 74) < 0.1);
+  assert.equal(collision.nearBuilding(62, -125, 0.2), false);
+});
+
+test('named NPC routes do not invent long off-road shortcuts', () => {
+  const roads = [
+    road({ id: 'west', points: [[50, -100], [50, -150]], nodeIds: [40, 41] }),
+    road({ id: 'east', points: [[150, -100], [150, -150]], nodeIds: [42, 43] }),
+  ];
+  const adapter = createGeoAdapter({
+    world: world(roads),
+    collision: new GeoCollisionWorld(),
+    roads: new RoadIndex(roads),
+    terrainHeight: () => 0,
+  });
+  assert.equal(adapter.walkRoute?.(50, -125, 150, -125), null);
+});
+
 test('named NPC schedule anchors snap onto a street from beyond the crowd radius', () => {
   const roads = [road({ points: [[0, -100], [200, -100]], nodeIds: [1, 2] })];
   const collision = new GeoCollisionWorld();
