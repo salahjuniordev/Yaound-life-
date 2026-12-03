@@ -532,10 +532,11 @@ the one review-driven fix. The world pack was not regenerated:
   compound walls, balconies, vendor tables, taxis/motos, painted commerce and
   utility lines plausible for Nlongkak and avoids folklore caricature. A named
   local Cameroonian cultural review is still outstanding, so M8 remains partial.
-- No world-pack files, gameplay IDs or save data changed. Compound walls and
-  gates are visual-only: there are no collision volumes yet, and balconies are
-  facade geometry rather than enterable floors. No live-browser visual check or
-  real-device performance/offline check was performed.
+- No world-pack files, gameplay IDs or save data changed. Compound wall panels
+  now add low-cost circle colliders, while gate leaves remain visual-only and
+  passable; balconies are facade geometry rather than enterable floors. No
+  live-browser visual check or real-device performance/offline check was
+  performed.
 
 ## Previous round: OSM bridge decks and walkable bridge heights
 
@@ -557,9 +558,9 @@ ribbons.
 - Added geometry and sampler tests in `test/geo.test.ts`. No gameplay IDs,
   world-pack format or save data changed.
 - This remains a visual/gameplay approximation: there is no hydraulic model,
-  underpass traversal, fall model or collision volume for the parapets, and the
-  deck uses a straight grade between bridge endpoints. It has not been checked
-  in a real browser.
+  underpass traversal or fall model. Parapets keep walkers horizontally inside
+  the deck, but the deck still uses a straight grade between bridge endpoints.
+  It has not been checked in a real browser.
 
 ## Earlier round: app shell, canvas sizing and roadside infrastructure
 
@@ -704,13 +705,14 @@ behind that baseline.
    Mesa/lavapipe Vulkan. Android Chrome still cannot be foregrounded, so the
    on-device canvas, input and screenshot evidence remain missing.
 9. **Bridge dressing is not fully physical.** The walkable height sampler
-   follows the deck and ramps, but parapets have no collision volumes and there
-   is no fall, underpass or hydraulic model. Bridge decks use a straight grade
-   between endpoints rather than a surveyed bridge profile.
-10. **Compound walls and balconies are visual only.** Compound wall panels and
-    gate leaves have no collision volumes, and balconies are facade geometry
-    rather than enterable floors. Both are capped LOD accents; vendor stands use
-    the existing circle-obstacle approximation.
+   follows the deck and ramps, and a horizontal parapet clamp keeps walkers on
+   the deck. There is still no fall, underpass or hydraulic model, and decks use
+   a straight grade between endpoints rather than a surveyed bridge profile.
+10. **Compound walls and balconies are only partly physical.** Compound wall
+    panels now add low-cost circle colliders, but gate leaves remain visual-only
+    and passable, and balconies are facade geometry rather than enterable floors.
+    Both are capped LOD accents; vendor stands use the existing circle-obstacle
+    approximation.
 11. **Parking bays are visually reviewed but not device-tested.** The slab has
     no collision volume; parked cars use the existing vehicle circle obstacles
     and are static. 18 bays/36 cars are placed at high quality after the road

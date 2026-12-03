@@ -1353,6 +1353,28 @@ export function chooseVehicle(road: WorldRoad, roll: number): VehicleKind {
   return 'private';
 }
 
+/**
+ * Compound walls are thin visual boxes without footprint colliders. A short
+ * chain of small circles follows each wall panel; the chain stops short of
+ * both ends so the open gate remains passable.
+ */
+export function compoundWallColliders(a: Point2, b: Point2): CircleObstacle[] {
+  const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (length < 0.2) return [];
+  const radius = 0.12;
+  const inset = Math.min(0.28, length * 0.3);
+  const start = inset;
+  const usable = Math.max(0, length - inset * 2);
+  const count = Math.max(1, Math.ceil(usable / 0.62));
+  const points: CircleObstacle[] = [];
+  for (let i = 0; i <= count; i++) {
+    const along = start + (usable * i) / count;
+    const t = along / length;
+    points.push({ x: a[0] + (b[0] - a[0]) * t, z: a[1] + (b[1] - a[1]) * t, r: radius });
+  }
+  return points;
+}
+
 export function buildPropsGeometry(
   chunkId: string,
   roads: WorldRoad[],
@@ -1806,6 +1828,7 @@ export function buildPropsGeometry(
       const y = Math.min(heightAt(hf, a[0], a[1]), heightAt(hf, b[0], b[1]), heightAt(hf, mx, mz)) + 0.03;
       builder.box(mx, y, mz, len + 0.06, 1.35, 0.18, wall, rotY);
       builder.box(mx, y + 1.35, mz, len + 0.08, 0.08, 0.26, cap, rotY);
+      obstacles.push(...compoundWallColliders(a, b));
     }
     for (const [px, pz] of [gapA, gapB]) {
       const y = heightAt(hf, px, pz) + 0.02;

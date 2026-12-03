@@ -71,8 +71,8 @@ and NPC placement. Shared OSM nodes connect ways across the network.
   `bridgeSurfaceAt` sampler feeds the player/crowd/camera height so the deck is
   walkable; the normal road ribbon remains underneath for continuity.
 - Tunnels are tagged but not cut into terrain and do not get a portal mesh.
-- Bridge parapets are visual only: there is no collision volume, fall model or
-  underpass traversal.
+- Bridge parapets keep walkers horizontally inside the deck; there is still no
+  fall model or underpass traversal.
 - Roundabouts follow the real circular geometry; no invented junction meshes are
   placed where OSM has none.
 - Road collision/query uses the road index, not the rendered ribbon.

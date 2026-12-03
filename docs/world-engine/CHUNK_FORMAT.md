@@ -104,8 +104,8 @@ Each chunk build decodes data once and creates:
   market POIs;
 - a capped compound-wall pass around selected small houses, with a road-facing
   gate opening, piers and a partly open leaf; candidates are checked against
-  buildings, roads and existing props before geometry is emitted. Compound
-  walls/gates and balconies are visual-only and add no collision volumes.
+  buildings, roads and existing props before geometry is emitted. Wall panels
+  add low-cost circle colliders; gate leaves and balconies remain visual-only.
 
 Global waterway ribbons are built once from `water/waterways.json` and follow
 their per-point DEM-derived levels. Quality changes remount the geo scene; low

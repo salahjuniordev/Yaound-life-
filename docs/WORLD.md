@@ -144,9 +144,9 @@ Every rendered feature carries provenance. Status values mean:
 - Real `marketplace` and `mall` POIs seed clustered stalls, produce mats and a market board before the rest of the prop budget is spent. Market clusters also place bounded vendor umbrellas and display tables; roadside vendor stands use the same prop budget. Shop signage is generated from building classification and a deterministic palette, not real shop names.
 - Selected small houses get a capped compound wall around the footprint, with a gate opening facing the nearest road, concrete piers and a partly open metal leaf. Placement checks building, road and prop clearance.
 - Player grounding uses loaded fine chunk heightfields and falls back to the coarse global field.
-- Building collision uses footprint push-out with a spatial grid. Trees, lamps, stalls, vendor stands, benches and vehicles add circular obstacles. Compound walls/gates and balconies are visual-only and add no collision volumes.
+- Building collision uses footprint push-out with a spatial grid. Trees, lamps, stalls, vendor stands, benches, vehicles and compound wall panels add circular obstacles. Gate leaves remain passable, balconies remain facade-only, and bridge parapets clamp walkers horizontally inside the deck.
 - Places are gameplay content. In geographic mode, places for the loaded district are deterministically mapped near real roads and are explicitly not presented as real business addresses.
-- NPCs whose schedules are outside the loaded geographic district are hidden. NPCs inside it are placed near walkable roads.
+- NPCs whose schedules are outside the loaded geographic district are hidden. NPCs inside it use named road/sidewalk routes, with a short collision-checked direct leg across disconnected place gaps.
 - Travel to another district switches to that district's registered pack. If a pack is missing or fails validation, the app falls back to the legacy procedural world.
 - Debug metrics: `?debug=world` or `localStorage.setItem('yaounde-world-debug', '1')` shows FPS, frame time, chunks, buildings, triangles, draw calls, geometries and textures.
 

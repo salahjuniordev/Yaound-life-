@@ -21,6 +21,7 @@ import {
   buildWaterGeometry,
   buildWaterwaysGeometry,
   chooseVehicle,
+  compoundWallColliders,
 } from '../src/render/geo/geometry.ts';
 import { createGeoAdapter } from '../src/render/geo/adapter.ts';
 import { BRIDGE_DECK_LIFT, bridgeDeckHalfWidth, bridgeSurfaceAt } from '../src/render/geo/bridges.ts';
@@ -775,6 +776,8 @@ test('geo compound walls add deterministic gated frontage detail within the cap'
   assert.ok(props.counts.compoundWalls <= COMPOUND_WALL_LIMITS.high);
   assert.equal(props.counts.compoundGates, props.counts.compoundWalls);
   assert.equal(low.counts.compoundWalls, 0);
+  assert.ok(props.obstacles.some((obstacle) => obstacle.r === 0.12), 'wall panels should add collision circles');
+  assert.ok(!low.obstacles.some((obstacle) => obstacle.r === 0.12), 'low quality has no wall colliders');
   assert.ok(props.geometry!.attributes.position.count > low.geometry!.attributes.position.count);
   assert.deepEqual(
     Array.from((props.geometry!.attributes.position as THREE.BufferAttribute).array),
@@ -783,6 +786,24 @@ test('geo compound walls add deterministic gated frontage detail within the cap'
   props.geometry!.dispose();
   low.geometry!.dispose();
   again.geometry!.dispose();
+});
+
+test('compound wall colliders follow the panels and leave their ends clear', () => {
+  const circles = compoundWallColliders([0, 0], [4, 0]);
+  assert.ok(circles.length >= 5);
+  for (let i = 0; i < circles.length; i++) {
+    const circle = circles[i];
+    assert.equal(circle.z, 0);
+    assert.ok(circle.x > 0.2 && circle.x < 3.8, `collider should stay inside the panel, got ${circle.x}`);
+    assert.equal(circle.r, 0.12);
+    if (i > 0) {
+      assert.ok(
+        Math.hypot(circle.x - circles[i - 1].x, circle.z - circles[i - 1].z) <= 0.63,
+        'wall colliders must overlap',
+      );
+    }
+  }
+  assert.deepEqual(compoundWallColliders([0, 0], [0.1, 0]), []);
 });
 
 test('geo road geometry adds drainage gutters and pavements on major roads', () => {

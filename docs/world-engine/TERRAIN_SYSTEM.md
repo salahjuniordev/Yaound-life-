@@ -72,5 +72,5 @@ generation; do not hard-code 713.3 in runtime code.
 - Buildings are grounded to terrain but not cut into slopes.
 - Bridge decks use a straight grade between endpoint samples; there is no
   surveyed bridge profile, hydraulic clearance, underpass traversal or fall
-  model, and parapets have no collision volumes.
+  model. Parapets clamp walkers horizontally inside the deck.
 - No erosion, vegetation masks or seasonal water changes.
