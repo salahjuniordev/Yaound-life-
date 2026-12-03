@@ -8,6 +8,7 @@ import { npcSchedulePosition } from '../src/data/places.ts';
 import { GeoCollisionWorld } from '../src/render/geo/collision.ts';
 import { RoadIndex } from '../src/render/geo/roadIndex.ts';
 import { createGeoAdapter } from '../src/render/geo/adapter.ts';
+import { bridgeDeckHalfWidth } from '../src/render/geo/bridges.ts';
 
 function field() {
   return createHeightfield(3, 3, 10, 0, -20, new Float32Array(9), 0, 0);
@@ -189,6 +190,30 @@ test('named NPC routes do not invent long off-road shortcuts', () => {
     terrainHeight: () => 0,
   });
   assert.equal(adapter.walkRoute?.(50, -125, 150, -125), null);
+});
+
+test('bridge parapets keep the player and pedestrians on the deck', () => {
+  const bridgeRoad = road({
+    id: 'deck',
+    bridge: true,
+    width: 6.5,
+    points: [[0, -100], [200, -100]],
+    nodeIds: [50, 51],
+  });
+  const half = bridgeDeckHalfWidth(bridgeRoad);
+  const adapter = createGeoAdapter({
+    world: world([bridgeRoad]),
+    collision: new GeoCollisionWorld(),
+    roads: new RoadIndex([bridgeRoad]),
+    terrainHeight: () => 0,
+  });
+  const [centerX, centerZ] = adapter.collide(100, -100, 0.42);
+  assert.equal(centerX, 100);
+  assert.equal(centerZ, -100);
+  const [edgeX, edgeZ] = adapter.collide(100, -100 + half - 0.1, 0.42);
+  assert.equal(edgeX, 100);
+  assert.ok(edgeZ <= -100 + half - 0.25 - 0.42 + 1e-6, `expected parapet clamp, got ${edgeZ}`);
+  assert.ok(edgeZ > -100 + 4, 'clamp should stay near the deck edge');
 });
 
 test('named NPC schedule anchors snap onto a street from beyond the crowd radius', () => {

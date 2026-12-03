@@ -8,6 +8,7 @@ import type { Obstacle } from '../worldGeometry';
 import type { WorldAdapter, RenderPlace, PedestrianRoute } from './types';
 import type { GeoCollisionWorld } from './collision';
 import { createWalkRoutePlanner } from './pedestrianPath';
+import { bridgeDeckAt } from './bridges';
 import type { RoadIndex } from './roadIndex';
 
 const LEGACY_BOUNDS = { minX: -245, maxX: 255, minZ: -235, maxZ: 185 };
@@ -246,6 +247,20 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     offsetFor: pedestrianOffset,
   });
 
+  const bridgeRoads = world.roads.filter((road) => road.bridge && !road.tunnel);
+  const keepOnBridge = (x: number, z: number, radius: number): [number, number] => {
+    const hit = bridgeDeckAt(bridgeRoads, x, z);
+    if (!hit || hit.distance < 1e-4) return [x, z];
+    // The rendered parapet's inner face sits 0.25 m inside the deck edge.
+    const limit = Math.max(0.05, hit.half - 0.25 - radius);
+    if (hit.distance <= limit) return [x, z];
+    const scale = limit / hit.distance;
+    return [
+      hit.centerX + (x - hit.centerX) * scale,
+      hit.centerZ + (z - hit.centerZ) * scale,
+    ];
+  };
+
   const resolveCamera = (
     from: [number, number, number],
     to: [number, number, number],
@@ -321,7 +336,8 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     clamp,
     collide: (x, z, radius) => {
       const [cx, cz] = clamp(x, z);
-      return collision.resolve(cx, cz, radius);
+      const [rx, rz] = collision.resolve(cx, cz, radius);
+      return keepOnBridge(rx, rz, radius);
     },
     spawnForDistrict: () => spawn,
     zoneRadius: () => 850,

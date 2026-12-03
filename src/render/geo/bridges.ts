@@ -22,6 +22,55 @@ export function bridgeDeckHalfWidth(road: WorldRoad): number {
   return road.width / 2 + (FOOT_BRIDGE_CLASSES.has(road.roadClass) ? BRIDGE_FOOT_SHOULDER : BRIDGE_SHOULDER);
 }
 
+export interface BridgeDeckHit {
+  road: WorldRoad;
+  centerX: number;
+  centerZ: number;
+  distance: number;
+  half: number;
+}
+
+/**
+ * Returns the nearest bridge deck projection for a point inside the deck
+ * footprint. This is a horizontal probe only; the caller uses it to keep a
+ * walker clear of the parapet while the surface sampler provides the height.
+ */
+export function bridgeDeckAt(
+  roads: WorldRoad[],
+  x: number,
+  z: number,
+): BridgeDeckHit | null {
+  let best: BridgeDeckHit | null = null;
+  let bestDistanceSq = Infinity;
+
+  for (const road of roads) {
+    if (!road.bridge || road.tunnel || road.points.length < 2) continue;
+    const half = bridgeDeckHalfWidth(road);
+    const reachSq = half * half;
+
+    for (let i = 0; i < road.points.length - 1; i++) {
+      const [ax, az] = road.points[i];
+      const [bx, bz] = road.points[i + 1];
+      const dx = bx - ax;
+      const dz = bz - az;
+      const length = Math.hypot(dx, dz);
+      if (length < 0.1) continue;
+      const along = ((x - ax) * dx + (z - az) * dz) / length;
+      // Parapets only dress the deck segment, not the approach ramps.
+      if (along < 0 || along > length) continue;
+      const t = along / length;
+      const centerX = ax + dx * t;
+      const centerZ = az + dz * t;
+      const distanceSq = (x - centerX) * (x - centerX) + (z - centerZ) * (z - centerZ);
+      if (distanceSq > reachSq || distanceSq >= bestDistanceSq) continue;
+      bestDistanceSq = distanceSq;
+      best = { road, centerX, centerZ, distance: Math.sqrt(distanceSq), half };
+    }
+  }
+
+  return best;
+}
+
 /**
  * Returns the height of a walkable bridge deck/ramp at `(x, z)`, or `null`
  * when the point is outside every bridge corridor. The terrain height is
