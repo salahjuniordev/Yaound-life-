@@ -148,7 +148,7 @@ Every rendered feature carries provenance. Status values mean:
 - Places are gameplay content. In geographic mode, places for the loaded district are deterministically mapped near real roads and are explicitly not presented as real business addresses.
 - NPCs whose schedules are outside the loaded geographic district are hidden. NPCs inside it use named road/sidewalk routes, with a short collision-checked direct leg across disconnected place gaps.
 - Travel to another district switches to that district's registered pack. If a pack is missing or fails validation, the app falls back to the legacy procedural world.
-- Debug metrics: `?debug=world` or `localStorage.setItem('yaounde-world-debug', '1')` shows FPS, frame time, chunks, buildings, triangles, draw calls, geometries and textures.
+- Debug metrics: `?debug=world` or `localStorage.setItem('yaounde-world-debug', '1')` shows FPS, frame time, chunks, buildings, triangles, draw calls, geometries and textures, plus quality/device/GPU details. Its `copy diagnostics` button (or `window.__yaoundeDeviceDiagnostics` in the console) produces the JSON snapshot used for device acceptance.
 
 ## Known limitations
 

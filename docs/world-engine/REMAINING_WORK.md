@@ -45,7 +45,9 @@ claim, but they should not be scheduled as the next build task.
    screenshots, input, real-device low/mid/high FPS, Settings
    download/cancel/remove and offline reload. Named local Cameroonian cultural
    review of gates, balconies, market dressing, vendor tables, signage,
-   vehicles and bridge parapets. Do them later; do not claim them done.
+   vehicles and bridge parapets. Use `DEVICE_ACCEPTANCE.md` and the debug
+   overlay's copy-diagnostics action for the evidence. Do them later; do not
+   claim them done.
 
 The Mesa run is real WebGL evidence, but it is **not** Android Chrome or
 real-device performance evidence.

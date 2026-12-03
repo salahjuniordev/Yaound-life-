@@ -1212,7 +1212,25 @@ textarea::placeholder {
   font-family: ui-monospace, monospace;
   font-size: 10px;
   line-height: 1.35;
+  max-width: min(420px, calc(100vw - 24px));
+  word-break: break-word;
   pointer-events: none;
+}
+
+.world-metrics-gpu {
+  opacity: 0.78;
+}
+
+.world-metrics-copy {
+  align-self: flex-start;
+  margin-top: 3px;
+  padding: 3px 7px;
+  border: 1px solid rgba(216, 231, 201, 0.35);
+  border-radius: 6px;
+  background: rgba(216, 231, 201, 0.1);
+  color: inherit;
+  font: inherit;
+  pointer-events: auto;
 }
 
 .world-offline {

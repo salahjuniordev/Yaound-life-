@@ -677,8 +677,9 @@ behind that baseline.
    DEM; there is no flow simulation, flooding or channel carving beyond the
    rendered ribbon. The six OSM bridge ways now get decks and ramps, but bridge
    hydraulics are not modelled.
-3. **Real-device performance is unmeasured.** The overlay and budgets exist, but
-   no low-end Android numbers are recorded. Chromium + Mesa produced live WebGL
+3. **Real-device performance is unmeasured.** The overlay and budgets exist, and
+   it now captures the tier, device, GPU and copyable JSON diagnostics, but no
+   low-end Android numbers are recorded. Chromium + Mesa produced live WebGL
    frames (about 4.0 FPS at 736,857 rendered triangles and 92 draw calls after
    the road fix), but this is software rendering, not device evidence.
 4. **All nine districts have packs; acceptance is incomplete.** The Phase 5
