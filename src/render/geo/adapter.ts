@@ -140,23 +140,28 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
     return collision.resolve(px, pz, 0.45);
   };
 
+  // Anonymous crowd anchors are scattered across the whole district, not just
+  // the pavement. Search wider for a street before accepting an off-road point;
+  // the rescue distance covers the full crowd radius in every registered pack.
+  const PEDESTRIAN_RESCUE_DISTANCE = 260;
   const placePedestrianAt = (
     x: number,
     z: number,
     maxDistance: number,
-    allowCarriageway: boolean,
     cache: Map<string, [number, number]>,
   ): [number, number] => {
-    const [cx, cz] = clamp(x, z);
+    // Crowd anchors may sit outside the playable margin. Clamp them to the
+    // pack bounds, not the player's inner safe margin, or a road at the edge
+    // would be pushed back off the street.
+    const [cx, cz] = clampToBounds(x, z, bounds);
     const key = `${cx.toFixed(1)}:${cz.toFixed(1)}`;
     const cached = cache.get(key);
     if (cached) return cached;
-    const hit = roads.nearest(
-      cx,
-      cz,
-      maxDistance,
-      allowCarriageway ? (road) => !road.tunnel : undefined,
-    );
+    const accept = (road: WorldRoad): boolean => !road.tunnel;
+    let hit = roads.nearest(cx, cz, maxDistance, accept);
+    if (!hit && maxDistance < PEDESTRIAN_RESCUE_DISTANCE) {
+      hit = roads.nearest(cx, cz, PEDESTRIAN_RESCUE_DISTANCE, accept);
+    }
     let resolved: [number, number] | null = null;
     if (hit) {
       const offset = pedestrianOffset(hit.road);
@@ -167,23 +172,27 @@ export function createGeoAdapter(options: GeoAdapterOptions): WorldAdapter {
         resolved = safeSidewalkPoint(px, pz);
         if (resolved) break;
       }
-      // A scheduled place can sit in a block whose pavements are occupied by
-      // frontage. Its named NPC still belongs on the street, so use the safe
-      // carriageway rather than leaving the body at an off-road place anchor.
-      if (!resolved && allowCarriageway) resolved = safeSidewalkPoint(hit.x, hit.z);
+      // A place or a crowd anchor can sit in a block whose pavements are
+      // occupied by frontage. Keep the body on the carriageway rather than
+      // leaving it in a courtyard or inside a building footprint. Resolve even
+      // if the centreline is tight, so an on-road fallback is always preferred
+      // to an arbitrary off-road point.
+      if (!resolved) {
+        resolved = collision.resolve(hit.x, hit.z, 0.45);
+      }
     }
     let [px, pz] = resolved ?? collision.resolve(cx, cz, 0.45);
-    [px, pz] = clamp(px, pz);
+    [px, pz] = clampToBounds(px, pz, bounds);
     if (cache.size > 4000) cache.clear();
     cache.set(key, [px, pz]);
     return [px, pz];
   };
 
   const placePedestrian = (x: number, z: number): [number, number] =>
-    placePedestrianAt(x, z, 32, false, pedestrianCache);
+    placePedestrianAt(x, z, 32, pedestrianCache);
 
   const placeNamedPedestrian = (x: number, z: number): [number, number] =>
-    placePedestrianAt(x, z, 160, true, scheduledPedestrianCache);
+    placePedestrianAt(x, z, 160, scheduledPedestrianCache);
 
   const sidewalkRoute = (x: number, z: number, length: number): PedestrianRoute | null => {
     const hit = roads.nearest(x, z, 36);

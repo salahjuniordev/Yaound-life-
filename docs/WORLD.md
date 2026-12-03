@@ -146,7 +146,7 @@ Every rendered feature carries provenance. Status values mean:
 - Player grounding uses loaded fine chunk heightfields and falls back to the coarse global field.
 - Building collision uses footprint push-out with a spatial grid. Trees, lamps, stalls, vendor stands, benches, vehicles and compound wall panels add circular obstacles. Gate leaves remain passable, balconies remain facade-only, and bridge parapets clamp walkers horizontally inside the deck.
 - Places are gameplay content. In geographic mode, places for the loaded district are deterministically mapped near real roads and are explicitly not presented as real business addresses.
-- NPCs whose schedules are outside the loaded geographic district are hidden. NPCs inside it use named road/sidewalk routes, with a short collision-checked direct leg across disconnected place gaps.
+- NPCs whose schedules are outside the loaded geographic district are hidden. Named NPCs use road/sidewalk routes, with a short collision-checked direct leg across disconnected place gaps. Anonymous crowd anchors snap to the nearest non-tunnel street (searching up to 260 m); if both pavements are blocked they use a collision-resolved carriageway point instead of an off-road courtyard.
 - Travel to another district switches to that district's registered pack. If a pack is missing or fails validation, the app falls back to the legacy procedural world.
 - Debug metrics: `?debug=world` or `localStorage.setItem('yaounde-world-debug', '1')` shows FPS, frame time, chunks, buildings, triangles, draw calls, geometries and textures, plus quality/device/GPU details. Its `copy diagnostics` button (or `window.__yaoundeDeviceDiagnostics` in the console) produces the JSON snapshot used for device acceptance.
 

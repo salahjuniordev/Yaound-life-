@@ -1,6 +1,6 @@
 # Implementation Progress
 
-Last updated: 2026-11-22
+Last updated: 2026-12-03
 
 ## Milestones
 
@@ -122,10 +122,10 @@ npm run world:validate
 Latest results:
 
 - `typecheck`: pass.
-- `npm test`: 254 pass, 0 fail.
+- `npm test`: 281 pass, 0 fail.
 - `build`: pass; generated `dist/app-shell.json` with 16 entries.
-- `size`: all budgets pass — JS 585,379 B gzip, CSS 8,701 B, HTML 1,812 B,
-  first load 595,892 B, world assets 17,805,627 B raw / 3,241,290 B gzip (509 files).
+- `size`: all budgets pass — JS 594,055 B gzip, CSS 8,783 B, HTML 1,812 B,
+  first load 604,650 B, world assets 17,805,627 B raw / 3,241,290 B gzip (509 files).
 - `world:validate`: pass for all nine registered packs.
 - Nlongkak production geometry after the road correction: 640,576 building,
   102,550 prop and 157,182 road triangles at high quality across 16 chunks.
@@ -133,7 +133,25 @@ Latest results:
   Nlongkak has had a renderer/WebGL review, and none has had a production
   visual/performance pass.
 
-## Latest round: character body and outfit pass
+## Latest round: street placement, collision detail and device capture
+
+- Named NPC schedule gaps up to 40 m now use a collision-checked direct leg when
+  the road graph is disconnected; every non-zero named schedule leg routes
+  across all nine packs in the regression test.
+- Bridge parapets now clamp walkers horizontally inside the deck. Compound wall
+  panels add low-cost circle colliders while gate openings remain passable.
+- Anonymous crowd anchors now search up to 260 m for a non-tunnel street, snap
+  to a pavement (or a collision-resolved carriageway point when pavements are
+  blocked), and clamp to pack bounds rather than the player's inner safe margin.
+  A new all-pack placement test checks 1,080 generated crowd positions.
+- The world-debug overlay now captures quality, device, GPU and render metrics
+  as copyable JSON through `window.__yaoundeDeviceDiagnostics`; the manual
+  capture checklist is in `DEVICE_ACCEPTANCE.md`.
+- Verification: 281/281 tests, typecheck, build, size budgets and
+  `world:validate` pass. Real-device, browser-visual and named cultural review
+  remain unverified.
+
+## Earlier round: character body and outfit pass
 
 The character creator now produces visibly different builds instead of applying
 a small uniform scale:

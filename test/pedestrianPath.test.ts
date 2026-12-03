@@ -216,6 +216,24 @@ test('bridge parapets keep the player and pedestrians on the deck', () => {
   assert.ok(edgeZ > -100 + 4, 'clamp should stay near the deck edge');
 });
 
+test('anonymous crowd anchors snap to a street instead of staying off-road', () => {
+  const roads = [
+    road({ id: 'far-street', points: [[0, -160], [0, -100]], width: 6.5, nodeIds: [70, 71] }),
+  ];
+  const adapter = createGeoAdapter({
+    world: world(roads),
+    collision: new GeoCollisionWorld(),
+    roads: new RoadIndex(roads),
+    terrainHeight: () => 0,
+  });
+  const placed = adapter.placePedestrian(0, -40);
+  assert.ok(Math.hypot(placed[0], placed[1] + 40) > 20, 'the anchor should move to the street');
+  const hit = new RoadIndex(roads).nearest(placed[0], placed[1], 20);
+  assert.ok(hit, 'the placed pedestrian should be near a road');
+  assert.equal(hit!.road.id, 'far-street');
+  assert.ok(hit!.distance <= 6.5 / 2 + 0.9 + 0.4);
+});
+
 test('named NPC schedule anchors snap onto a street from beyond the crowd radius', () => {
   const roads = [road({ points: [[0, -100], [200, -100]], nodeIds: [1, 2] })];
   const collision = new GeoCollisionWorld();
@@ -225,8 +243,6 @@ test('named NPC schedule anchors snap onto a street from beyond the crowd radius
     roads: new RoadIndex(roads),
     terrainHeight: () => 0,
   });
-  const ordinary = adapter.placePedestrian(100, -150);
-  assert.deepEqual(ordinary, [100, -150], 'normal crowd placement keeps its bounded search radius');
   const placed = adapter.placeNamedPedestrian?.(100, -150);
   assert.ok(placed, 'the adapter should expose scheduled placement');
   assert.ok(Math.abs(placed![1] + 100) < 6, `scheduled target should be on the road, got ${placed}`);
