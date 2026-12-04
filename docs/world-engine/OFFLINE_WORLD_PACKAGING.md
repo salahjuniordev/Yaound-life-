@@ -50,7 +50,10 @@ The selected pack is resolved from `world/registry.json` and the player's
 current district. All nine packs are registered, so the selector is visible.
 Removing offline data deletes only the selected pack's cache; a successful
 download cleanup keeps every version still present in the registry, including
-the other packs.
+the other packs. The status is scoped to the selected pack: cached files for
+Nlongkak or Mvog-Mbi cannot make an absent Bastos pack look like an update. A
+removed pack therefore returns to `Not downloaded`, and its cache is not
+recreated by the metadata refresh that follows the removal.
 
 Downloads use `src/pwa/worldCache.ts` with four concurrent requests, abort
 support and byte progress. Before downloading, it checks `navigator.storage`
@@ -74,9 +77,11 @@ failure is shown as a distinct error; it is not silently ignored.
 ## Service worker rules
 
 - World requests are cache-first, then network, then an explicit 503.
-- New network responses are written to the cache for the registry pack that
-  owns the request path. If the registry is unavailable, the worker falls back
-  to the legacy `world/v1` manifest and the active cache.
+- A successful network response extends an **existing** pack cache only. If the
+  pack cache was removed, the worker still serves the network response but does
+  not create the cache again. This prevents a Settings refresh after Remove
+  from resurrecting an empty pack. If the registry is unavailable, the worker
+  falls back to the legacy `world/v1` manifest and the active cache.
 - App-shell requests are cache-first. Installation precaches the generated
   `app-shell.json` list and refuses to activate without a cached HTML document;
   successful same-origin assets are also cached at runtime.
@@ -113,23 +118,24 @@ unsafe manifest paths, install rejection without a document, initial world
 precache, registry-driven pack precache, path-aware multi-pack runtime caching,
 offline cache fallback, missing-asset 503, version invalidation, corrupt
 manifests, legacy cache cleanup, multi-pack cleanup, resume, quota rejection,
-HTTP failure and abort behavior. `test/registry.test.ts` covers registry
+HTTP failure and abort behavior, including the removed-pack no-recreation
+regression and pack-scoped cache status. `test/registry.test.ts` covers registry
 validation, district selection, version/area compatibility, pack URLs and save
 round-trips; `test/geo.test.ts` covers a non-Nlongkak manifest anchor and builds
 finite geometry for every chunk in all nine registered packs.
 
-This is not a substitute for a real browser pass: service-worker installation
-timing, persistent-storage prompts, quota accounting and real network
-interruptions still need to be exercised on a device. Browser-based checks are
-deferred by product direction and remain unverified. A manual offline check is
-still required before release:
+A production-browser pass on 2026-12-04 used headless Chromium with Mesa
+llvmpipe Vulkan (CPU software rendering), a `411 x 760` mobile viewport and
+touch emulation. It booted the Nlongkak world, settled low/mid/high work sets,
+selected non-active Bastos, cancelled a partial download, completed it, removed
+it, confirmed the cache stayed deleted, downloaded it again, then reloaded
+online and reloaded again after the app server was shut down. The final shell
+cache was `yaounde-life-v8-d032ec237597`; the final world caches were Nlongkak,
+Mvog-Mbi and Bastos. Full measurements and limitations are in
+`DEVICE_ACCEPTANCE.md`.
 
-1. Load the app online once.
-2. Open Settings and download the world pack.
-3. Go offline and reload.
-4. Walk through the selected geographic district and confirm chunks load from
-   cache.
-5. Switch packs, download another pack and confirm the first remains
-   available.
-6. Update a pack and confirm its old cache is removed after success while the
-   other packs remain.
+This is not a physical-device pass. Service-worker installation timing, the real
+persistent-storage prompt, quota accounting, touch input, Android Chrome layout
+and hardware-GPU performance still need to be exercised on a device. The
+headless run reported `persisted: false`; it does not prove that the user-facing
+prompt is accepted or denied as expected.

@@ -2,9 +2,10 @@
 
 This document describes the real-geography world packs for Yaoundé Life. Every
 district now has a geographic pack; the procedural world remains available as an
-explicit fallback. The packs have automated pack/runtime validation, but they
-are not yet device/visual accepted. This is not a claim that the whole city is
-finished or that every pack has passed production review.
+explicit fallback. The packs have automated pack/runtime validation and a
+software-browser end-to-end pass, but they are not yet hardware-device or
+named-cultural accepted. This is not a claim that the whole city is finished or
+that every pack has passed production review.
 
 ## Current status
 
@@ -15,7 +16,7 @@ finished or that every pack has passed production review.
 - Rollback: Settings -> geographic-world toggle, `?world=legacy`, or localStorage key `yaounde-world-mode=legacy`.
 - Force preview: `?world=geo`.
 - The world packages are generated at build time and are loaded from the app origin. There is no runtime Overpass, geocoding, or map-tile dependency.
-- Offline: `public/sw.js` resolves `world/registry.json`, precaches the build-generated `app-shell.json` (HTML, hashed JS/CSS, manifest, fonts and icons), `world/registry.json`, and the initial files for registered packs flagged `precacheOnInstall` (Nlongkak and Mvog-Mbi). The other seven packs are registered for on-demand download. It then serves world assets cache-first from a versioned `yaounde-world-<version>` cache. Settings → Offline world lets the player choose any registered pack and downloads its full catalog with progress, cancel and quota handling. Removing a pack deletes only that pack's cache; cleanup preserves every version still listed in the registry. A completed download or removal invalidates the service worker's memoized world version so the next request uses the new cache immediately.
+- Offline: `public/sw.js` resolves `world/registry.json`, precaches the build-generated `app-shell.json` (HTML, hashed JS/CSS, manifest, fonts and icons), `world/registry.json`, and the initial files for registered packs flagged `precacheOnInstall` (Nlongkak and Mvog-Mbi). The other seven packs are registered for on-demand download. It then serves world assets cache-first from a versioned `yaounde-world-<version>` cache. Settings → Offline world lets the player choose any registered pack and downloads its full catalog with progress, cancel and quota handling. Removing a pack deletes only that pack's cache; cleanup preserves every version still listed in the registry. Runtime metadata requests extend an existing pack cache but never recreate a removed one, and the Settings status is scoped to the selected pack. A completed download or removal invalidates the service worker's memoized world version so the next request uses the new cache immediately.
 - Catalog sizes: Nlongkak 90 files / 5.39 MB; Mvog-Mbi 55 / 2.04 MB; Mokolo 40 / 1.35 MB; Bastos 55 / 2.00 MB; Ngoa-Ekelle 55 / 2.77 MB; Boulevard du 20 Mai 30 / 1.08 MB; Lac Municipal 55 / 1.17 MB; Mvan 55 / 1.21 MB; Mont Febe 55 / 0.71 MB. The full deployed tree is 509 files / 17,805,627 bytes raw / 3,241,290 bytes gzip.
 - Water: Nlongkak has 2 polygon water features plus 35 real OSM waterway centrelines; Mvog-Mbi has 5 water polygons and 18 waterway centrelines; Mokolo 1 and 15; Bastos 0 and 11; Ngoa-Ekelle 25 and 50; Boulevard du 20 Mai 17 and 7; Lac Municipal 5 and 7; Mvan 1 and 29; Mont Febe 0 and 2. All are rendered as terrain-following geometry.
 - Implementation suite: `docs/world-engine/` (architecture, data sources, coordinates, manifest, chunks, roads, terrain, buildings, offline packaging, licensing, budgets, progress, M8 review, remaining work).
@@ -153,11 +154,11 @@ Every rendered feature carries provenance. Status values mean:
 ## Known limitations
 
 - All nine gameplay districts now have geographic packs. The procedural fallback remains available but is no longer the default for a district with a valid pack.
-- All nine packs have automated pack/runtime/geometry validation. Only Nlongkak has had the internal renderer-only and Chromium + Mesa WebGL review; the other eight packs have not had a production visual, Android/device, offline/Settings or named local cultural review. Browser-based checks are deferred for now.
+- All nine packs have automated pack/runtime/geometry validation. A 2026-12-04 headless Chromium + Mesa (software Vulkan) pass exercised the live Nlongkak world at low/mid/high tiers and the full Bastos download/cancel/remove/redownload plus online and offline reload flow; the measured work sets were 191,348 / 565,233 / 769,131 triangles at 86 / 88 / 94 draw calls, about 4–5 FPS under CPU software rendering. This is browser regression evidence, not Android Chrome or hardware-GPU evidence. The other eight packs and the early-morning dark-shadow visual range still need a production visual and named local cultural review; physical-device performance, touch input, installation and the persistent-storage prompt remain open.
 - Building heights are mostly inferred from footprint area and tags; only tagged heights/levels are real.
-- Waterway ribbons use DEM-derived per-point heights; there is no flow, flooding or channel-carving simulation. OSM bridge decks use a straight grade between endpoints and have no hydraulic, underpass or parapet-collision model.
+- Waterway ribbons use DEM-derived per-point heights; there is no flow, flooding or channel-carving simulation. OSM bridge decks use a straight grade between endpoints; parapets clamp walkers horizontally inside the deck, but there is no hydraulic, fall or underpass traversal model.
 - There is no real-time traffic, routing, live closures, or live geocoding. Parked/waiting vehicles, market stalls, vendor umbrellas, produce and signage are deterministic visual dressing, not vendor registries, real shop names or traffic data.
-- Compound walls/gates and balcony slabs are bounded visual accents without collision volumes or enterable floors.
+- Compound walls add overlapping circle colliders at high/mid quality; gate leaves and balcony slabs remain visual-only and balconies are not enterable floors.
 - Drainage gutters, pavements and curbs are inferred from road class for visual detail; they are not mapped infrastructure and do not simulate flow or flooding.
 - Nlongkak has a boundary polygon from OSM; Mvog-Mbi, Mokolo, Bastos and Mvan use OSM relations to define their slices; Ngoa-Ekelle, Lac Municipal, Boulevard du 20 Mai and Mont Febe use point anchors. Their runtime district anchors are points, not official boundaries.
 - Fictional businesses and NPC schedules are designed gameplay content mapped into the real slice, not statements about real establishments. Boulevard du 20 Mai, Lac Municipal and Mont Febe now include designed civic, cafe/kiosk, lakeside and guesthouse/trail places and NPCs; these are gameplay locations, not real addresses.

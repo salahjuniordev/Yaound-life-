@@ -1,24 +1,26 @@
 # Remaining World-Engine Work
 
-Last updated: 2026-11-22
+Last updated: 2026-12-04
 
 Status: **M0–M7 complete; M8 partial; nine geographic packs registered
 (Nlongkak, Mvog-Mbi, Mokolo, Bastos, Ngoa-Ekelle, Boulevard du 20 Mai, Lac
 Municipal, Mvan and Mont Febe) with Phase 5 district coverage complete. All
 nine districts now meet the automated four-place/two-job/taxi/activity parity
 checks, including the Mvan transport-hub close-out.** The
-master brief defines no M9. Browser-based/device/cultural acceptance checks are
-deferred by product direction and remain unverified; they are not the active
-build goal. The remaining active build work is acceptance evidence, any future
-content polish, and the blocked Open Buildings production import. Nothing in
-this document is a claim that an unperformed check has passed.
+master brief defines no M9. A headless Chromium + Mesa software-browser pass
+now covers the Nlongkak quality tiers and the non-active offline
+download/cancel/remove/reload flow. Physical Android, hardware-GPU, remaining
+pack visual and named cultural checks remain unverified. The remaining active
+build work is acceptance evidence, any future content polish, and the blocked
+Open Buildings production import. Nothing in this document is a claim that an
+unperformed check has passed.
 
 ## M8 acceptance work — status
 
 These were the live-review/device/culture items parked while the remaining
-master-brief build audit proceeded. **Browser-based checks are now explicitly
-deferred by product direction.** The recorded gaps still prevent an M8-complete
-claim, but they should not be scheduled as the next build task.
+master-brief build audit proceeded. The automated software-browser checks have
+now run. The recorded hardware and cultural gaps still prevent an M8-complete
+claim.
 
 1. **Done 2026-11-16 — single-view WebGL frames.** A committed harness at
    `review/m8-single-view.html` / `review/m8-single-view.ts` renders the
@@ -41,16 +43,27 @@ claim, but they should not be scheduled as the next build task.
    geometry is 640,576 building + 102,550 prop + 157,182 road triangles at high
    quality. `M8_VISUAL_CULTURAL_REVIEW.md` records the frames, root causes and
    limits. The world pack, gameplay IDs and saves were not changed.
-4. **Deferred — external gates.** Actual Android Chrome on the SM-A716U:
-   screenshots, input, real-device low/mid/high FPS, Settings
-   download/cancel/remove and offline reload. Named local Cameroonian cultural
-   review of gates, balconies, market dressing, vendor tables, signage,
-   vehicles and bridge parapets. Use `DEVICE_ACCEPTANCE.md` and the debug
-   overlay's copy-diagnostics action for the evidence. Do them later; do not
-   claim them done.
+4. **Done 2026-12-04 — software-browser acceptance pass.** Production build
+   `d032ec237597` booted Nlongkak in headless Chromium + Mesa llvmpipe Vulkan
+   at a `411 x 760` mobile viewport. Low/mid/high settled at 191,348 /
+   565,233 / 769,131 triangles and 86 / 88 / 94 draw calls, about 4–5 FPS under
+   CPU software rendering. The non-active Bastos pack was partially downloaded
+   and cancelled, fully downloaded, removed without cache resurrection,
+   redownloaded, then reloaded online and offline after the app server stopped.
+   Two removal bugs were fixed. Details and limits are in
+   `DEVICE_ACCEPTANCE.md`.
+5. **Deferred — external hardware/cultural gates.** Actual Android Chrome on
+   the SM-A716U: screenshots, input, real-device low/mid/high FPS, installation,
+   persistent-storage prompt, Settings download/cancel/remove and offline
+   reload on hardware. Named local Cameroonian cultural review of gates,
+   balconies, market dressing, vendor tables, signage, vehicles and bridge
+   parapets. The software captures also show very deep early-morning building
+   shadows; this needs human visual triage. Use `DEVICE_ACCEPTANCE.md` and the
+   debug overlay's copy-diagnostics action for the evidence. Do not claim these
+   done.
 
-The Mesa run is real WebGL evidence, but it is **not** Android Chrome or
-real-device performance evidence.
+The Mesa run is real WebGL evidence, but it is **not** Android Chrome,
+hardware-GPU or real-device performance evidence.
 
 ## What remains to be built from the master brief
 
@@ -76,9 +89,10 @@ explicit missing asset category:
 | Feature flags and rollback | Built | Geographic world flag, per-district packs/legacy fallback and Settings control |
 | Parking areas / roadside transport | Built 2026-11-16 | 18 bays and 36 parked vehicles after the road correction; single-view WebGL parking frame reviewed; device appearance untested |
 
-M8 is still **partial** because the live/device/offline/cultural acceptance
-gates are not complete. See `M8_VISUAL_CULTURAL_REVIEW.md`. Browser-based
-checks are deferred and should not block continued pack work.
+M8 is still **partial** because the hardware-device, remaining-pack visual and
+cultural acceptance gates are not complete. See
+`M8_VISUAL_CULTURAL_REVIEW.md`. The software-browser checks passed; they do not
+replace hardware or human review.
 
 The renderer now clips the global road network per chunk instead of trusting
 the pack's midpoint ownership. This fixed the missing/buried spawn road and
@@ -223,19 +237,21 @@ code alone:
   integrity and district-coverage tests.
 - M8 geometry implementation, attribution/licensing, feature flag/rollback and
   size budgets.
-- Current verification (2026-11-22): typecheck pass, 254/254 tests, build pass,
-  all size budgets pass — JS 585,379 B gzip, first load 595,892 B, world assets
-  17,805,627 B raw / 3,241,290 B gzip across 509 files — and `world:validate`
-  passes for all nine packs.
+- Current verification (2026-12-04): typecheck pass, 283/283 tests, production
+  build pass, all size budgets pass — JS 594,268 B gzip, first load 604,864 B,
+  world assets 17,805,627 B raw / 3,241,290 B gzip across 509 files — and
+  `world:validate` passes for all nine packs.
 - Renderer-only visual review and internal cultural plausibility review.
-- Live-app Chromium + Mesa WebGL capture at Nlongkak and the market. No
-  equivalent visual/device review exists yet for the other eight packs.
+- Live-app Chromium + Mesa software WebGL captures at Nlongkak for low/mid/high
+  quality, the market and the full non-active offline flow. No equivalent
+  hardware/device review exists yet for the other eight packs.
 
 ## Exact next action
 
-1. Browser-based, Android/device and named cultural checks are deferred by
-   product direction. Do not schedule browser automation now and do not mark
-   M8 complete without later evidence.
+1. The automated software-browser pass is complete. Run the same checklist on
+   physical Android Chrome for touch, installation, persistent storage and
+   hardware performance; obtain a named cultural review and human visual triage
+   of the early-morning shadows. Do not mark M8 complete without that evidence.
 2. Phase 5 district coverage and the all-nine content parity checks are
    complete. Do not add or regenerate a pack without a concrete reason; if a new
    area is needed, use a per-area OSM/DEM config, `npm run world:acquire --

@@ -1,6 +1,6 @@
 # Implementation Progress
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 ## Milestones
 
@@ -14,8 +14,8 @@ Last updated: 2026-12-03
 | M5 — Chunking and rendering | Done | `ChunkLru` stable over-cap planning, streaming, near/far LOD, disposal, grounding, safe spawn, quality tiers |
 | M6 — Offline packaging | Done | `files.json`, `precache.json`, registry-aware versioned world caches, Settings pack download UI, progress/quota/cancel, multi-pack cleanup, service-worker and cache download tests |
 | M7 — Gameplay/district alignment | Done | Manifest-driven district adapter, safe spawn, NPC placement, POI anchors, travel alignment, save compatibility |
-| M8 — Visual/cultural/legal/perf | Partial | Waterway lines, six OSM bridge decks/parapets, market-stall clustering, painted shop signage, mixed vehicles, drainage/pavement detail, utility poles/cables/street signs, roadside shrubs, compound walls/gates, upper-floor balconies, vendor umbrellas/display tables, bounded parking bays with parked cars, architecture, lighting, attribution and budgets exist; an internal cultural review, a renderer-only geometry review and single-view WebGL frames for spawn, compound, balcony, market, bridge and parking are complete. The cross-chunk spawn road defect and the dark-gate framing finding are resolved. Android Chrome/device performance/offline checks and a named local Cameroonian cultural review remain |
-| Phase 5 — Geographic expansion | Infrastructure done; nine packs generated | District-keyed registry, manifest/version/area checks, generic adapter, multi-pack offline UI/cache cleanup, service-worker path-aware caching and save round-trips are tested. All nine district packs are registered; visual/device/offline/cultural acceptance remains open for every pack except Nlongkak's internal renderer/WebGL review |
+| M8 — Visual/cultural/legal/perf | Partial | Waterway lines, six OSM bridge decks/parapets, market-stall clustering, painted shop signage, mixed vehicles, drainage/pavement detail, utility poles/cables/street signs, roadside shrubs, compound walls/gates, upper-floor balconies, vendor umbrellas/display tables, bounded parking bays with parked cars, architecture, lighting, attribution and budgets exist; an internal cultural review, a renderer-only geometry review, single-view WebGL frames for spawn, compound, balcony, market, bridge and parking, and a headless Chromium + Mesa software-browser offline/quality pass are complete. The cross-chunk spawn road defect and the dark-gate framing finding are resolved. Android Chrome/device performance/input/offline checks, hardware-GPU memory evidence and a named local Cameroonian cultural review remain |
+| Phase 5 — Geographic expansion | Infrastructure done; nine packs generated | District-keyed registry, manifest/version/area checks, generic adapter, multi-pack offline UI/cache cleanup, service-worker path-aware caching and save round-trips are tested. All nine district packs are registered; the software-browser pass covered Nlongkak and a non-active Bastos download flow. Physical-device, hardware-GPU, remaining-pack visual and named cultural acceptance remain open |
 
 ## Current packs
 
@@ -133,7 +133,41 @@ Latest results:
   Nlongkak has had a renderer/WebGL review, and none has had a production
   visual/performance pass.
 
-## Latest round: street placement, collision detail and device capture
+## Latest round: software browser acceptance and offline removal fixes
+
+- A clean-profile headless Chromium run on 2026-12-04 used the production build
+  (`d032ec237597`) at a `411 x 760` mobile viewport with touch emulation and an
+  honest HeadlessChrome user agent. Mesa llvmpipe Vulkan means this was CPU
+  software rendering, not Android Chrome or a hardware GPU.
+- Nlongkak booted in geographic mode. The settled tiers measured:
+  low 5 chunks / 191,348 triangles / 86 draw calls / about 4.4 FPS;
+  mid 9 / 565,233 / 88 / about 4.0 FPS;
+  high 9 / 769,131 / 94 / about 4.8 FPS. All three were manually selected and
+  captured after the new working set loaded.
+- The non-active Bastos pack was selected while Nlongkak and Mvog-Mbi were
+  cached. A slowed download reached 5/55 files and was cancelled without losing
+  the partial cache; the retry completed at 1.9 MB; Remove deleted only Bastos
+  and returned the UI to `Not downloaded`; redownload completed again.
+- Online reload and offline reload after shutting down the app server both
+  reached the menu and rendered the Nlongkak world. Final shell cache
+  `yaounde-life-v8-d032ec237597` had 17 entries; Nlongkak, Mvog-Mbi and Bastos
+  world caches each had 56 entries (the first two intentionally partial).
+- Two removal bugs found by the pass are fixed: runtime world responses now
+  extend only an existing pack cache, so the post-Remove metadata refresh cannot
+  recreate the deleted cache; and offline status filters cache versions to the
+  selected pack, so another pack's cache no longer makes an absent pack appear
+  updatable.
+- The browser pass requested persistent storage but reported `persisted: false`
+  with about `8.67 MB` used and `10.75 GB` quota. The real prompt, Android touch
+  input, installation, hardware FPS and hardware memory remain unmeasured.
+- The clean quality captures show the settled geographic scene, but the
+  early-morning street canyon has very deep building shadows. This remains a
+  visual concern for human review; it is not claimed as visual acceptance.
+- Verification: 283/283 tests, typecheck, production build, all size budgets
+  and `world:validate` pass. Details and explicit limits are in
+  `DEVICE_ACCEPTANCE.md` and `OFFLINE_WORLD_PACKAGING.md`.
+
+## Previous round: street placement, collision detail and device capture
 
 - Named NPC schedule gaps up to 40 m now use a collision-checked direct leg when
   the road graph is disconnected; every non-zero named schedule leg routes
@@ -197,9 +231,9 @@ The career parity test now covers all nine districts; each has at least four
 non-taxi places, a taxi point, two jobs and an enterable/vendor/activity place.
 These are fictional gameplay locations mapped near existing roads, not claims
 about real businesses or addresses. No world-pack geometry, district ID,
-existing place ID or save-format change was made. Production visual,
-Android/device, offline/Settings and named cultural review remain deferred for
-all nine districts.
+existing place ID or save-format change was made. At that point production
+visual, Android/device, offline/Settings and named cultural review were still
+open for all nine districts.
 
 Verification: typecheck clean, 250/250 tests, build passes, all size budgets pass
 (JS 584,369 B gzip, first load 594,854 B, world assets 17,805,627 B raw /
@@ -229,8 +263,9 @@ content mapped near their real road slices:
   districts' minimum non-taxi place, taxi and job coverage. The named-NPC
   schedule test also covers Clarisse, Mireille and Tsala.
 - These are fictional gameplay locations mapped near real roads, not claims
-  about real business names or addresses. Production visual, Android/device,
-  offline/Settings and named cultural review remain deferred for all three.
+  about real business names or addresses. At that point production visual,
+  Android/device, offline/Settings and named cultural review were still open
+  for all three.
 
 Verification: typecheck clean, 248/248 tests pass, production build passes, all
 size budgets pass (JS 583,587 B gzip, first load 594,026 B, world assets
@@ -283,10 +318,10 @@ now registered, and the Bastos content pass now matches its existing employers:
 - The raw world-asset budget was raised from 12 MB to 24 MB for the nine-pack
   city tree; the gzip budget remains 6 MB. The deployed tree is 509 files /
   17,805,627 B raw / 3,241,290 B gzip.
-- Browser-based/device/offline/cultural checks remain deferred. The five new
-  packs and the earlier Mvog-Mbi, Mokolo and Bastos packs have not had
-  production visual, Android/device, Settings/offline or named cultural review;
-  do not describe any of them as device-accepted. M8 remains partial.
+- At that round, browser/device/offline/cultural checks had not run. The five
+  new packs and the earlier Mvog-Mbi, Mokolo and Bastos packs had not had
+  production visual, Android/device, Settings/offline or named cultural review.
+  M8 remains partial.
 
 Verification: typecheck clean, 241/241 tests pass, production build passes, all
 size budgets pass (JS 580,092 B gzip, first load 590,532 B), and
@@ -312,9 +347,10 @@ Bastos is now a real, separate geographic pack:
   checks iterate every registered pack. The production-loader geometry smoke
   test covers Mokolo and Bastos.
 - Existing pack data, gameplay district IDs, save format and renderer behavior
-  are unchanged. Bastos has not had visual, Android/device, offline or named
-  local cultural review, so it is not claimed device-playable. Browser-based
-  checks are deferred by product direction for now.
+  are unchanged. At that round Bastos had not had visual, Android/device,
+  offline or named local cultural review. The later software-browser pass
+  exercised its download/cancel/remove/redownload flow; hardware-device and
+  named cultural review remain open.
 
 ## Previous round: third geographic pack (Mokolo)
 
@@ -334,9 +370,9 @@ Mokolo is now a real, separate geographic pack:
   all three. Registry, runtime-loader, manifest, chunk and default-spawn checks now
   iterate every registered pack instead of only Mvog-Mbi.
 - Nlongkak and Mvog-Mbi pack data, gameplay district IDs, save format and
-  renderer behavior are unchanged. Mokolo has not had visual, Android/device,
-  offline or named local cultural review, so it is not claimed device-playable.
-  Browser-based checks are deferred by product direction for now.
+  renderer behavior are unchanged. At that round Mokolo had not had visual,
+  Android/device, offline or named local cultural review; those checks remain
+  open.
 - The all-pack runtime test now checks every gameplay place for each registered
   pack: it must be exposed, remain inside the pack bounds, stay clear of
   buildings and sit within 3.5 m of a walkable road. A production-loader
@@ -696,10 +732,12 @@ behind that baseline.
    rendered ribbon. The six OSM bridge ways now get decks and ramps, but bridge
    hydraulics are not modelled.
 3. **Real-device performance is unmeasured.** The overlay and budgets exist, and
-   it now captures the tier, device, GPU and copyable JSON diagnostics, but no
-   low-end Android numbers are recorded. Chromium + Mesa produced live WebGL
-   frames (about 4.0 FPS at 736,857 rendered triangles and 92 draw calls after
-   the road fix), but this is software rendering, not device evidence.
+   it captures the tier, device, GPU and copyable JSON diagnostics, but no
+   low-end Android numbers are recorded. The 2026-12-04 Chromium + Mesa pass
+   measured low/mid/high work sets of 191,348 / 565,233 / 769,131 triangles at
+   86 / 88 / 94 draw calls and about 4–5 FPS under CPU software rendering. This
+   is regression evidence, not Android or hardware-GPU evidence; high-tier
+   hardware memory, long-run stability and touch input remain unmeasured.
 4. **All nine districts have packs; acceptance is incomplete.** The Phase 5
    registry, loader, generic adapter and multi-pack offline plumbing are
    implemented and tested. Nlongkak has internal renderer/WebGL review; the
@@ -713,10 +751,13 @@ behind that baseline.
    gate/top, balcony, market, bridge top, parking and spawn ground/top; the
    grassy spawn and near-black gate findings are resolved. Android Chrome and
    the named local cultural review remain.
-6. **Offline browser behavior is only unit-tested.** The first-load shell gap
-   was found in a real cache audit and fixed, but a real install-then-offline
-   reload, Settings download/cancel/remove flow, persistent-storage prompt and
-   quota accounting still need a device pass.
+6. **Offline browser behavior has software-browser evidence but no device
+   pass.** The first-load shell gap was found in a real cache audit and fixed.
+   The 2026-12-04 headless run then exercised a partial cancel, full non-active
+   download, pack-scoped removal without cache resurrection, redownload, online
+   reload and server-shutdown offline reload. The real persistent-storage
+   prompt, actual Android installation, quota accounting and network
+   interruptions still need a device pass.
 7. **No automated visual regression test.** Geometry is tested numerically, not
    screenshot-tested.
 8. **The real-browser canvas fix is confirmed only under Chromium + Mesa.**
@@ -737,6 +778,12 @@ behind that baseline.
     and are static. 18 bays/36 cars are placed at high quality after the road
     correction; the single-view WebGL frame shows a marked bay with two cars,
     but no local reviewer or Android device has judged their placement.
+12. **Early-morning street shadows are very dark.** The clean low/mid/high
+    software captures show the road, crosswalk, façades and props, but the
+    spawn street canyon has near-black shadow areas at about 07:30–09:48 game
+    time. This has not been classified as a lighting, material, LOD or
+    software-renderer defect, and no human visual review or hardware capture
+    has accepted it.
 
 ## Save compatibility
 
@@ -747,9 +794,10 @@ deleted. Procedural fallback remains available through Settings,
 
 ## Next action
 
-1. Browser-based, Android/device and named cultural checks are deferred by
-   product direction. Do not schedule browser automation now and do not mark
-   M8 complete without later evidence.
+1. The automated software-browser pass is complete for Nlongkak and the
+   non-active offline flow. Run the same checklist on physical Android Chrome
+   for touch, installation, persistent storage and hardware performance; obtain
+   a named local cultural review. Do not mark M8 complete without that evidence.
 2. Phase 5 district coverage is complete. Do not regenerate a pack without a
    concrete reason; if a new area is needed, use a per-area OSM/DEM config,
    `npm run world:acquire -- ...`, then `world:validate`, and do not invent

@@ -327,6 +327,29 @@ with the repository gates:
   parked vehicles, 640,576 building triangles, 102,550 prop triangles and
   157,182 road triangles at high quality across 16 chunks.
 
+### Final software-browser pass — 2026-12-04
+
+The production build was exercised in headless Chromium 157 with a `411 x 760`
+mobile viewport, DPR `2.625` and touch emulation. Mesa llvmpipe Vulkan is a CPU
+software renderer, so these are browser regression measurements only:
+
+- low: 5 chunks, 191,348 triangles, 86 draw calls, about 4.4 FPS;
+- mid: 9 chunks, 565,233 triangles, 88 draw calls, about 4.0 FPS;
+- high: 9 chunks, 769,131 triangles, 94 draw calls, about 4.8 FPS.
+
+The same run tested the non-active Bastos pack while Nlongkak and Mvog-Mbi were
+cached: partial download at 5/55 files, cancel with the partial cache retained,
+full download, pack-scoped Remove back to `Not downloaded` with the Bastos cache
+gone, redownload, online reload and server-shutdown offline reload. Two removal
+defects were found and fixed: a Settings metadata refresh recreated the removed
+pack cache, and the status treated any other cached pack as a Bastos update.
+
+Clean game-only captures were made for all three quality tiers. They show the
+road, crosswalks, façades, props and far scenery, but the early-morning street
+canyon has very deep building shadows. This has not been accepted as a visual
+baseline and may be a lighting, material, LOD or software-renderer issue. The
+full measurements and physical-device checklist are in `DEVICE_ACCEPTANCE.md`.
+
 ## Remaining acceptance gates
 
 M8 must stay partial until all of these are done:
@@ -335,7 +358,10 @@ M8 must stay partial until all of these are done:
       frames captured under Chromium + Mesa at a mobile-emulated viewport;
       1400×1000 single-view compound, balcony, market, bridge and parking
       frames exist, and the spawn road and dark gate findings are resolved.
-      Desktop live-app and Android Chrome/device evidence are still absent;
+      The 2026-12-04 pass added clean low/mid/high tier captures and the full
+      offline flow under software rendering. Desktop, hardware-GPU and Android
+      Chrome/device evidence are still absent, and the early-morning shadows
+      remain unreviewed by a human;
 - [ ] actual Android Chrome/device visual and input review;
 - [ ] real-device FPS, draw-call/triangle and offline reload checks;
 - [ ] Settings download/cancel/remove and real offline reload on device;
@@ -348,6 +374,6 @@ M8 must stay partial until all of these are done:
 | --- | --- | --- |
 | Renderer-geometry visual review | Complete, with documented limits | Internal agent |
 | Internal cultural plausibility review | Complete, with documented limits | Internal agent |
-| Live-app/browser visual review | Partial: Chromium + Mesa; single-view WebGL frames complete, device absent | Internal agent |
+| Live-app/browser visual review | Partial: Chromium + Mesa software renderer; single-view and tier captures complete, device/hardware absent | Internal agent |
 | Android device visual/input review | Not performed | — |
 | Local Cameroonian cultural review | Not performed | — |
