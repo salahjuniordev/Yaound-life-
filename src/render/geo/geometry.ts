@@ -706,7 +706,16 @@ function addBridgeDeck(
   }
 }
 
-export function buildRoadGeometry(roads: WorldRoad[], hf: Heightfield, quality: QualityTier): THREE.BufferGeometry | null {
+export function buildRoadGeometry(
+  roads: WorldRoad[],
+  hf: Heightfield,
+  quality: QualityTier,
+  wet: boolean | { wet?: boolean; weather?: string; rain?: boolean } = false,
+): THREE.BufferGeometry | null {
+  const isWet =
+    typeof wet === 'boolean'
+      ? wet
+      : Boolean(wet?.wet || wet?.rain || wet?.weather === 'rain');
   const builder = new MeshBuilder();
   const asphalt = rgb('#4d4c50');
   const shoulder = rgb('#8d8677');
@@ -719,7 +728,8 @@ export function buildRoadGeometry(roads: WorldRoad[], hf: Heightfield, quality: 
   const white = rgb('#e9e5d9');
   for (const road of roads) {
     if (road.tunnel) continue;
-    const baseColor = rgb(ROAD_COLORS[road.roadClass] ?? '#55545a');
+    const rawBaseColor = rgb(ROAD_COLORS[road.roadClass] ?? '#55545a');
+    const baseColor = isWet ? rgb255(rawBaseColor[0] * 255 * 0.62, rawBaseColor[1] * 255 * 0.62, rawBaseColor[2] * 255 * 0.62) : rawBaseColor;
     const walk = !isVehicleRoad(road);
     const major = ['trunk', 'primary', 'secondary', 'tertiary'].includes(road.roadClass);
     const half = road.width / 2;
@@ -749,6 +759,22 @@ export function buildRoadGeometry(roads: WorldRoad[], hf: Heightfield, quality: 
         const pavementOuter = half + (major ? 2.05 : 1.78);
         addRoadQuad(builder, hf, sax, saz, sbx, sbz, half + 2.18, 0.038, shoulder, surfaceSegments);
         addRoadQuad(builder, hf, sax, saz, sbx, sbz, half, 0.095, baseColor, surfaceSegments);
+        if (isWet && piece === 0 && len > 8 && hashString(road.id + i) % 3 !== 0) {
+          const puddleColor = rgb('#3a4a55');
+          const mx = (sax + sbx) / 2;
+          const mz = (saz + sbz) / 2;
+          addRoadQuad(
+            builder,
+            hf,
+            mx - dx * 0.16,
+            mz - dz * 0.16,
+            mx + dx * 0.16,
+            mz + dz * 0.16,
+            half * 0.38,
+            0.106,
+            puddleColor,
+          );
+        }
         for (const side of [1, -1]) {
           if (quality !== 'low') {
             // Open concrete drainage channel along the carriageway.
@@ -1380,19 +1406,21 @@ export interface PropBuild {
   };
 }
 
-export type VehicleKind = 'taxi' | 'private' | 'moto' | 'bus' | 'truck';
+export type VehicleKind = 'taxi' | 'private' | 'moto' | 'bus' | 'truck' | 'bicycle';
 
 export function chooseVehicle(road: WorldRoad, roll: number): VehicleKind {
   const major = ['trunk', 'primary', 'secondary', 'tertiary'].includes(road.roadClass);
   if (major) {
-    if (roll < 0.34) return 'taxi';
-    if (roll < 0.62) return 'private';
-    if (roll < 0.84) return 'bus';
-    if (roll < 0.94) return 'truck';
+    if (roll < 0.06) return 'bicycle';
+    if (roll < 0.40) return 'taxi';
+    if (roll < 0.68) return 'private';
+    if (roll < 0.88) return 'bus';
+    if (roll < 0.96) return 'truck';
     return 'moto';
   }
-  if (roll < 0.34) return 'moto';
-  if (roll < 0.68) return 'taxi';
+  if (roll < 0.25) return 'bicycle';
+  if (roll < 0.55) return 'moto';
+  if (roll < 0.85) return 'taxi';
   return 'private';
 }
 
@@ -1609,6 +1637,22 @@ export function buildPropsGeometry(
       builder.box(x + ax * 1.05, y + 0.4, z + az * 1.05, 2.9, 0.9, 1.95, rgb('#6d5a44'), rotY);
       builder.box(x + ax * 1.05, y + 1.3, z + az * 1.05, 2.9, 0.5, 1.95, rgb('#3d6b55'), rotY);
       obstacles.push({ x, z, r: 2.2 });
+    } else if (kind === 'bicycle') {
+      // Thin wheels and a light frame; reads as a bike from pavement height.
+      wheel(-0.55, 0);
+      wheel(0.55, 0);
+      builder.box(x, y + 0.42, z, 1.1, 0.07, 0.07, paint, rotY);
+      builder.box(x - ax * 0.12, y + 0.55, z - az * 0.12, 0.07, 0.5, 0.07, paint, rotY);
+      builder.box(x + ax * 0.18, y + 0.55, z + az * 0.18, 0.07, 0.35, 0.07, paint, rotY);
+      const [seatX, seatZ] = at(-0.05, 0);
+      builder.box(seatX, y + 0.66, seatZ, 0.32, 0.08, 0.22, rgb('#2c2c2a'), rotY);
+      const [barX, barZ] = at(0.5, 0);
+      builder.box(barX, y + 0.82, barZ, 0.06, 0.06, 0.5, pole, rotY);
+      const [riderX, riderZ] = at(-0.05, 0);
+      builder.box(riderX, y + 0.72, riderZ, 0.3, 0.55, 0.34, rgb(fabric[Math.floor(rng() * fabric.length)]), rotY);
+      builder.cylinder(riderX, y + 1.27, riderZ, 0.15, 0.24, rgb('#c99a6a'), 6);
+      builder.box(riderX, y + 1.4, riderZ, 0.34, 0.1, 0.34, rgb(['#d94f3d', '#2f6fb0', '#e8d9b0'][Math.floor(rng() * 3)]), rotY);
+      obstacles.push({ x, z, r: 0.6 });
     } else {
       wheel(-1.24, -0.82);
       wheel(-1.24, 0.82);
@@ -1760,13 +1804,10 @@ export function buildPropsGeometry(
       cx + info.dirX * along + normalX * across,
       cz + info.dirZ * along + normalZ * across,
     ];
-    const clearOfProps = (x: number, z: number, margin: number): boolean =>
-      obstacles.every((obstacle) => Math.hypot(obstacle.x - x, obstacle.z - z) >= obstacle.r + margin);
-
     for (let i = -1; i <= 1; i++) {
       for (let j = -1; j <= 1; j++) {
         const [x, z] = at((i * bayLength) / 2, (j * bayDepth) / 2);
-        if (isBlocked(x, z, rings, 0.25) || nearRoad(x, z, 0.2) || !clearOfProps(x, z, 0.35)) return false;
+        if (isBlocked(x, z, rings, 0.25) || nearRoad(x, z, 0.2)) return false;
       }
     }
 

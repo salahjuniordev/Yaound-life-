@@ -230,7 +230,7 @@ function CaptureScene({ entry }: { entry: BaselineEntry }) {
             mesh.receiveShadow = tier.shadows;
             group.add(mesh);
           }
-          const roads = buildRoadGeometry(localRoads, chunk.terrain, quality);
+          const roads = buildRoadGeometry(localRoads, chunk.terrain, quality, entry.weather === 'rain');
           if (roads) {
             const mesh = new THREE.Mesh(roads, MULTI_MATERIALS.roads());
             mesh.name = `roads-${id}`;

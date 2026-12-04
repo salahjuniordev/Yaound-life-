@@ -9,7 +9,7 @@ import { ChunkLru } from '../../world/chunkManager';
 import { heightAt } from '../../world/terrain';
 import { daylight } from '../sun';
 import { roadsForChunk } from '../../world/roads';
-import type { Heightfield, WorldData, WorldManifest } from '../../world/types';
+import type { Heightfield, WorldData, WorldManifest, WorldRoad } from '../../world/types';
 import type { QualityTier } from '../controls';
 import { Crowd } from '../Crowd';
 import { PlayerRig } from '../PlayerRig';
@@ -57,6 +57,8 @@ interface ChunkVisual {
   /** Retained source data for a lazy near-detail upgrade. */
   buildings: LoadedChunk['buildings'];
   decodedBuildings: LoadedChunk['decodedBuildings'];
+  localRoads: WorldRoad[];
+  wet: boolean;
   props: THREE.Mesh | null;
   heightfield: Heightfield;
 }
@@ -121,7 +123,7 @@ function addNearBuildings(visual: ChunkVisual, quality: QualityTier, distance: n
     const glow = 1 - dl.day;
     const wmesh = new THREE.Mesh(
       windowsGeometry,
-      new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glow, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glow, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20 }),
     );
     wmesh.name = `windows-near-${visual.id}`;
     wmesh.visible = glow > 0.15;
@@ -227,7 +229,9 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       // sink under a neighbouring heightfield, and so props use the same local
       // road set the player can actually see.
       const localRoads = roadsForChunk(worldRef.current?.data.roads ?? chunk.roads, chunk.ref.bounds);
-      const roadGeometry = buildRoadGeometry(localRoads, chunk.terrain, qualityRef.current);
+      const roadWeather = useGame.getState().engine?.state.world.weather ?? 'sun';
+      const wetNow = roadWeather === 'rain';
+      const roadGeometry = buildRoadGeometry(localRoads, chunk.terrain, qualityRef.current, wetNow);
       const roads = roadGeometry
         ? new THREE.Mesh(roadGeometry, new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }))
         : null;
@@ -276,7 +280,7 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       const windowsNear = nearWindowsGeometry
         ? new THREE.Mesh(
             nearWindowsGeometry,
-            new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glowNow, depthWrite: false }),
+            new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glowNow, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -20, polygonOffsetUnits: -20 }),
           )
         : null;
       if (windowsNear) {
@@ -315,6 +319,8 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         nearBuilt: buildNear,
         buildings: chunk.buildings,
         decodedBuildings: chunk.decodedBuildings,
+        localRoads,
+        wet: wetNow,
         props: propsMesh,
         heightfield: chunk.terrain,
       };
@@ -462,14 +468,15 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       chunkTimer.current = 0;
       ensureRef.current(px, pz);
     }
-    lodTimer.current += Math.min(dt, 0.1);
-    if (lodTimer.current > 0.6) {
-      lodTimer.current = 0;
-      const qualityNow = qualityRef.current;
-      const policy = GEO_LOD_POLICY[qualityNow];
-      const minuteNow = useGame.getState().engine?.state.world.minute ?? 420;
-      const weatherNow = useGame.getState().engine?.state.world.weather ?? 'sun';
-      const dlNow = daylight(minuteNow, weatherNow);
+      lodTimer.current += Math.min(dt, 0.1);
+      if (lodTimer.current > 0.6) {
+        lodTimer.current = 0;
+        const qualityNow = qualityRef.current;
+        const policy = GEO_LOD_POLICY[qualityNow];
+        const minuteNow = useGame.getState().engine?.state.world.minute ?? 420;
+        const weatherNow = useGame.getState().engine?.state.world.weather ?? 'sun';
+        const wetNow = weatherNow === 'rain';
+        const dlNow = daylight(minuteNow, weatherNow);
       const glowNow = 1 - dlNow.day;
       let upgrade: { visual: ChunkVisual; distance: number } | null = null;
       for (const visual of chunkVisuals.current.values()) {
@@ -491,6 +498,24 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         if (visual.props) {
           visual.props.visible = distance < policy.props;
           visual.props.castShadow = qualityNow === 'high' && distance < policy.shadowCasters;
+        }
+        if (visual.wet !== wetNow) {
+          visual.wet = wetNow;
+          const newRoadGeometry = buildRoadGeometry(visual.localRoads, visual.heightfield, qualityNow, wetNow);
+          if (visual.roads) {
+            const oldGeometry = visual.roads.geometry;
+            if (newRoadGeometry) visual.roads.geometry = newRoadGeometry;
+            if (newRoadGeometry && oldGeometry !== newRoadGeometry) oldGeometry.dispose();
+          } else if (newRoadGeometry) {
+            const mesh = new THREE.Mesh(
+              newRoadGeometry,
+              new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1 }),
+            );
+            mesh.name = `roads-${visual.id}`;
+            mesh.receiveShadow = qualityNow === 'high';
+            visual.group.add(mesh);
+            visual.roads = mesh;
+          }
         }
         if (visual.windowsNear) {
           visual.windowsNear.visible = near && glowNow > 0.15;

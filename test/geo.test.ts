@@ -884,8 +884,8 @@ test('geo vehicles mix taxis, private cars, buses, trucks and motos by road clas
     majorKinds.add(chooseVehicle(road({ roadClass: 'primary' }), i / 100));
     minorKinds.add(chooseVehicle(road({ roadClass: 'residential' }), i / 100));
   }
-  assert.deepEqual([...majorKinds].sort(), ['bus', 'moto', 'private', 'taxi', 'truck']);
-  assert.deepEqual([...minorKinds].sort(), ['moto', 'private', 'taxi']);
+  assert.deepEqual([...majorKinds].sort(), ['bicycle', 'bus', 'moto', 'private', 'taxi', 'truck']);
+  assert.deepEqual([...minorKinds].sort(), ['bicycle', 'moto', 'private', 'taxi']);
 });
 
 test('every production pack builds finite geometry for every chunk', async () => {
