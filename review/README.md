@@ -222,6 +222,25 @@ npm run dev -- --port 3000
 node scripts/visual-palettes-report.mjs
 ```
 
+### CI visual regression check
+
+The committed sidecars are guarded by an automated check that runs in `npm test`
+(`test/visual-palettes-regression.test.ts`) and as `npm run visual:check`:
+
+```sh
+npm run visual:check            # validate committed evidence
+npm run visual:check -- --capture  # re-render via Playwright and compare to goldens
+```
+
+The default mode needs no browser: it verifies every matrix entry has both
+before/after sidecars and PNGs, that triangle and draw-call counts are
+identical before/after, that frame metrics are finite and well-ordered, and
+that `summary.md` is up to date. With `--capture` (and `VISUAL_BASE_URL`
+pointing at a running dev server, plus `playwright` installed) it re-renders
+the current code and compares luma metrics to the committed goldens within a
+5% tolerance, failing on drift. Full re-capture of both phases still requires
+the cloud-browser procedure in `scripts/capture-morning.mjs`.
+
 ### Rollback
 
 Phase 2 is the new module plus edits to four renderer files. Revert with:
