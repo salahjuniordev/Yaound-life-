@@ -187,6 +187,8 @@ const THIGH = 0.45;
 const SHIN = 0.45;
 const GOLD = '#d9b45b';
 
+const GLASSES_FRAME = new THREE.MeshStandardMaterial({ color: '#1f1f1f', roughness: 0.3, metalness: 0.75 });
+const GLASSES_LENS = new THREE.MeshBasicMaterial({ color: '#bfe7ff', transparent: true, opacity: 0.22 });
 const EYE_WHITE = new THREE.MeshBasicMaterial({ color: '#f7f2e8' });
 const IRIS = new THREE.MeshBasicMaterial({ color: '#3a2418' });
 const PUPIL = new THREE.MeshBasicMaterial({ color: '#141414' });
@@ -943,8 +945,8 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
   }
 
   if (app.glasses) {
-    const frameMat = new THREE.MeshStandardMaterial({ color: '#1f1f1f', roughness: 0.3, metalness: 0.75 });
-    const lensMat = new THREE.MeshBasicMaterial({ color: '#bfe7ff', transparent: true, opacity: 0.22 });
+    const frameMat = GLASSES_FRAME;
+    const lensMat = GLASSES_LENS;
     for (const side of [-1, 1]) {
       const rim = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.004, 8, 20), frameMat);
       rim.position.set(side * 0.042, 0.032, -0.12);
