@@ -3,7 +3,7 @@
 Persistent status board for the PRD (`Yaounde_Life_Ultimate_PRD_v1.1.txt`).
 Legend: [x] done · [~] partial · [ ] not started · [!] blocked
 
-Last updated: 2026-11-22
+Last updated: 2026-12-04
 
 ## Toolchain / Infrastructure
 - [x] Vite 7 + React 19 + TypeScript project bootstraps, typechecks, builds (`npm run build` → `dist/`)
@@ -11,7 +11,7 @@ Last updated: 2026-11-22
 - [x] Android FUSE fix: dev runs from an internal-storage mirror with live sync (`scripts/vite.mjs`); build/preview run in place
 - [x] `npm test` runs on Node 26 native TS stripping (`scripts/test-register.mjs` + resolve hooks)
 - [x] PWA: manifest, icon, `public/sw.js` runtime cache, build-generated app-shell precache, PROD-only registration
-- [x] Typecheck clean: `npm run typecheck` · Tests green: 254/254 (`npm test`)
+- [x] Typecheck clean: `npm run typecheck` · Tests green: 283/283 (`npm test`)
 - [x] CI sizes/perf budgets (PRD §8.1/8.3) — `.github/workflows/ci.yml` runs typecheck, tests, build and `npm run size` on pushes/PRs
 - [~] Cloudflare Pages CDN deploy + Sentry + PostHog (PRD §8.8) — `wrangler.toml`, `public/_headers`, `npm run deploy:cf` and env-gated lazy Sentry/PostHog ready; live deploy needs the Cloudflare account + DSNs
 
@@ -172,7 +172,7 @@ Last updated: 2026-11-22
 ## Verification commands
 ```
 npm run typecheck        # tsc --noEmit, includes test/
-npm test                 # node --test, 254 tests
+npm test                 # node --test, 283 tests
 npm run build            # vite build → dist/
 npm run size             # gzip size budgets (run after build)
 npm run export:character # bake rig clips → art/player_rig.glb
