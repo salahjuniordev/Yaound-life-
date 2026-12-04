@@ -307,7 +307,24 @@ test('a missing world file offline returns a 503 response', async () => {
   assert.match(await response?.text() ?? '', /World asset unavailable offline/);
 });
 
-test('an online world file is cached under the manifest version', async () => {
+test('an online world file extends an existing pack cache', async () => {
+  const sw = new ServiceWorkerHarness();
+  const asset = `${SCOPE}world/v1/terrain/c_0_0.bin`;
+  await sw.caches.create('yaounde-world-nlongkak-test-v3');
+  sw.setFetch((url) => {
+    if (pathOf(url).endsWith('/world/v1/manifest.json')) return json({ worldVersion: 'nlongkak-test-v3' });
+    if (url === asset) return text('fresh-terrain');
+    return new Response('missing', { status: 404 });
+  });
+
+  const response = await sw.dispatchFetch(new Request(asset));
+
+  assert.equal(await response?.text(), 'fresh-terrain');
+  await sw.flush();
+  assert.ok(sw.caches.get('yaounde-world-nlongkak-test-v3')?.has(asset));
+});
+
+test('an online world file does not recreate a removed pack cache', async () => {
   const sw = new ServiceWorkerHarness();
   const asset = `${SCOPE}world/v1/terrain/c_0_0.bin`;
   sw.setFetch((url) => {
@@ -320,7 +337,7 @@ test('an online world file is cached under the manifest version', async () => {
 
   assert.equal(await response?.text(), 'fresh-terrain');
   await sw.flush();
-  assert.ok(sw.caches.get('yaounde-world-nlongkak-test-v3')?.has(asset));
+  assert.equal(await sw.caches.has('yaounde-world-nlongkak-test-v3'), false);
 });
 
 test('non-GET and cross-origin requests bypass the service worker', async () => {
@@ -476,6 +493,7 @@ test('online assets are cached under the registry pack that owns their path', as
     ],
   };
   const asset = `${SCOPE}world/mokolo/v1/terrain/c_0_0.bin`;
+  await sw.caches.create('yaounde-world-mokolo-test-v2');
   sw.setFetch((url) => {
     if (pathOf(url).endsWith('/world/registry.json')) return json(registry);
     if (url === asset) return text('mokolo-terrain');

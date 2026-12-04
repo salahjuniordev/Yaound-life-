@@ -278,8 +278,15 @@ self.addEventListener('fetch', (event) => {
         try {
           const response = await fetch(request);
           if (response.ok) {
-            const cache = await caches.open(await worldCacheNameForRequest(request));
-            cache.put(request, response.clone()).catch(() => undefined);
+            const cacheName = await worldCacheNameForRequest(request);
+            // Only extend a pack that is already cached. The Settings refresh
+            // re-fetches the manifest after Remove offline data; caching those
+            // metadata files without this guard recreates the pack cache and
+            // leaves the UI stuck at "partially available".
+            if (await caches.has(cacheName)) {
+              const cache = await caches.open(cacheName);
+              cache.put(request, response.clone()).catch(() => undefined);
+            }
           }
           return response;
         } catch {
