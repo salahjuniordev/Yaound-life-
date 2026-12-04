@@ -9,9 +9,9 @@ export interface LodDistances {
 }
 
 export const LOD_DISTANCES: Record<QualityTier, LodDistances> = {
-  low: { full: 16, simple: 44, impostor: 132 },
-  mid: { full: 24, simple: 64, impostor: 176 },
-  high: { full: 34, simple: 90, impostor: 231 },
+  low: { full: 14, simple: 38, impostor: 124 },
+  mid: { full: 20, simple: 56, impostor: 168 },
+  high: { full: 28, simple: 78, impostor: 220 },
 };
 
 export function crowdLodFor(distance: number, quality: QualityTier): CrowdLod {

@@ -933,7 +933,10 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     headGroup.add(headwrapMesh(app.headwearColor ?? '#2f6fe0', '#e8e2d4', pattern));
   } else {
     const hair = hairMesh(app.hair, hairMat);
-    if (hair) headGroup.add(hair);
+    if (hair) {
+      hair.name = 'hair';
+      headGroup.add(hair);
+    }
   }
 
   if (app.glasses) {
@@ -1209,6 +1212,11 @@ export function animateCharacter(
   parts.offsetRoot.position.z = damp(parts.offsetRoot.position.z, 0, dt);
   dampRot(parts.spine, p.spineX, p.spineY, 0, dt);
   dampRot(parts.headPivot, p.headX, p.headY, p.headZ, dt);
+  const hair = parts.headPivot.getObjectByName('hair');
+  if (hair) {
+    hair.rotation.x = damp(hair.rotation.x, Math.sin(t * (moving ? 6 : 1.8)) * (moving ? 0.03 : 0.015), dt);
+    hair.rotation.z = damp(hair.rotation.z, Math.sin(t * 1.2) * 0.012, dt);
+  }
   dampRot(parts.armL, p.armLX, p.armLY, p.armLZ, dt);
   dampRot(parts.foreArmL, p.foreLX, 0, 0, dt);
   dampRot(parts.armR, p.armRX, p.armRY, p.armRZ, dt);
