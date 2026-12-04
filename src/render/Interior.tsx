@@ -45,10 +45,14 @@ function PropMesh({ prop }: { prop: PropDef }) {
       rotation={[prop.rx ?? 0, prop.ry ?? 0, prop.rz ?? 0]}
       material={matFor(prop.color)}
     >
-      {prop.shape === 'box' ? (
+      {prop.shape === 'box' || prop.shape === 'door' || prop.shape === 'window' || prop.shape === 'screen' ? (
         <boxGeometry args={[prop.w, prop.h, prop.d]} />
       ) : prop.shape === 'cyl' ? (
         <cylinderGeometry args={[prop.r, prop.r, prop.h, 8]} />
+      ) : prop.shape === 'plane' ? (
+        <planeGeometry args={[prop.w, prop.h]} />
+      ) : prop.shape === 'light' ? (
+        <sphereGeometry args={[prop.r, 12, 10]} />
       ) : (
         <sphereGeometry args={[prop.r, 10, 8]} />
       )}

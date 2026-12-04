@@ -40,7 +40,80 @@ export interface PropSphere {
   structural?: boolean;
 }
 
-export type PropDef = PropBox | PropCyl | PropSphere;
+export interface PropPlane {
+  shape: 'plane';
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  structural?: boolean;
+}
+
+export interface PropLight {
+  shape: 'light';
+  r: number;
+  h: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  structural?: boolean;
+}
+
+export interface PropDoor {
+  shape: 'door';
+  w: number;
+  h: number;
+  d: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  structural?: boolean;
+}
+
+export interface PropWindow {
+  shape: 'window';
+  w: number;
+  h: number;
+  d: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  structural?: boolean;
+}
+
+export interface PropScreen {
+  shape: 'screen';
+  w: number;
+  h: number;
+  d: number;
+  x: number;
+  y: number;
+  z: number;
+  color: string;
+  rx?: number;
+  ry?: number;
+  rz?: number;
+  structural?: boolean;
+}
+
+export type PropDef = PropBox | PropCyl | PropSphere | PropPlane | PropLight | PropDoor | PropWindow | PropScreen;
 
 export interface InteriorLayout {
   floorColor: string;
@@ -75,6 +148,9 @@ export const PROP_SAFE_ZONE = { minX: -0.9, maxX: 0.9, minZ: -0.15, maxZ: 1.75, 
 export function propHalfExtents(p: PropDef): { hw: number; hd: number; hh: number } {
   if (p.shape === 'box') return { hw: p.w / 2, hd: p.d / 2, hh: p.h / 2 };
   if (p.shape === 'cyl') return { hw: p.r, hd: p.r, hh: p.h / 2 };
+  if (p.shape === 'plane') return { hw: p.w / 2, hd: 0.02, hh: p.h / 2 };
+  if (p.shape === 'light') return { hw: p.r, hd: p.r, hh: p.h / 2 };
+  if (p.shape === 'door' || p.shape === 'window' || p.shape === 'screen') return { hw: p.w / 2, hd: p.d / 2, hh: p.h / 2 };
   return { hw: p.r, hd: p.r, hh: p.r };
 }
 
@@ -86,6 +162,21 @@ const c = (r: number, h: number, x: number, y: number, z: number, color: string)
 });
 const sph = (r: number, x: number, y: number, z: number, color: string): PropSphere => ({
   shape: 'sphere', r, x, y, z, color,
+});
+const pl = (w: number, h: number, x: number, y: number, z: number, color: string, rx = 0, ry = 0, rz = 0): PropPlane => ({
+  shape: 'plane', w, h, x, y, z, color, rx, ry, rz,
+});
+const lt = (r: number, h: number, x: number, y: number, z: number, color: string): PropLight => ({
+  shape: 'light', r, h, x, y, z, color,
+});
+const dr = (w: number, h: number, d: number, x: number, y: number, z: number, color: string, ry = 0): PropDoor => ({
+  shape: 'door', w, h, d, x, y, z, color, ry,
+});
+const wn = (w: number, h: number, d: number, x: number, y: number, z: number, color: string): PropWindow => ({
+  shape: 'window', w, h, d, x, y, z, color,
+});
+const sc = (w: number, h: number, d: number, x: number, y: number, z: number, color: string): PropScreen => ({
+  shape: 'screen', w, h, d, x, y, z, color,
 });
 
 const STOOLS = ['#2c3e50', '#c96f4a', '#2fa05a', '#8c6b45'];
@@ -565,7 +656,40 @@ function njangiRoom(): InteriorLayout {
   return { floorColor: '#7d6b52', matColor: '#2f6fe0', props };
 }
 
-export function interiorLayout(interiorId: string): InteriorLayout {
+function zoneFurniture(interiorId: string): PropDef[] {
+  const art = ['#e8e2d4', '#a8c6d8', '#d94f6b', '#f2b134', '#2fa05a'];
+  const lamps = ['#ffd9a0', '#a8c6d8', '#f2b134'];
+  const common: PropDef[] = [
+    pl(1.6, 1.0, -6.0, 2.3, -1.6, art[0], 0, Math.PI / 2, 0),
+    pl(1.6, 1.0, 6.0, 2.3, 1.6, art[1], 0, -Math.PI / 2, 0),
+    lt(0.18, 0.4, -5.8, 2.7, -3.8, lamps[0]),
+    lt(0.18, 0.4, 5.8, 2.7, 3.8, lamps[1]),
+    wn(1.2, 0.9, 0.08, -6.0, 1.5, 0, '#a8c6d8'),
+    sc(0.9, 0.55, 0.06, 0, 1.5, -4.72, '#1a2530'),
+  ];
+  const byId: Record<string, PropDef[]> = {
+    home_room: [dr(0.9, 2.1, 0.12, 0, 1.05, -4.7, '#7a5b3a'), wn(1.0, 0.8, 0.08, 6.0, 1.4, -2.4, '#a8c6d8')],
+    restaurant: [dr(1.2, 2.1, 0.12, 0, 1.05, -4.7, '#7a5b3a'), sc(1.4, 0.8, 0.06, 0, 2.0, -4.72, '#1a2530')],
+    bar: [sc(2.0, 1.0, 0.06, 0, 2.0, -4.72, '#2f6fe0'), lt(0.2, 0.5, 0, 2.8, 0, '#ffd9a0')],
+    bank: [dr(1.4, 2.2, 0.12, 0, 1.1, -4.7, '#3f4a55'), sc(1.2, 0.7, 0.06, -3.4, 1.9, -3.8, '#a8c6d8')],
+    shop: [wn(1.4, 1.0, 0.08, -6.0, 1.5, 2.0, '#a8c6d8'), sc(1.0, 0.6, 0.06, 0, 1.9, -4.62, '#1a2530')],
+    cyber: [sc(1.2, 0.7, 0.06, 0, 1.9, -4.62, '#2f6fe0'), lt(0.16, 0.35, 6.2, 1.2, -4.0, '#2fa05a')],
+    clinic: [dr(1.0, 2.1, 0.12, 0, 1.05, -4.7, '#e8e2d4'), wn(1.0, 0.8, 0.08, 6.0, 1.5, 1.6, '#a8c6d8')],
+    gym: [wn(1.2, 0.9, 0.08, -6.0, 1.6, 0, '#a8c6d8'), pl(1.8, 1.1, 5.1, 2.4, -1.6, art[2], 0, -Math.PI / 2, 0)],
+    library: [pl(2.0, 1.2, 0, 2.4, -4.72, art[3], 0, 0, 0), lt(0.16, 0.35, -4.0, 1.2, 3.4, '#f2b134')],
+    salon: [pl(1.4, 0.9, -6.0, 1.6, 1.8, art[4], 0, Math.PI / 2, 0), sc(0.8, 0.5, 0.06, -6.0, 1.0, -2.2, '#2f6fe0')],
+    tailor: [wn(1.0, 0.8, 0.08, -6.0, 1.4, 2.0, '#a8c6d8'), pl(1.6, 1.0, 6.0, 2.2, -1.6, art[0], 0, -Math.PI / 2, 0)],
+    workshop: [dr(1.2, 2.1, 0.12, 0, 1.05, -4.7, '#3a3a3a'), wn(1.0, 0.8, 0.08, 6.0, 1.4, -2.4, '#a8c6d8')],
+    studio: [sc(1.6, 0.9, 0.06, 3.8, 2.0, -1.6, '#a8c6d8'), lt(0.16, 0.35, -4.2, 1.05, -2.3, '#f2b134')],
+    school: [pl(2.4, 1.2, 0, 2.2, -4.72, art[1], 0, 0, 0), dr(1.2, 2.1, 0.12, 0, 1.05, -4.7, '#7a5b3a')],
+    njangi: [lt(0.2, 0.5, 0, 2.8, 0, '#ffd9a0'), pl(1.8, 1.1, -5.1, 2.4, -1.6, art[2], 0, Math.PI / 2, 0)],
+    office: [sc(1.2, 0.7, 0.06, 0, 1.9, -4.72, '#1a2530'), dr(1.0, 2.1, 0.12, 0, 1.05, -4.7, '#7a5b3a')],
+    hotel: [wn(1.2, 0.9, 0.08, 6.0, 1.5, -1.6, '#a8c6d8'), pl(1.8, 1.1, 5.1, 2.2, -1.6, art[3], 0, -Math.PI / 2, 0)],
+  };
+  return [...common, ...(byId[interiorId] ?? [])];
+}
+
+function baseInteriorLayout(interiorId: string): InteriorLayout {
   switch (interiorId) {
     case 'home_room': return homeRoom();
     case 'restaurant': return restaurantRoom();
@@ -595,4 +719,9 @@ export function interiorLayout(interiorId: string): InteriorLayout {
         ],
       };
   }
+}
+
+export function interiorLayout(interiorId: string): InteriorLayout {
+  const layout = baseInteriorLayout(interiorId);
+  return { ...layout, props: [...layout.props, ...zoneFurniture(interiorId)] };
 }
