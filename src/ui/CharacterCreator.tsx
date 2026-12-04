@@ -35,6 +35,9 @@ const HAIR_LABELS: Record<string, { en: string; fr: string }> = {
   locks: { en: 'Locks', fr: 'Locks' },
   wig: { en: 'Wig', fr: 'Perruque' },
   twists: { en: 'Twists', fr: 'Torsades' },
+  afro: { en: 'Afro', fr: 'Afro' },
+  bun: { en: 'Bun', fr: 'Chignon' },
+  shortcurls: { en: 'Short curls', fr: 'Boucles courtes' },
 };
 
 const HAIR_COLORS = ['#1c1c1c', '#241a12', '#2a1c10', '#3a2418', '#9a9a94', '#6b4327', '#2f1c12', '#151515'];

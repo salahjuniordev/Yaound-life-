@@ -151,6 +151,12 @@ export function clothMaterial(color: string, pattern: ClothPattern = 'none'): TH
 
 export function hairColorFor(hair: Appearance['hair']): string {
   switch (hair) {
+    case 'afro':
+      return '#1f1710';
+    case 'bun':
+      return '#211812';
+    case 'shortcurls':
+      return '#241a12';
     case 'fade':
       return '#1c1c1c';
     case 'braids':
@@ -165,6 +171,8 @@ export function hairColorFor(hair: Appearance['hair']): string {
       return '#1f1710';
     case 'bald':
       return '#5b3a29';
+    default:
+      return '#1c1c1c';
   }
 }
 
@@ -534,6 +542,46 @@ function hairMesh(hair: Appearance['hair'], mat: THREE.Material): THREE.Object3D
         const sideVolume = ellipsoid(0.045, 0.12, 0.09, mat);
         sideVolume.position.set(side * 0.105, -0.02, 0.02);
         g.add(sideVolume);
+      }
+      return g;
+    }
+    case 'afro': {
+      const g = new THREE.Group();
+      const cap = ellipsoid(0.135, 0.125, 0.135, mat, 24, 16);
+      cap.position.set(0, 0.095, 0.03);
+      g.add(cap);
+      for (let i = 0; i < 18; i++) {
+        const a = (i / 18) * Math.PI * 2;
+        const puff = ellipsoid(0.06, 0.055, 0.06, mat, 12, 10);
+        puff.position.set(Math.cos(a) * 0.09, 0.05 + (i % 3) * 0.03, Math.sin(a) * 0.09 + 0.03);
+        g.add(puff);
+      }
+      return g;
+    }
+    case 'bun': {
+      const g = new THREE.Group();
+      const cap = ellipsoid(0.118, 0.098, 0.118, mat);
+      cap.position.set(0, 0.075, 0.03);
+      g.add(cap);
+      const bun = ellipsoid(0.07, 0.07, 0.07, mat, 16, 12);
+      bun.position.set(0, 0.2, 0.02);
+      g.add(bun);
+      const band = new THREE.Mesh(new THREE.TorusGeometry(0.105, 0.008, 6, 20), mat);
+      band.rotation.x = Math.PI / 2;
+      band.position.y = 0.085;
+      g.add(band);
+      return g;
+    }
+    case 'shortcurls': {
+      const g = new THREE.Group();
+      const cap = ellipsoid(0.12, 0.1, 0.12, mat);
+      cap.position.set(0, 0.075, 0.03);
+      g.add(cap);
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const curl = ellipsoid(0.028, 0.032, 0.028, mat, 10, 8);
+        curl.position.set(Math.cos(a) * 0.1, 0.12 + (i % 2) * 0.02, Math.sin(a) * 0.1 + 0.03);
+        g.add(curl);
       }
       return g;
     }

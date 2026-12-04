@@ -67,7 +67,7 @@ export interface NeedsState {
 }
 
 export type CharacterSex = 'm' | 'f' | 'x';
-export type HairStyle = 'fade' | 'braids' | 'natural' | 'bald' | 'locks' | 'wig' | 'twists';
+export type HairStyle = 'fade' | 'braids' | 'natural' | 'bald' | 'locks' | 'wig' | 'twists' | 'afro' | 'bun' | 'shortcurls';
 export type HeadwearStyle = 'none' | 'headwrap';
 export type BodyType = 'slim' | 'medium' | 'tall';
 export type BottomStyle = 'pants' | 'skirt' | 'dress';

@@ -191,7 +191,7 @@ export const BACKGROUND_MAP: Record<BackgroundId, BackgroundDef> = Object.fromEn
   BACKGROUNDS.map((b) => [b.id, b]),
 ) as Record<BackgroundId, BackgroundDef>;
 
-export const HAIR_STYLES = ['fade', 'braids', 'natural', 'bald', 'locks', 'wig', 'twists'] as const;
+export const HAIR_STYLES = ['fade', 'braids', 'natural', 'bald', 'locks', 'wig', 'twists', 'afro', 'bun', 'shortcurls'] as const;
 export const SKIN_TONES = ['#5b3a29', '#7a4a2f', '#8d5a3a', '#a06a45', '#4a2e20', '#6b4327', '#96633f', '#3b241a'];
 export const SHIRT_COLORS = ['#e0532f', '#2f6fe0', '#f2b134', '#2fa05a', '#8e44ad', '#e8e2d4', '#d94f6b', '#2b2b2b'];
 export const PANTS_COLORS = ['#2c3e50', '#3a2f28', '#5c6b73', '#1f2a30', '#4b3b6b', '#6d4c41', '#2a7d7b'];
