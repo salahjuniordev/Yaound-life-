@@ -51,6 +51,8 @@ export function crowdBuildFor(id: string): CrowdBuild {
 
 export interface CrowdVariation {
   hairScale: number;
+  hairWidth: number;
+  hairHeight: number;
   gait: number;
   idleStyle: number;
 }
@@ -64,6 +66,8 @@ export function crowdVariationFor(id: string, named: boolean = false): CrowdVari
   const idleRange = named ? 0.4 : 0.5;
   return {
     hairScale: hairBase + hashUnit(id, 'hair') * hairRange,
+    hairWidth: 0.85 + hashUnit(id, 'hairW') * 0.3,
+    hairHeight: 0.9 + hashUnit(id, 'hairH') * 0.25,
     gait: gaitBase + hashUnit(id, 'gait') * gaitRange,
     idleStyle: idleBase + hashUnit(id, 'idle') * idleRange,
   };

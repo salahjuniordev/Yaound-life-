@@ -56,6 +56,8 @@ interface Person {
   named?: boolean;
   lod: CrowdLod;
   hairScale: number;
+  hairWidth: number;
+  hairHeight: number;
   gait: number;
   idleStyle: number;
   headTrack: boolean;
@@ -623,9 +625,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           base + m.headCenter + m.headR * 0.07,
           z,
           tmp.bodyQuat,
-          m.headR * 1.05 * p.hairScale,
-          m.headR * 1.05 * p.hairScale,
-          m.headR * 1.05 * p.hairScale,
+          m.headR * 1.05 * p.hairScale * p.hairWidth,
+          m.headR * 1.05 * p.hairScale * p.hairHeight,
+          m.headR * 1.05 * p.hairScale * p.hairWidth,
         );
 
         if (p.lod === 'simple') {

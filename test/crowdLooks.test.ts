@@ -41,6 +41,8 @@ test('crowd variation stays within expected ranges', () => {
   for (let i = 0; i < 50; i++) {
     const v = crowdVariationFor(`npc_${i}`, i % 2 === 0);
     assert.ok(v.hairScale >= 0.9 && v.hairScale <= 1.12);
+    assert.ok(v.hairWidth >= 0.85 && v.hairWidth <= 1.15);
+    assert.ok(v.hairHeight >= 0.9 && v.hairHeight <= 1.15);
     assert.ok(v.gait >= 0.8 && v.gait <= 1.2);
     assert.ok(v.idleStyle >= 0.75 && v.idleStyle <= 1.25);
   }
