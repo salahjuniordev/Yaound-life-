@@ -5,12 +5,12 @@ import { useGame } from '../state/store';
 import { buildCharacter, animateCharacter, type CharacterClip, type CharacterParts } from './characters';
 import { SIT_INTERIORS, interiorLayout, type PropDef } from './interiorProps';
 
-const matCache = new Map<string, THREE.MeshLambertMaterial>();
+const matCache = new Map<string, THREE.MeshStandardMaterial>();
 
-function matFor(color: string): THREE.MeshLambertMaterial {
+function matFor(color: string): THREE.MeshStandardMaterial {
   let mat = matCache.get(color);
   if (!mat) {
-    mat = new THREE.MeshLambertMaterial({ color });
+    mat = new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06 });
     matCache.set(color, mat);
   }
   return mat;
@@ -82,16 +82,28 @@ export function InteriorScene({ interiorId }: { interiorId: string }) {
       <InteriorFog />
       <InteriorCamera interiorId={interiorId} />
       <color attach="background" args={[floorColor]} />
-      <ambientLight intensity={0.55} color="#ffe9c9" />
-      <pointLight position={[0, 3.4, 2.5]} intensity={1.1} color="#ffd9a0" />
-      <directionalLight position={[-3, 5, 4]} intensity={0.35} />
+      <ambientLight intensity={0.32} color="#ffe9c9" />
+      <hemisphereLight args={['#fff1d6', '#3a2f28', 0.38]} />
+      <pointLight position={[0, 3.2, 2.2]} intensity={1.5} color="#ffd9a0" distance={12} />
+      <pointLight position={[-4.2, 2.6, -2.4]} intensity={0.65} color="#a8c6d8" distance={10} />
+      <directionalLight position={[3, 5, 4]} intensity={0.45} />
+      {/* Ceiling to close the room and catch the warm light. */}
+      <mesh position={[0, 3.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[14, 10]} />
+        <meshStandardMaterial color="#c9bfa8" roughness={0.85} />
+      </mesh>
+      {/* Rug to break up the floor plane. */}
+      <mesh position={[0, 0.02, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[3.6, 2.2]} />
+        <meshStandardMaterial color={floorColor} roughness={0.9} />
+      </mesh>
       {props.map((prop, i) => (
         <PropMesh key={i} prop={prop} />
       ))}
       {clip === 'sit' ? (
         <mesh position={[0, 0.225, 0.6]}>
           <boxGeometry args={[0.62, 0.45, 0.62]} />
-          <meshLambertMaterial color="#6d4c41" />
+          <meshStandardMaterial color="#6d4c41" roughness={0.7} />
         </mesh>
       ) : null}
       {partsRef.current ? (
