@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CHARACTER_PRESETS } from '../src/data/characterPresets';
-import { buildCharacter, animateCharacter } from '../src/render/characters';
+import { buildCharacter, animateCharacter, skinMaterial, hairMaterial, irisMaterial } from '../src/render/characters';
+import { HAIR_STYLES } from '../src/data/backgrounds';
 import { normalizeAppearanceForSex } from '../src/sim/appearance';
 import type { Appearance } from '../src/sim/types';
 
@@ -94,6 +95,29 @@ test('accessories add the expected number of meshes', () => {
   assert.equal(earrings - base, 2, 'earrings add two studs');
   const watch = meshCount(buildCharacter({ ...LEGACY_APPEARANCE, watch: true }).group);
   assert.equal(watch - base, 2, 'watch adds a band and face');
+});
+
+test('every hair style builds a hair mesh', () => {
+  for (const hair of HAIR_STYLES) {
+    const parts = buildCharacter({ ...LEGACY_APPEARANCE, hair });
+    if (hair === 'bald') {
+      assert.equal(parts.hair, undefined, 'bald should not build a hair mesh');
+    } else {
+      assert.ok(parts.hair, `hair mesh missing for ${hair}`);
+    }
+  }
+});
+
+test('material caching returns identical instances', () => {
+  const a = skinMaterial('#8b5a3c');
+  const b = skinMaterial('#8b5a3c');
+  assert.equal(a, b);
+  const c = hairMaterial('#1a1a1a');
+  const d = hairMaterial('#1a1a1a');
+  assert.equal(c, d);
+  const e = irisMaterial('#3a2418');
+  const f = irisMaterial('#3a2418');
+  assert.equal(e, f);
 });
 
 test('accessories and new hair styles build and animate safely', () => {

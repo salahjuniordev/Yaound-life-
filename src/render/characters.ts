@@ -76,7 +76,7 @@ export function skinMaterial(color: string): THREE.MeshStandardMaterial {
   return mat;
 }
 
-function hairMaterial(color: string): THREE.MeshStandardMaterial {
+export function hairMaterial(color: string): THREE.MeshStandardMaterial {
   let mat = hairMatCache.get(color);
   if (!mat) {
     mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.02 });
@@ -85,7 +85,7 @@ function hairMaterial(color: string): THREE.MeshStandardMaterial {
   return mat;
 }
 
-function irisMaterial(color: string): THREE.MeshBasicMaterial {
+export function irisMaterial(color: string): THREE.MeshBasicMaterial {
   let mat = irisMatCache.get(color);
   if (!mat) {
     mat = new THREE.MeshBasicMaterial({ color });
