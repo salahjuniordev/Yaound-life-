@@ -1,0 +1,88 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "boulevard-museum-parade",
+    "pack": "boulevard",
+    "districtId": "boulevard",
+    "basePath": "world/boulevard/v1",
+    "worldVersion": "boulevard-2026-10-30-v1",
+    "manifestContentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee",
+    "view": "museum-parade",
+    "osmFeature": "node/2292701979",
+    "matchedFeature": "monument",
+    "anchorSource": "monument via openstreetmap, snapshot 2026-10-30",
+    "note": "OSM monument on the Boulevard du 20 Mai axis (museum/parade approach).",
+    "wgs84": {
+      "lon": 11.5153883,
+      "lat": 3.8660166
+    },
+    "game": {
+      "x": 321.823,
+      "z": -733.019
+    },
+    "framing": {
+      "eye": [
+        -26,
+        4.5,
+        26
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "boulevard",
+    "worldVersion": "boulevard-2026-10-30-v1",
+    "contentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee"
+  },
+  "camera": {
+    "eye": [
+      295.823,
+      16.80250379622008,
+      -707.019
+    ],
+    "target": [
+      321.823,
+      13.213875891812549,
+      -733.019
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 12.30250379622008,
+    "target": 11.213875891812549
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 159100,
+  "calls": 11,
+  "chunks": [
+    "c_0_1",
+    "c_1_1",
+    "c_0_0",
+    "c_1_0"
+  ],
+  "tier": "high",
+  "anchorWgs84": {
+    "lon": 11.5153883,
+    "lat": 3.8660166
+  },
+  "capturedAt": "2026-12-04T14:55:46.892Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

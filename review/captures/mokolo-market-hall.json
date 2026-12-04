@@ -1,0 +1,90 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "mokolo-market-hall",
+    "pack": "mokolo",
+    "districtId": "mokolo",
+    "basePath": "world/mokolo/v1",
+    "worldVersion": "mokolo-2026-10-30-v1",
+    "manifestContentHash": "ae76c37007eb35ef3c299c051be35410cf74d570fa23212fb44f3847843aaee2",
+    "view": "market-hall",
+    "osmFeature": "area/437079004",
+    "matchedFeature": "Marché Mokolo",
+    "anchorSource": "marketplace via openstreetmap, snapshot 2026-10-30",
+    "note": "Marché Mokolo OSM marketplace feature.",
+    "wgs84": {
+      "lon": 11.4982726,
+      "lat": 3.875431
+    },
+    "game": {
+      "x": 598.531,
+      "z": -458.811
+    },
+    "framing": {
+      "eye": [
+        -20,
+        5,
+        20
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "mokolo",
+    "worldVersion": "mokolo-2026-10-30-v1",
+    "contentHash": "ae76c37007eb35ef3c299c051be35410cf74d570fa23212fb44f3847843aaee2"
+  },
+  "camera": {
+    "eye": [
+      578.531,
+      40.77900731798702,
+      -438.811
+    ],
+    "target": [
+      598.531,
+      38.4704720942396,
+      -458.811
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 35.77900731798702,
+    "target": 36.4704720942396
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 579447,
+  "calls": 25,
+  "chunks": [
+    "c_1_0",
+    "c_1_1",
+    "c_0_0",
+    "c_0_1",
+    "c_2_0",
+    "c_2_1"
+  ],
+  "tier": "high",
+  "anchorWgs84": {
+    "lon": 11.4982726,
+    "lat": 3.875431
+  },
+  "capturedAt": "2026-12-04T14:54:11.580Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

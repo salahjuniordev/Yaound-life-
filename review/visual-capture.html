@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Yaoundé Life — fixed-coordinate visual capture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #101418;
+        color: #e8eef4;
+        font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
+      }
+      #view {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+      }
+      #root {
+        position: fixed;
+        inset: 0;
+      }
+      #label {
+        position: fixed;
+        left: 10px;
+        bottom: 10px;
+        padding: 5px 8px;
+        background: rgba(8, 12, 16, 0.72);
+        border-radius: 4px;
+        pointer-events: none;
+        white-space: pre;
+      }
+      #status {
+        position: fixed;
+        left: 10px;
+        top: 10px;
+        padding: 5px 8px;
+        background: rgba(8, 12, 16, 0.72);
+        border-radius: 4px;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <!--
+      Review-only page. It is not part of the production build: Vite's build
+      input is index.html, so this file is served by `npm run dev` only and is
+      never precached by the service worker. See review/README.md.
+    -->
+    <canvas id="view"></canvas>
+    <div id="status">starting…</div>
+    <div id="label"></div>
+    <script type="module" src="./visual-capture.tsx"></script>
+  </body>
+</html>

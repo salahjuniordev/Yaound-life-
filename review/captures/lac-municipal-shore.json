@@ -1,0 +1,93 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "lac-municipal-shore",
+    "pack": "lac_municipal",
+    "districtId": "lac_municipal",
+    "basePath": "world/lac-municipal/v1",
+    "worldVersion": "lac-municipal-2026-10-30-v1",
+    "manifestContentHash": "270f1b05bb110f25206339ba123082e691041ea21b7134c3a76225d92e8ffe67",
+    "view": "lake-shore",
+    "osmFeature": "area/2108933088",
+    "matchedFeature": "Lac Municipal",
+    "anchorSource": "water polygon via openstreetmap, snapshot 2026-10-30",
+    "note": "Largest OSM water polygon centroid — lake path/shore view.",
+    "wgs84": {
+      "lon": 11.5106908,
+      "lat": 3.8646774
+    },
+    "game": {
+      "x": 689.722,
+      "z": -519.536
+    },
+    "framing": {
+      "eye": [
+        -20,
+        3.2,
+        20
+      ],
+      "target": [
+        0,
+        0.6,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "lac_municipal",
+    "worldVersion": "lac-municipal-2026-10-30-v1",
+    "contentHash": "270f1b05bb110f25206339ba123082e691041ea21b7134c3a76225d92e8ffe67"
+  },
+  "camera": {
+    "eye": [
+      669.722,
+      9.100000095367431,
+      -499.53599999999994
+    ],
+    "target": [
+      689.722,
+      6.500000095367431,
+      -519.536
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 5.900000095367432,
+    "target": 5.900000095367432
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 208272,
+  "calls": 26,
+  "chunks": [
+    "c_1_1",
+    "c_1_0",
+    "c_0_1",
+    "c_0_0",
+    "c_2_1",
+    "c_2_0",
+    "c_1_2",
+    "c_0_2",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "anchorWgs84": {
+    "lon": 11.5106908,
+    "lat": 3.8646774
+  },
+  "capturedAt": "2026-12-04T14:56:04.961Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

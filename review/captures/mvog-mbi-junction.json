@@ -1,0 +1,93 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "mvog-mbi-junction",
+    "pack": "mvog_mbi",
+    "districtId": "mvog_mbi",
+    "basePath": "world/mvog-mbi/v1",
+    "worldVersion": "mvog-mbi-2026-10-30-v1",
+    "manifestContentHash": "a307173e4466ce502aaa570548394a4e7917e9731ffa38beda54d5b668dfa1df",
+    "view": "main-junction",
+    "osmFeature": "way/706737155",
+    "matchedFeature": "Boulevard de l' OUA",
+    "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+    "note": "Boulevard de l'OUA centreline midpoint — main junction approach.",
+    "wgs84": {
+      "lon": 11.517508,
+      "lat": 3.8450843
+    },
+    "game": {
+      "x": 216.357,
+      "z": -65.273
+    },
+    "framing": {
+      "eye": [
+        -22,
+        4.5,
+        22
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "mvog_mbi",
+    "worldVersion": "mvog-mbi-2026-10-30-v1",
+    "contentHash": "a307173e4466ce502aaa570548394a4e7917e9731ffa38beda54d5b668dfa1df"
+  },
+  "camera": {
+    "eye": [
+      194.357,
+      22.51449261759287,
+      -43.272999999999996
+    ],
+    "target": [
+      216.357,
+      19.819960355469796,
+      -65.273
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 18.01449261759287,
+    "target": 18.619960355469797
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 566722,
+  "calls": 28,
+  "chunks": [
+    "c_0_0",
+    "c_1_0",
+    "c_0_1",
+    "c_1_1",
+    "c_2_0",
+    "c_2_1",
+    "c_0_2",
+    "c_1_2",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "anchorWgs84": {
+    "lon": 11.517508,
+    "lat": 3.8450843
+  },
+  "capturedAt": "2026-12-04T14:53:45.879Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}
