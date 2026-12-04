@@ -1052,6 +1052,17 @@ function addBuildingWindows(
         const p2: [number, number, number] = [x0 + dx * 0.9 + nx * 0.02, wy + 1.15, z0 + dz * 0.9 + nz * 0.02];
         const p3: [number, number, number] = [x0 + dx * 0.9 + nx * 0.02, wy, z0 + dz * 0.9 + nz * 0.02];
         builder.quad(p0, p1, p2, p3, rgb('#fff3c4'));
+        // Faint interior light spill on the ground below the window.
+        const spillOut = 1.35;
+        const s0x = x0 + nx * 0.02;
+        const s0z = z0 + nz * 0.02;
+        const s1x = x0 + dx * 0.9 + nx * 0.02;
+        const s1z = z0 + dz * 0.9 + nz * 0.02;
+        const q0: [number, number, number] = [s0x, baseY + 0.03, s0z];
+        const q1: [number, number, number] = [s1x, baseY + 0.03, s1z];
+        const q2: [number, number, number] = [s1x + nx * spillOut, baseY + 0.03, s1z + nz * spillOut];
+        const q3: [number, number, number] = [s0x + nx * spillOut, baseY + 0.03, s0z + nz * spillOut];
+        builder.quad(q0, q1, q2, q3, rgb('#f2d18a'));
       }
     }
   }
