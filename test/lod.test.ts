@@ -39,3 +39,15 @@ test('impostor distances stay inside each tier view distance', () => {
     assert.ok(LOD_DISTANCES[tier].simple <= LOD_DISTANCES[tier].impostor);
   }
 });
+
+import { crowdLodNext } from '../src/render/lod';
+
+test('LOD hysteresis avoids rapid toggling near thresholds', () => {
+  const tier = 'mid' as const;
+  const d = LOD_DISTANCES[tier];
+  assert.equal(crowdLodNext('full', d.full + 2, tier), 'full');
+  assert.equal(crowdLodNext('full', d.full + 6, tier), 'simple');
+  assert.equal(crowdLodNext('simple', d.full + 2, tier), 'simple');
+  assert.equal(crowdLodNext('simple', d.full - 6, tier), 'full');
+  assert.equal(crowdLodNext('impostor', d.simple - 10, tier), 'simple');
+});

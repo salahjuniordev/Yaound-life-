@@ -21,3 +21,18 @@ export function crowdLodFor(distance: number, quality: QualityTier): CrowdLod {
   if (distance <= d.simple) return 'simple';
   return 'impostor';
 }
+
+
+export function crowdLodNext(current: CrowdLod, distance: number, quality: QualityTier): CrowdLod {
+  const d = LOD_DISTANCES[quality] ?? LOD_DISTANCES.mid;
+  let lod = current;
+  if (lod === 'impostor') {
+    if (distance <= d.simple - 8) lod = distance <= d.full ? 'full' : 'simple';
+  } else if (lod === 'simple') {
+    if (distance <= d.full - 4) lod = 'full';
+    else if (distance > d.simple + 8) lod = 'impostor';
+  } else {
+    if (distance > d.full + 4) lod = distance > d.simple + 8 ? 'impostor' : 'simple';
+  }
+  return lod;
+}

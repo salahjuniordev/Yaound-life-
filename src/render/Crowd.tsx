@@ -10,7 +10,7 @@ import { CAST_LOOKS, NPC_LOOKS } from '../data/castLooks';
 
 import { npcRuntime, labelSprite } from './runtime';
 import { qualityTiers, type QualityTier } from './controls';
-import { crowdLodFor, type CrowdLod, LOD_DISTANCES } from './lod';
+import { crowdLodFor, crowdLodNext, type CrowdLod, LOD_DISTANCES } from './lod';
 import { crowdBuildFor, type CrowdBuild } from './crowdLooks';
 import type { DistrictId } from '../sim/types';
 import type { PedestrianRoute, WorldAdapter } from './geo/types';
@@ -568,20 +568,10 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
       const sampledGround = world.terrainHeight(x, z);
       const groundY = Number.isFinite(sampledGround) ? sampledGround : fallbackGround;
       const rawDist = Math.hypot(x - camX, z - camZ);
-      const d = LOD_DISTANCES[quality] ?? LOD_DISTANCES.mid;
-      let lod = p.lod;
-      if (lod === 'impostor') {
-        if (rawDist <= d.simple - 8) lod = rawDist <= d.full ? 'full' : 'simple';
-      } else if (lod === 'simple') {
-        if (rawDist <= d.full - 4) lod = 'full';
-        else if (rawDist > d.simple + 8) lod = 'impostor';
-      } else {
-        if (rawDist > d.full + 4) lod = rawDist > d.simple + 8 ? 'impostor' : 'simple';
-      }
-      p.lod = lod;
+      p.lod = crowdLodNext(p.lod, rawDist, quality);
       const m = p.metrics;
 
-      if (lod === 'impostor') {
+      if (p.lod === 'impostor') {
         for (const mesh of [body, pelvis, head, hair, armL, armR, legL, legR, shoeL, shoeR]) zero(mesh, i);
         const yaw = Math.atan2(camX - x, camZ - z);
         tmp.quat.setFromEuler(tmp.euler.set(0, yaw, 0));
@@ -621,7 +611,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           m.headR * 1.05,
         );
 
-        if (lod === 'simple') {
+        if (p.lod === 'simple') {
           for (const mesh of [armL, armR, legL, legR, shoeL, shoeR]) zero(mesh, i);
         } else {
           tmp.axis.set(1, 0, 0);
