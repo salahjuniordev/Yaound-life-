@@ -6,7 +6,7 @@ import { crowdForDistrict } from '../sim/npcsim';
 import { npcPositionFor } from '../sim/npcsim';
 
 import { PANTS_COLORS, SHIRT_COLORS, SKIN_TONES } from '../data/backgrounds';
-import { CAST_LOOKS } from '../data/castLooks';
+import { CAST_LOOKS, NPC_LOOKS } from '../data/castLooks';
 
 import { npcRuntime, labelSprite } from './runtime';
 import { qualityTiers, type QualityTier } from './controls';
@@ -289,7 +289,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
         if (world.mode === 'geographic' && np.district !== playerDistrict) continue;
         const mapped = world.toWorldPosition(np.district, np.pos);
         const placed = placeScheduled(world, mapped[0], mapped[1]);
-        const look = CAST_LOOKS[npc.id];
+        const look = NPC_LOOKS[npc.id] ?? CAST_LOOKS[npc.id];
         const build = crowdBuildFor(npc.id);
         persons.push({
           id: npc.id,
