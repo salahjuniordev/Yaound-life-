@@ -4,4 +4,4 @@ export declare function comparePngBuffers(
   goldenBuf: Buffer,
   liveBuf: Buffer,
   options?: { threshold?: number; maxDiffRatio?: number; downsample?: number; includeAA?: boolean },
-): { ok: boolean; diffPixels?: number; totalPixels?: number; ratio?: number; diffPng?: Buffer; reason?: string };
+): { ok: boolean; diffPixels?: number; totalPixels?: number; ratio?: number; largestBlob?: number; diffPng?: Buffer; reason?: string };

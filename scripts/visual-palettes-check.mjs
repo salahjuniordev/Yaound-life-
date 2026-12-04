@@ -175,7 +175,7 @@ const require = createRequire(import.meta.url);
 export function comparePngBuffers(
   goldenBuf,
   liveBuf,
-  { threshold = 0.2, maxDiffRatio = 0.05, downsample = 2, includeAA = false } = {},
+  { threshold = 0.2, maxDiffRatio = 0.02, downsample = 2, includeAA = false, maxBlobPixels = 16 } = {},
 ) {
   let PNG, pixelmatch;
   try {
@@ -219,12 +219,46 @@ export function comparePngBuffers(
   const numDiff = pixelmatch(g.data, l.data, diff.data, w, h, { threshold, includeAA });
   const total = w * h;
   const ratio = numDiff / total;
-  // Scale the diff png back to original dimensions for inspection is not needed;
-  // keep the downsampled diff (callers can upscale). Also write a full-res diff
-  // so the committed artifact stays readable.
+  // Connected-component analysis on the downsampled diff mask: GPU/driver
+  // noise produces isolated single pixels; real changes produce blobs.
+  // Build a boolean mask by comparing the downsampled buffers directly.
+  const mask = new Uint8Array(total);
+  for (let i = 0; i < total; i++) {
+    const o = i * 4;
+    const dr = Math.abs(g.data[o] - l.data[o]);
+    const dg = Math.abs(g.data[o + 1] - l.data[o + 1]);
+    const db = Math.abs(g.data[o + 2] - l.data[o + 2]);
+    mask[i] = (dr + dg + db) / 3 > threshold * 255 ? 1 : 0;
+  }
+  // Largest 4-connected component size.
+  const seen = new Uint8Array(total);
+  let largestBlob = 0;
+  const stack = [];
+  for (let i = 0; i < total; i++) {
+    if (!mask[i] || seen[i]) continue;
+    let size = 0;
+    stack.push(i);
+    seen[i] = 1;
+    while (stack.length) {
+      const cur = stack.pop();
+      size++;
+      const x = cur % w;
+      const y = (cur / w) | 0;
+      const nbrs = [];
+      if (x > 0) nbrs.push(cur - 1);
+      if (x < w - 1) nbrs.push(cur + 1);
+      if (y > 0) nbrs.push(cur - w);
+      if (y < h - 1) nbrs.push(cur + w);
+      for (const nb of nbrs) {
+        if (mask[nb] && !seen[nb]) { seen[nb] = 1; stack.push(nb); }
+      }
+    }
+    if (size > largestBlob) largestBlob = size;
+  }
   const fullDiff = new PNG({ width: goldenPng.width, height: goldenPng.height });
   pixelmatch(goldenPng.data, livePng.data, fullDiff.data, goldenPng.width, goldenPng.height, { threshold });
-  return { ok: ratio <= maxDiffRatio, diffPixels: numDiff, totalPixels: total, ratio, diffPng: PNG.sync.write(fullDiff) };
+  const ok = ratio <= maxDiffRatio && largestBlob <= maxBlobPixels;
+  return { ok, diffPixels: numDiff, totalPixels: total, ratio, largestBlob, diffPng: PNG.sync.write(fullDiff) };
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;

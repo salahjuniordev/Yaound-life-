@@ -12,7 +12,7 @@ import { CharacterCreator } from './ui/CharacterCreator';
 import { AccountModal } from './ui/Account';
 import { openNearby } from './ui/interactions';
 import { detectAndApply, initPowerWatcher } from './render/perf';
-import { start as startAmbient, stop as stopAmbient, setEnabled as setAmbientEnabled, tick as tickAmbient } from './audio/ambient';
+import { start as startAmbient, stop as stopAmbient, setEnabled as setAmbientEnabled, setVolume as setAmbientVolume, tick as tickAmbient, isStarted as isAmbientStarted } from './audio/ambient';
 
 export default function App() {
   const screen = useGame((s) => s.screen);
@@ -52,21 +52,18 @@ export default function App() {
       if (engine) {
         engine.paused = engine.state.pendingEvents.length > 0;
         engine.tick(dt);
-        if (startAmbient() === false) { /* autoplay blocked; retry on interaction */ }
         const s = engine.state.settings;
+        if (s.sound && !isAmbientStarted()) {
+          startAmbient();
+        }
         setAmbientEnabled(s.sound);
-        tickAmbient(engine.state.world.minute, engine.state.world.weather);
+        setAmbientVolume(s.soundVolume ?? 0.5);
+        if (isAmbientStarted()) tickAmbient(engine.state.world.minute, engine.state.world.weather);
       }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, []);
-
-  useEffect(() => {
-    const tryStart = () => { startAmbient(); };
-    window.addEventListener('pointerdown', tryStart, { once: true });
-    return () => window.removeEventListener('pointerdown', tryStart);
   }, []);
 
   useEffect(() => {

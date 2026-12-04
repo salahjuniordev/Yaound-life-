@@ -35,6 +35,7 @@ let cricketTimer: number | null = null;
 let thunderTimer: number | null = null;
 let panner: StereoPannerNode | null = null;
 let enabled = true;
+let volume = 0.5;
 let started = false;
 let currentWeather = 'clear';
 let currentMinute = 7 * 60 + 30;
@@ -56,7 +57,7 @@ function ensureContext(): boolean {
     if (!Ctor) return false;
     const c = new Ctor();
     const m = c.createGain();
-    m.gain.value = 0.32;
+    m.gain.value = enabled ? volume * 0.4 : 0;
     m.connect(c.destination);
     ctx = c;
     master = m;
@@ -68,7 +69,16 @@ function ensureContext(): boolean {
 
 export function setEnabled(on: boolean): void {
   enabled = on;
-  if (master) master.gain.value = on ? 0.32 : 0;
+  applyGain();
+}
+
+export function setVolume(v: number): void {
+  volume = Math.max(0, Math.min(1, v));
+  applyGain();
+}
+
+function applyGain(): void {
+  if (master) master.gain.value = enabled ? volume * 0.4 : 0;
 }
 
 export function isStarted(): boolean {

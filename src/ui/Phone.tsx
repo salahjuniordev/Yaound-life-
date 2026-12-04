@@ -1488,6 +1488,19 @@ function SettingsApp() {
       )}
       <Toggle label={fr ? 'Mode détendu (besoins lents)' : 'Relaxed needs'} value={s.settings.relaxedNeeds} onChange={(v) => set('relaxedNeeds', v)} />
       <Toggle label={fr ? 'Son' : 'Sound'} value={s.settings.sound} onChange={(v) => set('sound', v)} />
+      {s.settings.sound && (
+        <label className="setting-row">
+          <span>{fr ? 'Volume' : 'Volume'}</span>
+          <input
+            type="range"
+            min={0}
+            max={1}
+            step={0.05}
+            value={s.settings.soundVolume}
+            onChange={(e) => set('soundVolume', Number(e.target.value))}
+          />
+        </label>
+      )}
       <Toggle label={fr ? 'Notifications' : 'Notifications'} value={s.settings.notifications} onChange={(v) => set('notifications', v)} />
       <Toggle label={fr ? 'Économiseur de data' : 'Data saver'} value={s.settings.dataSaver} onChange={(v) => set('dataSaver', v)} />
       <Toggle label={fr ? 'Réduire les animations' : 'Reduce motion'} value={s.settings.reduceMotion} onChange={(v) => set('reduceMotion', v)} />

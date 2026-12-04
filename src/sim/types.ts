@@ -299,6 +299,7 @@ export interface GameSettings {
   relaxedNeeds: boolean;
   camfranglais: Camfranglais;
   sound: boolean;
+  soundVolume: number;
   notifications: boolean;
   dataSaver: boolean;
   reduceMotion: boolean;
