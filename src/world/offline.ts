@@ -66,6 +66,21 @@ export function worldVersionFromCacheName(name: string): string | null {
   return VERSION_PATTERN.test(version) ? version : null;
 }
 
+/**
+ * World caches are versioned by pack, but Cache Storage exposes them as one
+ * flat namespace. Filter to the selected pack before deciding whether a pack
+ * is new, stale or simply not downloaded; otherwise removing Bastos while
+ * Nlongkak is cached looks like a Bastos update.
+ */
+export function worldCachesForPack(cacheNames: readonly string[], packId: string): string[] {
+  const normalizedPack = packId.replace(/_/g, '-');
+  const prefix = `${normalizedPack}-`;
+  return cacheNames.filter((name) => {
+    const version = worldVersionFromCacheName(name);
+    return Boolean(version && version.replace(/_/g, '-').startsWith(prefix));
+  });
+}
+
 export function obsoleteWorldCaches(
   cacheNames: readonly string[],
   keepVersions: string | readonly string[],

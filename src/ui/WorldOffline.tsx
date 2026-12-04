@@ -13,6 +13,7 @@ import {
   formatBytes,
   summarizeWorldOffline,
   worldCacheName,
+  worldCachesForPack,
   type OfflineWorldSnapshot,
   type WorldFileCatalog,
 } from '../world/offline';
@@ -137,7 +138,10 @@ export function WorldOffline({ fr }: WorldOfflineProps) {
         expectedAreaId: pack.districtId,
       });
       const versions = await worldCacheVersions();
-      const cacheNames = versions.map((version) => worldCacheName(version));
+      const cacheNames = worldCachesForPack(
+        versions.map((version) => worldCacheName(version)),
+        pack.id,
+      );
       const cachedPaths = await cachedWorldPaths(worldCacheName(nextCatalog.worldVersion), baseUrl);
       const nextEstimate = await estimateWorldStorage();
       if (!mounted.current) return;

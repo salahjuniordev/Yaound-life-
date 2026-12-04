@@ -14,6 +14,7 @@ import {
   summarizeWorldOffline,
   validateWorldFileCatalog,
   worldCacheName,
+  worldCachesForPack,
   worldVersionFromCacheName,
   type WorldFileCatalog,
 } from '../src/world/offline.ts';
@@ -91,6 +92,24 @@ test('offline status distinguishes absent, partial, complete and updated packs',
   assert.equal(summarizeWorldOffline(data, paths, { quotaError: true }).status, 'quota-error');
   assert.equal(summarizeWorldOffline(data, paths, { supported: false }).status, 'unsupported');
   assert.equal(summarizeWorldOffline(null, []).status, 'unavailable');
+});
+
+test('cache filtering isolates stale caches from other world packs', () => {
+  const names = [
+    'yaounde-life-v8-c622d68f0ec9',
+    `${WORLD_CACHE_PREFIX}nlongkak-2026-10-30-v2`,
+    `${WORLD_CACHE_PREFIX}bastos-2026-10-30-v1`,
+    `${WORLD_CACHE_PREFIX}mvog-mbi-older-v0`,
+  ];
+  assert.deepEqual(worldCachesForPack(names, 'nlongkak'), [
+    `${WORLD_CACHE_PREFIX}nlongkak-2026-10-30-v2`,
+  ]);
+  assert.deepEqual(worldCachesForPack(names, 'mvog_mbi'), [
+    `${WORLD_CACHE_PREFIX}mvog-mbi-older-v0`,
+  ]);
+  assert.deepEqual(worldCachesForPack(names, 'bastos'), [
+    `${WORLD_CACHE_PREFIX}bastos-2026-10-30-v1`,
+  ]);
 });
 
 test('offline summary reports byte totals and active cache name', () => {
