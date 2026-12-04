@@ -58,6 +58,7 @@ interface Person {
   hairScale: number;
   gait: number;
   idleStyle: number;
+  headTrack: boolean;
 }
 
 const HAIR_COLORS = ['#1c1c1c', '#241a12', '#2a1c10', '#3a2418', '#211812', '#151515'];
@@ -317,6 +318,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           named: true,
           lod: 'full',
           ...crowdVariationFor(npc.id, true),
+          headTrack: true,
         });
       }
       for (const m of crowd) {
@@ -344,6 +346,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           targetKey: '',
           lod: 'full',
           ...crowdVariationFor(m.id, false),
+          headTrack: false,
         });
       }
       peopleRef.current = persons.slice(0, capacity);
@@ -603,7 +606,16 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
 
         setPart(body, i, x, base + m.torsoCenter, z, tmp.bodyQuat, p.build.shoulder, m.torsoLen, p.build.shoulder * 0.66);
         setPart(pelvis, i, x, base + m.hipY + 0.02, z, tmp.bodyQuat, 0.17 * p.build.hip, 0.115, 0.14 * p.build.hip);
-        setPart(head, i, x, base + m.headCenter, z, tmp.bodyQuat, m.headR, m.headR * 1.04, m.headR * 1.03);
+        let headQuat = tmp.bodyQuat;
+        if (p.headTrack) {
+          const lookYaw = Math.atan2(camX - x, camZ - z);
+          let offset = lookYaw - yaw;
+          while (offset > Math.PI) offset -= Math.PI * 2;
+          while (offset < -Math.PI) offset += Math.PI * 2;
+          offset = Math.max(-0.55, Math.min(0.55, offset));
+          headQuat = tmp.bodyQuat.clone().multiply(new THREE.Quaternion().setFromAxisAngle(tmp.axis.set(0, 1, 0), offset));
+        }
+        setPart(head, i, x, base + m.headCenter, z, headQuat, m.headR, m.headR * 1.04, m.headR * 1.03);
         setPart(
           hair,
           i,
