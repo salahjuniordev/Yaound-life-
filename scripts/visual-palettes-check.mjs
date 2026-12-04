@@ -12,7 +12,7 @@
  *   node scripts/visual-palettes-check.mjs
  *   node scripts/visual-palettes-check.mjs --capture   # requires playwright + a running dev server
  */
-import { readFileSync, existsSync, statSync } from 'node:fs';
+import { readFileSync, existsSync, statSync, writeFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { buildSummaryText } from './visual-palettes-report.mjs';
 
@@ -130,6 +130,7 @@ async function captureCheck() {
       const result = await page.evaluate(() => window.__visualCapture);
       if (!result?.ready) { errors.push(`${e.id}: capture failed: ${result?.error ?? 'unknown'}`); continue; }
       const afterPath = join(DIR, `${e.id}-after.json`);
+      const goldenPngPath = join(DIR, `${e.id}-after.png`);
       if (!existsSync(afterPath)) { warnings.push(`${e.id}: no committed golden to compare`); continue; }
       const golden = JSON.parse(readFileSync(afterPath, 'utf8'));
       if (result.triangles !== golden.triangles)
@@ -141,6 +142,20 @@ async function captureCheck() {
         const delta = Math.abs(gl[key] - gg[key]) / Math.max(1, gg[key]);
         if (delta > tolerance) errors.push(`${e.id}: ${key} drift ${(delta * 100).toFixed(1)}% (live ${gl[key]} vs golden ${gg[key]})`);
       }
+
+      // Pixel-level golden comparison.
+      if (existsSync(goldenPngPath)) {
+        const liveBuf = await page.screenshot({ type: 'png' });
+        const cmp = comparePngBuffers(readFileSync(goldenPngPath), liveBuf);
+        if (cmp.reason) {
+          warnings.push(`${e.id}: ${cmp.reason}`);
+        } else if (!cmp.ok) {
+          const diffDir = join(DIR, 'diffs');
+          mkdirSync(diffDir, { recursive: true });
+          writeFileSync(join(diffDir, `${e.id}-diff.png`), cmp.diffPng);
+          errors.push(`${e.id}: pixel diff ${(cmp.ratio * 100).toFixed(2)}% (${cmp.diffPixels}/${cmp.totalPixels} px) exceeds 1% — see captures/palettes/diffs/`);
+        }
+      }
     } catch (err) {
       errors.push(`${e.id}: capture error ${err?.message ?? err}`);
     }
@@ -150,6 +165,38 @@ async function captureCheck() {
 }
 
 export { staticCheck, captureCheck };
+
+/**
+ * Pure helper: compare two PNG buffers and return { ok, diffPixels, totalPixels, ratio, diffPng }.
+ * Returns { ok: false, reason } on decode/dimension failure.
+ */
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+export function comparePngBuffers(goldenBuf, liveBuf, { threshold = 0.1, maxDiffRatio = 0.01 } = {}) {
+  let PNG, pixelmatch;
+  try {
+    PNG = require('pngjs').PNG;
+    const pm = require('pixelmatch');
+    pixelmatch = typeof pm === 'function' ? pm : pm.default;
+  } catch (e) {
+    return { ok: false, reason: `pngjs/pixelmatch unavailable: ${e?.message ?? e}` };
+  }
+  let goldenPng, livePng;
+  try {
+    goldenPng = PNG.sync.read(goldenBuf);
+    livePng = PNG.sync.read(liveBuf);
+  } catch (e) {
+    return { ok: false, reason: `png decode failed: ${e?.message ?? e}` };
+  }
+  if (goldenPng.width !== livePng.width || goldenPng.height !== livePng.height) {
+    return { ok: false, reason: `dimension mismatch live ${livePng.width}x${livePng.height} vs golden ${goldenPng.width}x${goldenPng.height}` };
+  }
+  const diff = new PNG({ width: goldenPng.width, height: goldenPng.height });
+  const numDiff = pixelmatch(goldenPng.data, livePng.data, diff.data, goldenPng.width, goldenPng.height, { threshold });
+  const total = goldenPng.width * goldenPng.height;
+  const ratio = numDiff / total;
+  return { ok: ratio <= maxDiffRatio, diffPixels: numDiff, totalPixels: total, ratio, diffPng: PNG.sync.write(diff) };
+}
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
