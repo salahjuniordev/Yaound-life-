@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { crowdBuildFor, hashUnit } from '../src/render/crowdLooks';
+import { crowdBuildFor, crowdVariationFor, hashUnit } from '../src/render/crowdLooks';
 
 test('crowd builds are deterministic per id', () => {
   for (const id of ['amina', 'brice', 'npc_12', 'crowd_987']) {
@@ -26,5 +26,22 @@ test('hash units stay inside the unit interval', () => {
   for (let i = 0; i < 200; i++) {
     const u = hashUnit(`id_${i}`, 'salt');
     assert.ok(u >= 0 && u < 1);
+  }
+});
+
+
+test('crowd variation is deterministic per id', () => {
+  for (const id of ['amina', 'brice', 'npc_12', 'crowd_987']) {
+    assert.deepEqual(crowdVariationFor(id, true), crowdVariationFor(id, true));
+    assert.deepEqual(crowdVariationFor(id, false), crowdVariationFor(id, false));
+  }
+});
+
+test('crowd variation stays within expected ranges', () => {
+  for (let i = 0; i < 50; i++) {
+    const v = crowdVariationFor(`npc_${i}`, i % 2 === 0);
+    assert.ok(v.hairScale >= 0.9 && v.hairScale <= 1.12);
+    assert.ok(v.gait >= 0.8 && v.gait <= 1.2);
+    assert.ok(v.idleStyle >= 0.75 && v.idleStyle <= 1.25);
   }
 });

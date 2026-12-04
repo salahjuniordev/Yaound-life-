@@ -11,7 +11,7 @@ import { CAST_LOOKS, NPC_LOOKS } from '../data/castLooks';
 import { npcRuntime, labelSprite } from './runtime';
 import { qualityTiers, type QualityTier } from './controls';
 import { crowdLodFor, crowdLodNext, type CrowdLod, LOD_DISTANCES } from './lod';
-import { crowdBuildFor, hashUnit, type CrowdBuild } from './crowdLooks';
+import { crowdBuildFor, crowdVariationFor, type CrowdBuild } from './crowdLooks';
 import type { DistrictId } from '../sim/types';
 import type { PedestrianRoute, WorldAdapter } from './geo/types';
 
@@ -316,9 +316,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           targetKey: '',
           named: true,
           lod: 'full',
-          hairScale: 0.92 + hashUnit(npc.id, 'hair') * 0.18,
-          gait: 0.85 + hashUnit(npc.id, 'gait') * 0.3,
-          idleStyle: 0.8 + hashUnit(npc.id, 'idle') * 0.4,
+          ...crowdVariationFor(npc.id, true),
         });
       }
       for (const m of crowd) {
@@ -345,9 +343,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           pathIndex: 0,
           targetKey: '',
           lod: 'full',
-          hairScale: 0.9 + hashUnit(m.id, 'hair') * 0.2,
-          gait: 0.8 + hashUnit(m.id, 'gait') * 0.4,
-          idleStyle: 0.75 + hashUnit(m.id, 'idle') * 0.5,
+          ...crowdVariationFor(m.id, false),
         });
       }
       peopleRef.current = persons.slice(0, capacity);

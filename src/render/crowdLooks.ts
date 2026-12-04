@@ -47,3 +47,24 @@ export function crowdBuildFor(id: string): CrowdBuild {
     head: base.head * jitter('head'),
   };
 }
+
+
+export interface CrowdVariation {
+  hairScale: number;
+  gait: number;
+  idleStyle: number;
+}
+
+export function crowdVariationFor(id: string, named: boolean = false): CrowdVariation {
+  const hairBase = named ? 0.92 : 0.9;
+  const hairRange = named ? 0.18 : 0.2;
+  const gaitBase = named ? 0.85 : 0.8;
+  const gaitRange = named ? 0.3 : 0.4;
+  const idleBase = named ? 0.8 : 0.75;
+  const idleRange = named ? 0.4 : 0.5;
+  return {
+    hairScale: hairBase + hashUnit(id, 'hair') * hairRange,
+    gait: gaitBase + hashUnit(id, 'gait') * gaitRange,
+    idleStyle: idleBase + hashUnit(id, 'idle') * idleRange,
+  };
+}
