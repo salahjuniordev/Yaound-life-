@@ -37,6 +37,7 @@ export interface CharacterParts {
   offsetRoot: THREE.Group;
   spine: THREE.Group;
   headPivot: THREE.Group;
+  hair?: THREE.Object3D;
   torso: THREE.Mesh;
   head: THREE.Mesh;
   armL: THREE.Group;
@@ -929,6 +930,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
   const face = buildFace(app, skinMat, hairMat, sex, irisMat);
   for (const feature of face.meshes) headGroup.add(feature);
 
+  let hairGroup: THREE.Object3D | null = null;
   if ((app.headwear ?? 'none') === 'headwrap') {
     headGroup.add(headwrapMesh(app.headwearColor ?? '#2f6fe0', '#e8e2d4', pattern));
   } else {
@@ -936,6 +938,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     if (hair) {
       hair.name = 'hair';
       headGroup.add(hair);
+      hairGroup = hair;
     }
   }
 
@@ -1012,7 +1015,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     left.wrist.add(watchBand);
     const watchFace = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), clothMaterial('#d9b45b'));
     watchFace.position.set(0, 0.03, 0.004);
-    watchFace.rotation.y = Math.PI / 2;
+    watchFace.rotation.y = -Math.PI / 2;
     left.wrist.add(watchFace);
   }
 
@@ -1059,6 +1062,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     eyeL: face.eyeL,
     eyeR: face.eyeR,
     mouth: face.mouth,
+    hair: hairGroup ?? undefined,
     phone,
     joints,
     clip: 'idle',
@@ -1212,7 +1216,7 @@ export function animateCharacter(
   parts.offsetRoot.position.z = damp(parts.offsetRoot.position.z, 0, dt);
   dampRot(parts.spine, p.spineX, p.spineY, 0, dt);
   dampRot(parts.headPivot, p.headX, p.headY, p.headZ, dt);
-  const hair = parts.headPivot.getObjectByName('hair');
+  const hair = parts.hair;
   if (hair) {
     hair.rotation.x = damp(hair.rotation.x, Math.sin(t * (moving ? 6 : 1.8)) * (moving ? 0.03 : 0.015), dt);
     hair.rotation.z = damp(hair.rotation.z, Math.sin(t * 1.2) * 0.012, dt);
