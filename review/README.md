@@ -199,11 +199,11 @@ The captures under `captures/morning/` are evidence, not inputs.
 Phase 2 centralises the renderer's accent colours into `src/render/palettes.ts`
 and applies them to the merged geometry: roundabout island/ring, balcony rail,
 market/vendor fabric, awnings, shop boards, water surfaces (lake, waterways,
-interior props) and the minimap lake overlay. Per-landmark palettes are keyed
-by `landmarkId` (from `src/data/places.ts`) and baseline view id, with a
-fallback to the Nlongkak roundabout palette for unknown ids. No geometry,
-pack, manifest, building id, collider, spawn, schedule or save is touched;
-triangle and draw-call counts are identical in every before/after pair.
+interior props) and the minimap lake overlay. The module exposes only the
+accent constants that the renderer consumes; no per-landmark registry is kept,
+to avoid dead complexity. No geometry, pack, manifest, building id, collider,
+spawn, schedule or save is touched; triangle and draw-call counts are identical
+in every before/after pair.
 
 ### Measured evidence
 
