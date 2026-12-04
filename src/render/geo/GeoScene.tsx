@@ -60,6 +60,7 @@ interface ChunkVisual {
   localRoads: WorldRoad[];
   wet: boolean;
   props: THREE.Mesh | null;
+  emissiveProps: THREE.Mesh | null;
   heightfield: Heightfield;
 }
 
@@ -304,6 +305,17 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         propsMesh.visible = chunkDistance < ranges.props;
         group.add(propsMesh);
       }
+      const emissiveMesh = props.emissiveGeometry
+        ? new THREE.Mesh(
+            props.emissiveGeometry,
+            new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }),
+          )
+        : null;
+      if (emissiveMesh) {
+        emissiveMesh.name = `lamps-${chunk.ref.id}`;
+        emissiveMesh.visible = chunkDistance < ranges.props;
+        group.add(emissiveMesh);
+      }
 
       collision.addChunk(chunk.ref.id, chunk.buildings, props.obstacles);
       chunkTerrains.current.set(chunk.ref.id, chunk.terrain);
@@ -322,6 +334,7 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         localRoads,
         wet: wetNow,
         props: propsMesh,
+        emissiveProps: emissiveMesh,
         heightfield: chunk.terrain,
       };
       return visual;
@@ -498,6 +511,11 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         if (visual.props) {
           visual.props.visible = distance < policy.props;
           visual.props.castShadow = qualityNow === 'high' && distance < policy.shadowCasters;
+        }
+        if (visual.emissiveProps) {
+          visual.emissiveProps.visible = distance < policy.props && glowNow > 0.15;
+          const mat = visual.emissiveProps.material as THREE.MeshBasicMaterial;
+          if (mat) mat.opacity = 0.45 + 0.35 * glowNow;
         }
         if (visual.wet !== wetNow) {
           visual.wet = wetNow;

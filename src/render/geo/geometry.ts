@@ -1390,6 +1390,9 @@ function rngFrom(seed: number): () => number {
 
 export interface PropBuild {
   geometry: THREE.BufferGeometry | null;
+  emissiveGeometry: THREE.BufferGeometry | null;
+  lampGeometry: THREE.BufferGeometry | null;
+  glowGeometry: THREE.BufferGeometry | null;
   obstacles: CircleObstacle[];
   counts: {
     utilityPoles: number;
@@ -1455,6 +1458,7 @@ export function buildPropsGeometry(
   pois: Poi[] = [],
 ): PropBuild {
   const builder = new MeshBuilder();
+  const emissiveBuilder = new MeshBuilder();
   const obstacles: CircleObstacle[] = [];
   const counts = {
     utilityPoles: 0,
@@ -1531,6 +1535,10 @@ export function buildPropsGeometry(
     builder.box(x + ax * 0.55, y + 5.5, z + az * 0.55, 1.3, 0.12, 0.16, pole, rotY);
     builder.box(x + ax * 1.1, y + 5.35, z + az * 1.1, 0.45, 0.16, 0.28, lamp, rotY);
     builder.box(x + ax * 1.1, y + 5.28, z + az * 1.1, 0.34, 0.05, 0.2, rgb('#fff0c4'), rotY);
+    // Emissive lamp head + ground light pool, kept in a separate mesh so the
+    // glow reads at night without affecting the lit daytime material.
+    emissiveBuilder.box(x + ax * 1.1, y + 5.33, z + az * 1.1, 0.5, 0.2, 0.3, rgb('#fff0c4'), rotY);
+    emissiveBuilder.disk(x, y + 0.04, z, 1.9, rgb('#f2d18a'), 10);
     obstacles.push({ x, z, r: 0.25 });
     counts.streetlights++;
     if (consumeBudget) count++;
@@ -2208,7 +2216,15 @@ export function buildPropsGeometry(
       if (addCompoundWalls(building)) compounds++;
     }
   }
-  return { geometry: builder.build(), obstacles, counts };
+  const emissiveGeometry = emissiveBuilder.build();
+  return {
+    geometry: builder.build(),
+    emissiveGeometry,
+    lampGeometry: emissiveGeometry,
+    glowGeometry: emissiveGeometry,
+    obstacles,
+    counts,
+  };
 }
 
 export function buildWaterGeometry(features: WaterFeature[], level: number): THREE.BufferGeometry | null {

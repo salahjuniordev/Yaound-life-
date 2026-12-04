@@ -253,6 +253,14 @@ function CaptureScene({ entry }: { entry: BaselineEntry }) {
             mesh.receiveShadow = tier.shadows;
             group.add(mesh);
           }
+          if (props.emissiveGeometry) {
+            const mesh = new THREE.Mesh(
+              props.emissiveGeometry,
+              new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.7, depthWrite: false }),
+            );
+            mesh.name = `lamps-${id}`;
+            group.add(mesh);
+          }
           scene.add(group);
         }
 
