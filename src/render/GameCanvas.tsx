@@ -12,6 +12,7 @@ import {
 import { qualityTiers, type QualityTier } from './controls';
 import { SkyAndWeather } from './Sky';
 import { InteriorScene } from './Interior';
+import { interiorLayout, type InteriorCustomization } from './interiorProps';
 import { LegacyScene } from './LegacyScene';
 import { GeoScene, type GeoStatus } from './geo/GeoScene';
 import { isWorldDebugEnabled, readWorldMetrics, type WorldRenderMetrics } from './geo/metrics';
@@ -25,6 +26,14 @@ import { isGeographicWorldEnabled, WORLD_MODE_EVENT } from './worldMode';
 export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void }) {
   const engine = useGame((s) => s.engine);
   const modal = useGame((s) => s.modal);
+  const [interiorFloorColor, setInteriorFloorColor] = useState<string | undefined>(undefined);
+  const [interiorMatColor, setInteriorMatColor] = useState<string | undefined>(undefined);
+  const [interiorDisabled, setInteriorDisabled] = useState<Set<number>>(new Set());
+  useEffect(() => {
+    setInteriorFloorColor(undefined);
+    setInteriorMatColor(undefined);
+    setInteriorDisabled(new Set());
+  }, [modal]);
   const district = useGame((s) => s.engine?.state.player.district ?? 'mvog_mbi');
   const [geoEnabled, setGeoEnabled] = useState(() => isGeographicWorldEnabled());
   const [geoFailed, setGeoFailed] = useState(false);
@@ -132,6 +141,16 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
     console.warn('Geographic world fallback:', reason);
   }, [pack?.name]);
 
+  const interiorBase = modal.kind === 'interior' ? interiorLayout(modal.interiorId) : null;
+  const interiorCustomization: InteriorCustomization | undefined =
+    modal.kind === 'interior'
+      ? {
+          floorColor: interiorFloorColor,
+          matColor: interiorMatColor,
+          disabled: [...interiorDisabled],
+        }
+      : undefined;
+
   if (!engine) return null;
 
   return (
@@ -161,7 +180,7 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
         }}
       >
         {modal.kind === 'interior' ? (
-          <InteriorScene interiorId={modal.interiorId} quality={quality} />
+          <InteriorScene interiorId={modal.interiorId} quality={quality} customization={interiorCustomization} />
         ) : (
           <>
             <SkyAndWeather quality={quality} />
@@ -219,6 +238,72 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
           </button>
         </div>
       )}
+    {modal.kind === 'interior' && (
+      <div
+        className="interior-customize-panel"
+        style={{
+          position: 'absolute',
+          top: 8,
+          right: 8,
+          background: 'rgba(15, 23, 42, 0.85)',
+          color: '#e2e8f0',
+          padding: 10,
+          borderRadius: 8,
+          fontSize: 12,
+          maxHeight: '60vh',
+          overflow: 'auto',
+          zIndex: 5,
+        }}
+      >
+        <div style={{ fontWeight: 600, marginBottom: 6 }}>Customize interior</div>
+        <label style={{ display: 'block', marginBottom: 4 }}>
+          Floor{' '}
+          <input
+            type="color"
+            value={interiorFloorColor ?? interiorBase?.floorColor ?? '#8a7a66'}
+            onChange={(e) => setInteriorFloorColor(e.target.value)}
+          />
+        </label>
+        <label style={{ display: 'block', marginBottom: 6 }}>
+          Mat{' '}
+          <input
+            type="color"
+            value={interiorMatColor ?? interiorBase?.matColor ?? '#c96f4a'}
+            onChange={(e) => setInteriorMatColor(e.target.value)}
+          />
+        </label>
+        <div style={{ marginBottom: 6, fontWeight: 600 }}>Props</div>
+        <div style={{ maxHeight: 140, overflow: 'auto', marginBottom: 6 }}>
+          {Array.from({ length: interiorBase?.props.length ?? 0 }, (_, i) => (
+            <label key={i} style={{ display: 'block' }}>
+              <input
+                type="checkbox"
+                checked={!interiorDisabled.has(i)}
+                onChange={() =>
+                  setInteriorDisabled((prev) => {
+                    const next = new Set(prev);
+                    if (next.has(i)) next.delete(i);
+                    else next.add(i);
+                    return next;
+                  })
+                }
+              />{' '}
+              Prop {i}
+            </label>
+          ))}
+        </div>
+        <button
+          type="button"
+          onClick={() => {
+            setInteriorFloorColor(undefined);
+            setInteriorMatColor(undefined);
+            setInteriorDisabled(new Set());
+          }}
+        >
+          Reset
+        </button>
+      </div>
+    )}
     </div>
   );
 }
