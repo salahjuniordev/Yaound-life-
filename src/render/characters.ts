@@ -388,6 +388,11 @@ function buildFace(
     const brow = roundedBox(browWidth, browHeight, 0.012, browHeight * 0.5, hairMat);
     brow.position.set(side * 0.042, 0.063, -0.116);
     brow.rotation.z = -side * (sex === 'f' ? 0.16 : 0.1);
+    const upperLid = ellipsoid(0.023, 0.006, 0.009, skinMat);
+    upperLid.position.set(side * 0.042, 0.045, -0.108);
+    const lowerLid = ellipsoid(0.02, 0.005, 0.008, skinMat);
+    lowerLid.position.set(side * 0.042, 0.02, -0.109);
+    out.push(upperLid, lowerLid);
     const ear = ellipsoid(0.013, 0.024, 0.016, skinMat);
     ear.position.set(side * 0.1, 0, 0);
     ear.rotation.z = side * 0.12;
@@ -396,6 +401,11 @@ function buildFace(
   const nose = ellipsoid(0.014, 0.026, 0.018, skinMat);
   nose.position.set(0, -0.022, -0.112);
   out.push(nose);
+  for (const side of [-1, 1]) {
+    const nostril = ellipsoid(0.0045, 0.004, 0.006, skinMat);
+    nostril.position.set(side * 0.007, -0.03, -0.124);
+    out.push(nostril);
+  }
   mouth.position.set(0, -0.074, -0.108);
   const upper = ellipsoid(0.024, 0.006, 0.007, LIP);
   upper.position.y = 0.003;
