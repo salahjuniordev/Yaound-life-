@@ -192,8 +192,9 @@ export function daylight(minute: number, weather: string): Daylight {
   // dawn frame lit only by the sun reads as crushed. This ramp reaches full
   // skylight at ~14° elevation, so it changes dawn and not the 07:30+ frames.
   const ambientDay = smoothstep(-0.12, 0.24, sinElevation);
-  // Warm horizon light fades out by 17°; this replaces the old minute band.
-  const dusk = 1 - smoothstep(0.02, 0.30, sinElevation);
+  // Warm horizon light peaks near the horizon and fades both at night and in
+  // full day, so nights stay cool rather than dusk-tinted.
+  const dusk = smoothstep(-0.05, 0.10, sinElevation) * (1 - smoothstep(0.15, 0.35, sinElevation));
 
   const skyTop = mixHex(mixHex(SKY_TOP.night, SKY_TOP.day, day), SKY_TOP.dusk, dusk * 0.35);
   const skyBottom = mixHex(
@@ -212,16 +213,20 @@ export function daylight(minute: number, weather: string): Daylight {
     dusk * 0.35,
   );
 
-  // Sun colour warms as it approaches the horizon.
+  // Sun colour warms as it approaches the horizon; below the horizon the sun
+  // light stands in for cool moonlight rather than a warm dawn tint.
   const sunColor =
-    sinElevation < 0.25
-      ? mixHex(SUN_LOW, SUN_MID, smoothstep(0.02, 0.25, sinElevation))
-      : mixHex(SUN_MID, SUN_HIGH, smoothstep(0.25, 0.65, sinElevation));
+    sinElevation < 0
+      ? '#b8c8e0'
+      : sinElevation < 0.25
+        ? mixHex(SUN_LOW, SUN_MID, smoothstep(0.02, 0.25, sinElevation))
+        : mixHex(SUN_MID, SUN_HIGH, smoothstep(0.25, 0.65, sinElevation));
 
   // Ramp from the night/moon floor at the horizon to full tropical sun by
   // ~33° (the 08:30 elevation). Starting the ramp below the horizon keeps the
   // first half hour after sunrise from being darker than the old model was.
-  let sunIntensity = 0.05 + 2.35 * smoothstep(-0.06, 0.5, sinElevation);
+  // The night floor (0.08) is cool moonlight, not darkness.
+  let sunIntensity = 0.08 + 2.27 * smoothstep(-0.06, 0.5, sinElevation);
   let hemisphereIntensity = 0.26 + 0.78 * ambientDay;
   let top = skyTop;
   let bottom = skyBottom;

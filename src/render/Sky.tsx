@@ -168,6 +168,14 @@ export function SkyAndWeather({ quality }: SkyProps) {
               float disc = smoothstep(0.9993, 0.9998, sunDot);
               float halo = pow(sunDot, 42.0) * 0.32 + pow(sunDot, 9.0) * 0.11;
               color += sunColor * (disc * 1.15 + halo);
+              // Moon: opposite the sun, only visible once the sun drops below
+              // the horizon, with a soft halo.
+              vec3 moonDir = normalize(-sunDirection);
+              float moonDot = max(dot(dir, moonDir), 0.0);
+              float nightFactor = smoothstep(0.05, -0.15, sunDirection.y);
+              float moonDisc = smoothstep(0.9995, 0.99985, moonDot) * nightFactor;
+              float moonHalo = pow(moonDot, 10.0) * 0.09 * nightFactor;
+              color += vec3(0.78, 0.85, 0.98) * (moonDisc * 1.1 + moonHalo);
               gl_FragColor = vec4(color, 1.0);
             }`}
         />

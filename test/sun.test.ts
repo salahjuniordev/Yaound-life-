@@ -112,7 +112,7 @@ test('rain scatters the sun and lifts the sky fill', () => {
 
 test('night stays dark and does not gain daylight fill', () => {
   const midnight = daylight(0, 'clear');
-  assert.ok(midnight.sun.intensity <= 0.06, `night sun ${midnight.sun.intensity}`);
+  assert.ok(midnight.sun.intensity <= 0.10, `night sun ${midnight.sun.intensity}`);
   assert.ok(midnight.hemisphere.intensity <= 0.27, `night fill ${midnight.hemisphere.intensity}`);
   assert.equal(midnight.day, 0);
   assert.ok(solarPosition(0).elevationDeg < -60);
