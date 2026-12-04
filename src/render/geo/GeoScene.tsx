@@ -7,6 +7,7 @@ import { loadChunk, loadManifest, loadWorldData, assertLoadedPackManifest, type 
 import { worldPackBaseUrl, type WorldPackEntry } from '../../world/registry';
 import { ChunkLru } from '../../world/chunkManager';
 import { heightAt } from '../../world/terrain';
+import { daylight } from '../sun';
 import { roadsForChunk } from '../../world/roads';
 import type { Heightfield, WorldData, WorldManifest } from '../../world/types';
 import type { QualityTier } from '../controls';
@@ -50,6 +51,7 @@ interface ChunkVisual {
   roads: THREE.Mesh | null;
   buildingsNear: THREE.Mesh | null;
   buildingsFar: THREE.Mesh | null;
+  windowsNear: THREE.Mesh | null;
   /** Whether the near detail tier has already been built, even if empty. */
   nearBuilt: boolean;
   /** Retained source data for a lazy near-detail upgrade. */
@@ -111,6 +113,23 @@ function addNearBuildings(visual: ChunkVisual, quality: QualityTier, distance: n
   mesh.visible = true;
   visual.group.add(mesh);
   visual.buildingsNear = mesh;
+  const windowsGeometry = buildBuildingGeometry(visual.buildings, visual.decodedBuildings, visual.heightfield, quality, 'windows');
+  if (windowsGeometry) {
+    const minute = useGame.getState().engine?.state.world.minute ?? 420;
+    const weather = useGame.getState().engine?.state.world.weather ?? 'sun';
+    const dl = daylight(minute, weather);
+    const glow = 1 - dl.day;
+    const wmesh = new THREE.Mesh(
+      windowsGeometry,
+      new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glow, depthWrite: false }),
+    );
+    wmesh.name = `windows-near-${visual.id}`;
+    wmesh.visible = glow > 0.15;
+    visual.group.add(wmesh);
+    visual.windowsNear = wmesh;
+  } else {
+    visual.windowsNear = null;
+  }
   if (visual.buildingsFar && visual.buildingsFar !== mesh) visual.buildingsFar.visible = false;
 }
 
@@ -120,6 +139,11 @@ function dropNearBuildings(visual: ChunkVisual): void {
     visual.group.remove(visual.buildingsNear);
     disposeObject(visual.buildingsNear);
     visual.buildingsNear = null;
+  }
+  if (visual.windowsNear) {
+    visual.group.remove(visual.windowsNear);
+    disposeObject(visual.windowsNear);
+    visual.windowsNear = null;
   }
   visual.nearBuilt = false;
   if (visual.buildingsFar) visual.buildingsFar.visible = true;
@@ -220,6 +244,9 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       const nearGeometry = buildNear
         ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow)
         : null;
+      const nearWindowsGeometry = buildNear
+        ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow, 'windows')
+        : null;
       const farGeometry =
         qualityNow === 'low' ? nearGeometry : buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, 'low');
       const buildingsNear = nearGeometry
@@ -241,6 +268,21 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         buildingsNear.castShadow = qualityNow === 'high' && chunkDistance < ranges.shadowCasters;
         buildingsNear.visible = nearVisible;
         group.add(buildingsNear);
+      }
+      const minuteNow = useGame.getState().engine?.state.world.minute ?? 420;
+      const weatherNow = useGame.getState().engine?.state.world.weather ?? 'sun';
+      const dlNow = daylight(minuteNow, weatherNow);
+      const glowNow = 1 - dlNow.day;
+      const windowsNear = nearWindowsGeometry
+        ? new THREE.Mesh(
+            nearWindowsGeometry,
+            new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0.15 + 0.75 * glowNow, depthWrite: false }),
+          )
+        : null;
+      if (windowsNear) {
+        windowsNear.name = `windows-near-${chunk.ref.id}`;
+        windowsNear.visible = nearVisible && glowNow > 0.15;
+        group.add(windowsNear);
       }
       if (buildingsFar && buildingsFar !== buildingsNear) {
         buildingsFar.name = `buildings-far-${chunk.ref.id}`;
@@ -269,6 +311,7 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         roads,
         buildingsNear,
         buildingsFar,
+        windowsNear,
         nearBuilt: buildNear,
         buildings: chunk.buildings,
         decodedBuildings: chunk.decodedBuildings,
@@ -424,6 +467,10 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       lodTimer.current = 0;
       const qualityNow = qualityRef.current;
       const policy = GEO_LOD_POLICY[qualityNow];
+      const minuteNow = useGame.getState().engine?.state.world.minute ?? 420;
+      const weatherNow = useGame.getState().engine?.state.world.weather ?? 'sun';
+      const dlNow = daylight(minuteNow, weatherNow);
+      const glowNow = 1 - dlNow.day;
       let upgrade: { visual: ChunkVisual; distance: number } | null = null;
       for (const visual of chunkVisuals.current.values()) {
         const distance = distanceToChunk(visual.ref, px, pz);
@@ -444,6 +491,11 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         if (visual.props) {
           visual.props.visible = distance < policy.props;
           visual.props.castShadow = qualityNow === 'high' && distance < policy.shadowCasters;
+        }
+        if (visual.windowsNear) {
+          visual.windowsNear.visible = near && glowNow > 0.15;
+          const mat = visual.windowsNear.material as THREE.MeshBasicMaterial;
+          if (mat) mat.opacity = 0.15 + 0.75 * glowNow;
         }
       }
       // Upgrading a dense chunk is synchronous geometry work; spread it across

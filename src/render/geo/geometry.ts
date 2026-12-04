@@ -962,14 +962,85 @@ function addBalcony(
   }
 }
 
+const WINDOW_GLOW = rgb('#ffe7a8');
+
+function addBuildingWindows(
+  builder: MeshBuilder,
+  a: Point2,
+  b: Point2,
+  nx: number,
+  nz: number,
+  edgeLength: number,
+  dx: number,
+  dz: number,
+  baseY: number,
+  topY: number,
+  height: number,
+  buildingId: string,
+  trim: RGB,
+  mode: 'solid' | 'windows',
+): void {
+  const floors = Math.max(1, Math.min(12, Math.round(height / 3.1)));
+  const windowsPerFloor = Math.max(1, Math.min(4, Math.floor(edgeLength / 3.2)));
+  const glassTop = rgb('#607b91');
+  const glassBottom = rgb('#26333d');
+  for (let floor = 0; floor < floors; floor++) {
+    const wy = baseY + 1.35 + floor * 3.05;
+    if (wy + 1.1 > topY - 0.4) break;
+    for (let w = 0; w < windowsPerFloor; w++) {
+      const frac = (w + 1) / (windowsPerFloor + 1);
+      if (seededUnit(buildingId, floor * 13 + w) < 0.22) continue;
+      const start = frac * edgeLength - 0.45;
+      if (start < 0.4 || start + 0.9 > edgeLength - 0.4) continue;
+      if (mode === 'solid') {
+        const frameX0 = a[0] + dx * (start - 0.09) + nx * 0.045;
+        const frameZ0 = a[1] + dz * (start - 0.09) + nz * 0.045;
+        builder.quad(
+          [frameX0, wy - 0.08, frameZ0],
+          [frameX0, wy + 1.23, frameZ0],
+          [frameX0 + dx * 1.08, wy + 1.23, frameZ0 + dz * 1.08],
+          [frameX0 + dx * 1.08, wy - 0.08, frameZ0 + dz * 1.08],
+          trim,
+        );
+        const x0 = a[0] + dx * start + nx * 0.06;
+        const z0 = a[1] + dz * start + nz * 0.06;
+        const p0: [number, number, number] = [x0, wy, z0];
+        const p1: [number, number, number] = [x0, wy + 1.15, z0];
+        const p2: [number, number, number] = [x0 + dx * 0.9, wy + 1.15, z0 + dz * 0.9];
+        const p3: [number, number, number] = [x0 + dx * 0.9, wy, z0 + dz * 0.9];
+        builder.quadGradient(p0, p1, p2, p3, glassBottom, glassTop, glassTop, glassBottom);
+        const sillX = a[0] + dx * (start - 0.13) + nx * 0.075;
+        const sillZ = a[1] + dz * (start - 0.13) + nz * 0.075;
+        builder.quad(
+          [sillX, wy - 0.1, sillZ],
+          [sillX, wy - 0.02, sillZ],
+          [sillX + dx * 1.16, wy - 0.02, sillZ + dz * 1.16],
+          [sillX + dx * 1.16, wy - 0.1, sillZ + dz * 1.16],
+          trim,
+        );
+      } else {
+        const x0 = a[0] + dx * start + nx * 0.08;
+        const z0 = a[1] + dz * start + nz * 0.08;
+        const p0: [number, number, number] = [x0 + nx * 0.02, wy, z0 + nz * 0.02];
+        const p1: [number, number, number] = [x0 + nx * 0.02, wy + 1.15, z0 + nz * 0.02];
+        const p2: [number, number, number] = [x0 + dx * 0.9 + nx * 0.02, wy + 1.15, z0 + dz * 0.9 + nz * 0.02];
+        const p3: [number, number, number] = [x0 + dx * 0.9 + nx * 0.02, wy, z0 + dz * 0.9 + nz * 0.02];
+        builder.quad(p0, p1, p2, p3, rgb('#fff3c4'));
+      }
+    }
+  }
+}
+
 export function buildBuildingGeometry(
   buildings: BuildingGeometry[],
   decoded: DecodedBuilding[],
   hf: Heightfield,
   quality: QualityTier,
+  mode: 'solid' | 'windows' = 'solid',
 ): THREE.BufferGeometry | null {
+  const windowsOnly = mode === 'windows';
   const builder = new MeshBuilder();
-  const near = quality !== 'low';
+  const near = windowsOnly || quality !== 'low';
   const glassTop = rgb('#607b91');
   const glassBottom = rgb('#26333d');
   const doorColor = rgb('#3a3029');
@@ -1038,77 +1109,53 @@ export function buildBuildingGeometry(
       const bBase: [number, number, number] = [b[0], baseY, b[1]];
       const aTop: [number, number, number] = [a[0], topY, a[1]];
       const bTop: [number, number, number] = [b[0], topY, b[1]];
-      builder.quad(aBase, aTop, bTop, bBase, wall);
-      const plinthTop: [number, number, number] = [a[0] + nx * 0.04, baseY + 0.55, a[1] + nz * 0.04];
-      const plinthTopB: [number, number, number] = [b[0] + nx * 0.04, baseY + 0.55, b[1] + nz * 0.04];
-      builder.quad([a[0] + nx * 0.04, baseY, a[1] + nz * 0.04], plinthTop, plinthTopB, [b[0] + nx * 0.04, baseY, b[1] + nz * 0.04], darkWall);
+      if (!windowsOnly) {
+        builder.quad(aBase, aTop, bTop, bBase, wall);
+        const plinthTop: [number, number, number] = [a[0] + nx * 0.04, baseY + 0.55, a[1] + nz * 0.04];
+        const plinthTopB: [number, number, number] = [b[0] + nx * 0.04, baseY + 0.55, b[1] + nz * 0.04];
+        builder.quad([a[0] + nx * 0.04, baseY, a[1] + nz * 0.04], plinthTop, plinthTopB, [b[0] + nx * 0.04, baseY, b[1] + nz * 0.04], darkWall);
+      }
       if (!near) continue;
       const edgeLength = Math.hypot(b[0] - a[0], b[1] - a[1]);
       if (edgeLength < 3) continue;
       const dx = (b[0] - a[0]) / edgeLength;
       const dz = (b[1] - a[1]) / edgeLength;
-      const floors = Math.max(1, Math.min(12, Math.round(height / 3.1)));
-      const windowsPerFloor = Math.max(1, Math.min(4, Math.floor(edgeLength / 3.2)));
-      for (let floor = 0; floor < floors; floor++) {
-        const wy = baseY + 1.35 + floor * 3.05;
-        if (wy + 1.1 > topY - 0.4) break;
-        for (let w = 0; w < windowsPerFloor; w++) {
-          const frac = (w + 1) / (windowsPerFloor + 1);
-          if (seededUnit(building.meta.id, floor * 13 + w) < 0.22) continue;
-          const start = frac * edgeLength - 0.45;
-          if (start < 0.4 || start + 0.9 > edgeLength - 0.4) continue;
-          const frameX0 = a[0] + dx * (start - 0.09) + nx * 0.045;
-          const frameZ0 = a[1] + dz * (start - 0.09) + nz * 0.045;
+      addBuildingWindows(builder, a, b, nx, nz, edgeLength, dx, dz, baseY, topY, height, building.meta.id, trim, windowsOnly ? 'windows' : 'solid');
+      if (i === shopEdge && edgeLength > 5 && seededUnit(building.meta.id, 21) > 0.35) {
+        const frac = 0.5;
+        const start = frac * edgeLength - 0.65;
+        if (!windowsOnly) {
+          const frameX = a[0] + dx * (start - 0.1) + nx * 0.04;
+          const frameZ = a[1] + dz * (start - 0.1) + nz * 0.04;
           builder.quad(
-            [frameX0, wy - 0.08, frameZ0],
-            [frameX0, wy + 1.23, frameZ0],
-            [frameX0 + dx * 1.08, wy + 1.23, frameZ0 + dz * 1.08],
-            [frameX0 + dx * 1.08, wy - 0.08, frameZ0 + dz * 1.08],
+            [frameX, baseY + 0.25, frameZ],
+            [frameX, baseY + 2.3, frameZ],
+            [frameX + dx * 1.5, baseY + 2.3, frameZ + dz * 1.5],
+            [frameX + dx * 1.5, baseY + 0.25, frameZ + dz * 1.5],
             trim,
           );
           const x0 = a[0] + dx * start + nx * 0.06;
           const z0 = a[1] + dz * start + nz * 0.06;
-          const p0: [number, number, number] = [x0, wy, z0];
-          const p1: [number, number, number] = [x0, wy + 1.15, z0];
-          const p2: [number, number, number] = [x0 + dx * 0.9, wy + 1.15, z0 + dz * 0.9];
-          const p3: [number, number, number] = [x0 + dx * 0.9, wy, z0 + dz * 0.9];
-          builder.quadGradient(p0, p1, p2, p3, glassBottom, glassTop, glassTop, glassBottom);
-          const sillX = a[0] + dx * (start - 0.13) + nx * 0.075;
-          const sillZ = a[1] + dz * (start - 0.13) + nz * 0.075;
           builder.quad(
-            [sillX, wy - 0.1, sillZ],
-            [sillX, wy - 0.02, sillZ],
-            [sillX + dx * 1.16, wy - 0.02, sillZ + dz * 1.16],
-            [sillX + dx * 1.16, wy - 0.1, sillZ + dz * 1.16],
-            trim,
+            [x0, baseY + 0.32, z0],
+            [x0, baseY + 2.22, z0],
+            [x0 + dx * 1.3, baseY + 2.22, z0 + dz * 1.3],
+            [x0 + dx * 1.3, baseY + 0.32, z0 + dz * 1.3],
+            doorColor,
           );
-        }
-      }
-      if (i === shopEdge && edgeLength > 5 && seededUnit(building.meta.id, 21) > 0.35) {
-        const frac = 0.5;
-        const start = frac * edgeLength - 0.65;
-        const frameX = a[0] + dx * (start - 0.1) + nx * 0.04;
-        const frameZ = a[1] + dz * (start - 0.1) + nz * 0.04;
-        builder.quad(
-          [frameX, baseY + 0.25, frameZ],
-          [frameX, baseY + 2.3, frameZ],
-          [frameX + dx * 1.5, baseY + 2.3, frameZ + dz * 1.5],
-          [frameX + dx * 1.5, baseY + 0.25, frameZ + dz * 1.5],
-          trim,
-        );
-        const x0 = a[0] + dx * start + nx * 0.06;
-        const z0 = a[1] + dz * start + nz * 0.06;
-        builder.quad(
-          [x0, baseY + 0.32, z0],
-          [x0, baseY + 2.22, z0],
-          [x0 + dx * 1.3, baseY + 2.22, z0 + dz * 1.3],
-          [x0 + dx * 1.3, baseY + 0.32, z0 + dz * 1.3],
-          doorColor,
-        );
-        if (quality === 'high') {
-          const stepCx = a[0] + dx * (start + 0.65) + nx * 0.26;
-          const stepCz = a[1] + dz * (start + 0.65) + nz * 0.26;
-          builder.box(stepCx, baseY + 0.32, stepCz, 1.55, 0.12, 0.5, doorStep, Math.atan2(-dz, dx));
+          if (quality === 'high') {
+            const stepCx = a[0] + dx * (start + 0.65) + nx * 0.26;
+            const stepCz = a[1] + dz * (start + 0.65) + nz * 0.26;
+            builder.box(stepCx, baseY + 0.32, stepCz, 1.55, 0.12, 0.5, doorStep, Math.atan2(-dz, dx));
+          }
+        } else {
+          const x0 = a[0] + dx * start + nx * 0.08;
+          const z0 = a[1] + dz * start + nz * 0.08;
+          const p0: [number, number, number] = [x0 + nx * 0.02, baseY + 0.32, z0 + nz * 0.02];
+          const p1: [number, number, number] = [x0 + nx * 0.02, baseY + 2.22, z0 + nz * 0.02];
+          const p2: [number, number, number] = [x0 + dx * 1.3 + nx * 0.02, baseY + 2.22, z0 + dz * 1.3 + nz * 0.02];
+          const p3: [number, number, number] = [x0 + dx * 1.3 + nx * 0.02, baseY + 0.32, z0 + dz * 1.3 + nz * 0.02];
+          builder.quad(p0, p1, p2, p3, rgb('#fff3c4'));
         }
       }
       if (i === shopEdge && (building.meta.classification === 'shop' || building.meta.classification === 'restaurant' || building.meta.classification === 'market')) {
@@ -1147,7 +1194,7 @@ export function buildBuildingGeometry(
           const awz = a[1] + dz * start + nz * 0.85;
           builder.box(awx, signBottom - 0.4, awz, 2.4, 0.12, 1.4, awningColor, rotY);
         }
-        if (near && edgeLength > 3.6) {
+        if (!windowsOnly && near && edgeLength > 3.6) {
           const frontStart = Math.max(0.5, edgeLength * 0.2);
           const doorStart = edgeLength * 0.5 - 0.65;
           const frontWidth = Math.min(2.25, doorStart - frontStart - 0.2);
@@ -1185,10 +1232,12 @@ export function buildBuildingGeometry(
           }
         }
       }
-      if (addBalconyHere && i === shopEdge) {
+      if (!windowsOnly && addBalconyHere && i === shopEdge) {
+        const floors = Math.max(1, Math.min(12, Math.round(height / 3.1)));
         addBalcony(builder, a, b, nx, nz, edgeLength, baseY, topY, floors, building.meta.id);
       }
     }
+    if (windowsOnly) continue;
     const isHouse = building.meta.classification === 'small_house' || building.meta.classification === 'large_house';
     const useGable = isHouse && polygonArea(ring) < 420 && seededUnit(building.meta.id, 41) > 0.35;
     if (useGable) {
