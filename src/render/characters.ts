@@ -936,6 +936,32 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     if (hair) headGroup.add(hair);
   }
 
+  if (app.glasses) {
+    const frameMat = new THREE.MeshStandardMaterial({ color: '#1f1f1f', roughness: 0.3, metalness: 0.75 });
+    const lensMat = new THREE.MeshBasicMaterial({ color: '#bfe7ff', transparent: true, opacity: 0.22 });
+    for (const side of [-1, 1]) {
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.004, 8, 20), frameMat);
+      rim.position.set(side * 0.042, 0.032, -0.12);
+      headGroup.add(rim);
+      const lens = new THREE.Mesh(new THREE.CircleGeometry(0.028, 16), lensMat);
+      lens.position.set(side * 0.042, 0.032, -0.118);
+      headGroup.add(lens);
+    }
+    const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.022, 8), frameMat);
+    bridge.rotation.z = Math.PI / 2;
+    bridge.position.set(0, 0.032, -0.12);
+    headGroup.add(bridge);
+  }
+
+  if (app.earrings) {
+    const earringMat = clothMaterial('#d9b45b');
+    for (const side of [-1, 1]) {
+      const earring = ellipsoid(0.008, 0.013, 0.008, earringMat, 10, 8);
+      earring.position.set(side * 0.105, -0.005, -0.005);
+      headGroup.add(earring);
+    }
+  }
+
   const left = armFor(1, skinMat, sleeveMat, shape);
   const right = armFor(-1, skinMat, sleeveMat, shape);
   spine.add(left.shoulder, right.shoulder);
@@ -974,6 +1000,15 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
 
   const bagGroup = bagMesh(bag, app.bagColor ?? '#2b2b2b');
   if (bagGroup) spine.add(bagGroup);
+
+  if (app.watch) {
+    const watchBand = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.006, 8, 20), clothMaterial('#2b2b2b'));
+    watchBand.rotation.x = Math.PI / 2;
+    left.wrist.add(watchBand);
+    const watchFace = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), clothMaterial('#d9b45b'));
+    watchFace.position.z = 0.004;
+    left.wrist.add(watchFace);
+  }
 
   const phone = buildPhone();
   right.wrist.add(phone);

@@ -390,6 +390,21 @@ export function CharacterCreator() {
               </div>
 
               <div className="creator-section">
+                <h3>{t('Accessories', 'Accessoires')}</h3>
+                <div className="chip-row">
+                  <button className={appearance.glasses ? 'selected' : ''} onClick={() => setAppearance({ ...appearance, glasses: !appearance.glasses })}>
+                    {t('Glasses', 'Lunettes')}
+                  </button>
+                  <button className={appearance.earrings ? 'selected' : ''} onClick={() => setAppearance({ ...appearance, earrings: !appearance.earrings })}>
+                    {t('Earrings', 'Boucles d’oreilles')}
+                  </button>
+                  <button className={appearance.watch ? 'selected' : ''} onClick={() => setAppearance({ ...appearance, watch: !appearance.watch })}>
+                    {t('Watch', 'Montre')}
+                  </button>
+                </div>
+              </div>
+
+              <div className="creator-section">
                 <h3>{t('Build & silhouette', 'Silhouette et corpulence')}</h3>
                 <div className="chip-row">
                   {(['slim', 'medium', 'tall'] as const).map((b) => (

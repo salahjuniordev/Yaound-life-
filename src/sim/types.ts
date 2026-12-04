@@ -93,6 +93,9 @@ export interface Appearance {
   bag?: BagStyle;
   bagColor?: string;
   heightScale?: number;
+  glasses?: boolean;
+  earrings?: boolean;
+  watch?: boolean;
 }
 
 export interface WalletState {
