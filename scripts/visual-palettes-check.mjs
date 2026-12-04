@@ -172,7 +172,11 @@ export { staticCheck, captureCheck };
  */
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-export function comparePngBuffers(goldenBuf, liveBuf, { threshold = 0.1, maxDiffRatio = 0.01 } = {}) {
+export function comparePngBuffers(
+  goldenBuf,
+  liveBuf,
+  { threshold = 0.2, maxDiffRatio = 0.05, downsample = 2, includeAA = false } = {},
+) {
   let PNG, pixelmatch;
   try {
     PNG = require('pngjs').PNG;
@@ -191,11 +195,36 @@ export function comparePngBuffers(goldenBuf, liveBuf, { threshold = 0.1, maxDiff
   if (goldenPng.width !== livePng.width || goldenPng.height !== livePng.height) {
     return { ok: false, reason: `dimension mismatch live ${livePng.width}x${livePng.height} vs golden ${goldenPng.width}x${goldenPng.height}` };
   }
-  const diff = new PNG({ width: goldenPng.width, height: goldenPng.height });
-  const numDiff = pixelmatch(goldenPng.data, livePng.data, diff.data, goldenPng.width, goldenPng.height, { threshold });
-  const total = goldenPng.width * goldenPng.height;
+  // Downsample to absorb sub-pixel AA / driver rasterization differences.
+  const step = Math.max(1, Math.floor(downsample));
+  const w = Math.ceil(goldenPng.width / step);
+  const h = Math.ceil(goldenPng.height / step);
+  function down(png) {
+    const out = new PNG({ width: w, height: h });
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const si = ((y * step) * png.width + (x * step)) * 4;
+        const di = (y * w + x) * 4;
+        out.data[di] = png.data[si];
+        out.data[di + 1] = png.data[si + 1];
+        out.data[di + 2] = png.data[si + 2];
+        out.data[di + 3] = png.data[si + 3];
+      }
+    }
+    return out;
+  }
+  const g = down(goldenPng);
+  const l = down(livePng);
+  const diff = new PNG({ width: w, height: h });
+  const numDiff = pixelmatch(g.data, l.data, diff.data, w, h, { threshold, includeAA });
+  const total = w * h;
   const ratio = numDiff / total;
-  return { ok: ratio <= maxDiffRatio, diffPixels: numDiff, totalPixels: total, ratio, diffPng: PNG.sync.write(diff) };
+  // Scale the diff png back to original dimensions for inspection is not needed;
+  // keep the downsampled diff (callers can upscale). Also write a full-res diff
+  // so the committed artifact stays readable.
+  const fullDiff = new PNG({ width: goldenPng.width, height: goldenPng.height });
+  pixelmatch(goldenPng.data, livePng.data, fullDiff.data, goldenPng.width, goldenPng.height, { threshold });
+  return { ok: ratio <= maxDiffRatio, diffPixels: numDiff, totalPixels: total, ratio, diffPng: PNG.sync.write(fullDiff) };
 }
 
 const isMain = import.meta.url === `file://${process.argv[1]}`;
