@@ -11,7 +11,7 @@ import { CAST_LOOKS, NPC_LOOKS } from '../data/castLooks';
 import { npcRuntime, labelSprite } from './runtime';
 import { qualityTiers, type QualityTier } from './controls';
 import { crowdLodFor, crowdLodNext, type CrowdLod, LOD_DISTANCES } from './lod';
-import { crowdBuildFor, type CrowdBuild } from './crowdLooks';
+import { crowdBuildFor, hashUnit, type CrowdBuild } from './crowdLooks';
 import type { DistrictId } from '../sim/types';
 import type { PedestrianRoute, WorldAdapter } from './geo/types';
 
@@ -55,6 +55,9 @@ interface Person {
   targetKey: string;
   named?: boolean;
   lod: CrowdLod;
+  hairScale: number;
+  gait: number;
+  idleStyle: number;
 }
 
 const HAIR_COLORS = ['#1c1c1c', '#241a12', '#2a1c10', '#3a2418', '#211812', '#151515'];
@@ -313,6 +316,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           targetKey: '',
           named: true,
           lod: 'full',
+          hairScale: 0.92 + hashUnit(npc.id, 'hair') * 0.18,
+          gait: 0.85 + hashUnit(npc.id, 'gait') * 0.3,
+          idleStyle: 0.8 + hashUnit(npc.id, 'idle') * 0.4,
         });
       }
       for (const m of crowd) {
@@ -339,6 +345,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           pathIndex: 0,
           targetKey: '',
           lod: 'full',
+          hairScale: 0.9 + hashUnit(m.id, 'hair') * 0.2,
+          gait: 0.8 + hashUnit(m.id, 'gait') * 0.4,
+          idleStyle: 0.75 + hashUnit(m.id, 'idle') * 0.5,
         });
       }
       peopleRef.current = persons.slice(0, capacity);
@@ -588,9 +597,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
         zero(impostorHair, i);
         const walkPhase = t * p.speed * 6 + p.phase;
         const isMoving = p.moving;
-        const swing = isMoving ? Math.sin(walkPhase) * 0.42 : Math.sin(t * 1.4 + p.phase) * 0.04;
-        const bob = isMoving ? Math.abs(Math.sin(walkPhase)) * 0.05 : 0;
-        const yaw = isMoving ? p.heading : Math.sin(t * 0.3 + p.phase) * 0.4;
+        const swing = isMoving ? Math.sin(walkPhase) * 0.42 * p.gait : Math.sin(t * 1.4 + p.phase) * 0.04 * p.idleStyle;
+        const bob = isMoving ? Math.abs(Math.sin(walkPhase)) * 0.05 * p.gait : 0;
+        const yaw = isMoving ? p.heading : Math.sin(t * (0.25 + 0.1 * p.idleStyle) + p.phase) * (0.3 + 0.2 * p.idleStyle);
         tmp.euler.set(0, yaw, 0);
         tmp.quat.setFromEuler(tmp.euler);
         tmp.bodyQuat.copy(tmp.quat);
@@ -606,9 +615,9 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           base + m.headCenter + m.headR * 0.07,
           z,
           tmp.bodyQuat,
-          m.headR * 1.05,
-          m.headR * 1.05,
-          m.headR * 1.05,
+          m.headR * 1.05 * p.hairScale,
+          m.headR * 1.05 * p.hairScale,
+          m.headR * 1.05 * p.hairScale,
         );
 
         if (p.lod === 'simple') {
