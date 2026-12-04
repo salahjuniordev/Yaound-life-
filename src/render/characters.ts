@@ -38,6 +38,7 @@ export interface CharacterParts {
   spine: THREE.Group;
   headPivot: THREE.Group;
   hair?: THREE.Object3D;
+  earrings?: THREE.Object3D[];
   torso: THREE.Mesh;
   head: THREE.Mesh;
   armL: THREE.Group;
@@ -962,13 +963,14 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     headGroup.add(bridge);
   }
 
+  const earringList: THREE.Object3D[] = [];
   if (app.earrings) {
     const earringMat = clothMaterial('#d9b45b');
     for (const side of [-1, 1]) {
       const earring = ellipsoid(0.008, 0.013, 0.008, earringMat, 10, 8);
-      earring.name = 'earring';
       earring.position.set(side * 0.125, -0.005, -0.005);
       headGroup.add(earring);
+      earringList.push(earring);
     }
   }
 
@@ -1066,6 +1068,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     eyeR: face.eyeR,
     mouth: face.mouth,
     hair: hairGroup ?? undefined,
+    earrings: earringList,
     phone,
     joints,
     clip: 'idle',
@@ -1224,11 +1227,9 @@ export function animateCharacter(
     hair.rotation.x = damp(hair.rotation.x, Math.sin(t * (moving ? 6 : 1.8)) * (moving ? 0.03 : 0.015), dt);
     hair.rotation.z = damp(hair.rotation.z, Math.sin(t * 1.2) * 0.012, dt);
   }
-  parts.headPivot.traverse((o) => {
-    if (o.name === 'earring') {
-      o.rotation.z = damp(o.rotation.z, Math.sin(t * (moving ? 8 : 2)) * (moving ? 0.08 : 0.02), dt);
-    }
-  });
+  for (const earring of parts.earrings ?? []) {
+    earring.rotation.z = damp(earring.rotation.z, Math.sin(t * (moving ? 8 : 2)) * (moving ? 0.08 : 0.02), dt);
+  }
   dampRot(parts.armL, p.armLX, p.armLY, p.armLZ, dt);
   dampRot(parts.foreArmL, p.foreLX, 0, 0, dt);
   dampRot(parts.armR, p.armRX, p.armRY, p.armRZ, dt);
