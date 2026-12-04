@@ -86,6 +86,15 @@ test('new appearance parts are optional and default safely for legacy saves', ()
   assert.equal(dressed, base + 2, 'dress adds a skirt body and hem');
 });
 
+test('accessories and new hair styles build and animate safely', () => {
+  for (const hair of ['afro', 'bun', 'shortcurls'] as const) {
+    const parts = buildCharacter({ ...LEGACY_APPEARANCE, hair, glasses: true, earrings: true, watch: true });
+    assert.ok(parts.hair, `${hair} hair group`);
+    assert.doesNotThrow(() => animateCharacter(parts, 1.25, true));
+    assert.doesNotThrow(() => animateCharacter(parts, 2.25, false));
+  }
+});
+
 test('body type scales the assembled character without moving its feet', () => {
   const slim = buildCharacter({ ...LEGACY_APPEARANCE, bodyType: 'slim' });
   const tall = buildCharacter({ ...LEGACY_APPEARANCE, bodyType: 'tall' });

@@ -392,6 +392,9 @@ export function CharacterCreator() {
               <div className="creator-section">
                 <h3>{t('Accessories', 'Accessoires')}</h3>
                 <div className="chip-row">
+                  <button className={appearance.glasses && appearance.earrings && appearance.watch ? 'selected' : ''} onClick={() => setAppearance({ ...appearance, glasses: true, earrings: true, watch: true })}>
+                    {t('All accessories', 'Tous les accessoires')}
+                  </button>
                   <button className={appearance.glasses ? 'selected' : ''} onClick={() => setAppearance({ ...appearance, glasses: !appearance.glasses })}>
                     {t('Glasses', 'Lunettes')}
                   </button>

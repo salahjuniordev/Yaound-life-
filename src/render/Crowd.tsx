@@ -10,7 +10,7 @@ import { CAST_LOOKS, NPC_LOOKS } from '../data/castLooks';
 
 import { npcRuntime, labelSprite } from './runtime';
 import { qualityTiers, type QualityTier } from './controls';
-import { crowdLodFor } from './lod';
+import { crowdLodFor, type CrowdLod, LOD_DISTANCES } from './lod';
 import { crowdBuildFor, type CrowdBuild } from './crowdLooks';
 import type { DistrictId } from '../sim/types';
 import type { PedestrianRoute, WorldAdapter } from './geo/types';
@@ -54,6 +54,7 @@ interface Person {
   pathIndex: number;
   targetKey: string;
   named?: boolean;
+  lod: CrowdLod;
 }
 
 const HAIR_COLORS = ['#1c1c1c', '#241a12', '#2a1c10', '#3a2418', '#211812', '#151515'];
@@ -311,6 +312,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           pathIndex: 0,
           targetKey: '',
           named: true,
+          lod: 'full',
         });
       }
       for (const m of crowd) {
@@ -336,6 +338,7 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
           path: null,
           pathIndex: 0,
           targetKey: '',
+          lod: 'full',
         });
       }
       peopleRef.current = persons.slice(0, capacity);
@@ -564,7 +567,18 @@ export function Crowd({ quality, world }: { quality: QualityTier; world: WorldAd
 
       const sampledGround = world.terrainHeight(x, z);
       const groundY = Number.isFinite(sampledGround) ? sampledGround : fallbackGround;
-      const lod = crowdLodFor(Math.hypot(x - camX, z - camZ), quality);
+      const rawDist = Math.hypot(x - camX, z - camZ);
+      const d = LOD_DISTANCES[quality] ?? LOD_DISTANCES.mid;
+      let lod = p.lod;
+      if (lod === 'impostor') {
+        if (rawDist <= d.simple - 8) lod = rawDist <= d.full ? 'full' : 'simple';
+      } else if (lod === 'simple') {
+        if (rawDist <= d.full - 4) lod = 'full';
+        else if (rawDist > d.simple + 8) lod = 'impostor';
+      } else {
+        if (rawDist > d.full + 4) lod = rawDist > d.simple + 8 ? 'impostor' : 'simple';
+      }
+      p.lod = lod;
       const m = p.metrics;
 
       if (lod === 'impostor') {
