@@ -64,6 +64,7 @@ export interface CharacterParts {
 const skinMatCache = new Map<string, THREE.MeshStandardMaterial>();
 const clothMatCache = new Map<string, THREE.MeshStandardMaterial>();
 const hairMatCache = new Map<string, THREE.MeshStandardMaterial>();
+const irisMatCache = new Map<string, THREE.MeshBasicMaterial>();
 const patternTexCache = new Map<ClothPattern, THREE.Texture | null>();
 
 export function skinMaterial(color: string): THREE.MeshStandardMaterial {
@@ -80,6 +81,15 @@ function hairMaterial(color: string): THREE.MeshStandardMaterial {
   if (!mat) {
     mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.02 });
     hairMatCache.set(color, mat);
+  }
+  return mat;
+}
+
+function irisMaterial(color: string): THREE.MeshBasicMaterial {
+  let mat = irisMatCache.get(color);
+  if (!mat) {
+    mat = new THREE.MeshBasicMaterial({ color });
+    irisMatCache.set(color, mat);
   }
   return mat;
 }
@@ -827,7 +837,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
   const pantsMat = clothMaterial(app.pantsColor);
   const resolvedHairColor = app.hairColor ?? hairColorFor(app.hair);
   const hairMat = hairMaterial(resolvedHairColor);
-  const irisMat = new THREE.MeshBasicMaterial({ color: app.eyeColor ?? '#3a2418' });
+  const irisMat = irisMaterial(app.eyeColor ?? '#3a2418');
   const requestedBottom: BottomStyle = app.bottomStyle ?? 'pants';
   const bottom: BottomStyle = canWearBottom(sex, requestedBottom) ? requestedBottom : 'pants';
   const dressMat = bottom === 'dress' ? shirtMat : null;

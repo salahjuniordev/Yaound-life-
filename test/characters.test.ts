@@ -86,6 +86,16 @@ test('new appearance parts are optional and default safely for legacy saves', ()
   assert.equal(dressed, base + 2, 'dress adds a skirt body and hem');
 });
 
+test('accessories add the expected number of meshes', () => {
+  const base = meshCount(buildCharacter(LEGACY_APPEARANCE).group);
+  const glasses = meshCount(buildCharacter({ ...LEGACY_APPEARANCE, glasses: true }).group);
+  assert.equal(glasses - base, 5, 'glasses add two rims, two lenses and a bridge');
+  const earrings = meshCount(buildCharacter({ ...LEGACY_APPEARANCE, earrings: true }).group);
+  assert.equal(earrings - base, 2, 'earrings add two studs');
+  const watch = meshCount(buildCharacter({ ...LEGACY_APPEARANCE, watch: true }).group);
+  assert.equal(watch - base, 2, 'watch adds a band and face');
+});
+
 test('accessories and new hair styles build and animate safely', () => {
   for (const hair of ['afro', 'bun', 'shortcurls'] as const) {
     const parts = buildCharacter({ ...LEGACY_APPEARANCE, hair, glasses: true, earrings: true, watch: true });
