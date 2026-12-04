@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../state/store';
 import { buildCharacter, animateCharacter, type CharacterClip, type CharacterParts } from './characters';
-import { SIT_INTERIORS, interiorLayout, type PropDef } from './interiorProps';
+import { SIT_INTERIORS, interiorLayout, type PropDef, type InteriorCustomization } from './interiorProps';
 import { qualityTiers, type QualityTier } from './controls';
 
 const matCache = new Map<string, THREE.MeshStandardMaterial>();
@@ -179,14 +179,16 @@ function PropMesh({
 export function InteriorScene({
   interiorId,
   quality = 'mid',
+  customization,
 }: {
   interiorId: string;
   quality?: QualityTier;
+  customization?: InteriorCustomization;
 }) {
   const engine = useGame((s) => s.engine);
   const minute = useGame((s) => s.engine?.state.world.minute ?? -1);
   const partsRef = useRef<CharacterParts | null>(null);
-  const { floorColor, props } = useMemo(() => interiorLayout(interiorId), [interiorId]);
+  const { floorColor, props } = useMemo(() => interiorLayout(interiorId, customization), [interiorId, customization]);
   const appearance = engine?.state.player.appearance;
   const appearanceKey = appearance ? JSON.stringify(appearance) : '';
   const sex = engine?.state.player.gender ?? 'x';

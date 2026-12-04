@@ -121,6 +121,13 @@ export interface InteriorLayout {
   props: PropDef[];
 }
 
+export interface InteriorCustomization {
+  floorColor?: string;
+  matColor?: string;
+  disabled?: number[];
+  recolor?: Record<number, string>;
+}
+
 export const SIT_INTERIORS = new Set(['home_room', 'njangi', 'bank', 'bar', 'restaurant']);
 
 export const INTERIOR_IDS = [
@@ -721,7 +728,17 @@ function baseInteriorLayout(interiorId: string): InteriorLayout {
   }
 }
 
-export function interiorLayout(interiorId: string): InteriorLayout {
+export function interiorLayout(interiorId: string, customization?: InteriorCustomization): InteriorLayout {
   const layout = baseInteriorLayout(interiorId);
-  return { ...layout, props: [...layout.props, ...zoneFurniture(interiorId)] };
+  const baseProps = [...layout.props, ...zoneFurniture(interiorId)];
+  const disabledSet = new Set(customization?.disabled ?? []);
+  const recolor = customization?.recolor ?? {};
+  const props = baseProps
+    .map((prop, index) => (recolor[index] ? { ...prop, color: recolor[index] } : prop))
+    .filter((_, index) => !disabledSet.has(index));
+  return {
+    floorColor: customization?.floorColor ?? layout.floorColor,
+    matColor: customization?.matColor ?? layout.matColor,
+    props,
+  };
 }
