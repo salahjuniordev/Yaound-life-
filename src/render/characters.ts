@@ -59,24 +59,24 @@ export interface CharacterParts {
   clip: CharacterClip;
 }
 
-const skinMatCache = new Map<string, THREE.MeshLambertMaterial>();
-const clothMatCache = new Map<string, THREE.MeshLambertMaterial>();
-const hairMatCache = new Map<string, THREE.MeshLambertMaterial>();
+const skinMatCache = new Map<string, THREE.MeshStandardMaterial>();
+const clothMatCache = new Map<string, THREE.MeshStandardMaterial>();
+const hairMatCache = new Map<string, THREE.MeshStandardMaterial>();
 const patternTexCache = new Map<ClothPattern, THREE.Texture | null>();
 
-export function skinMaterial(color: string): THREE.MeshLambertMaterial {
+export function skinMaterial(color: string): THREE.MeshStandardMaterial {
   let mat = skinMatCache.get(color);
   if (!mat) {
-    mat = new THREE.MeshLambertMaterial({ color });
+    mat = new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.02 });
     skinMatCache.set(color, mat);
   }
   return mat;
 }
 
-function hairMaterial(color: string): THREE.MeshLambertMaterial {
+function hairMaterial(color: string): THREE.MeshStandardMaterial {
   let mat = hairMatCache.get(color);
   if (!mat) {
-    mat = new THREE.MeshLambertMaterial({ color });
+    mat = new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.02 });
     hairMatCache.set(color, mat);
   }
   return mat;
@@ -138,12 +138,12 @@ function patternTexture(pattern: ClothPattern): THREE.Texture | null {
   return tex;
 }
 
-export function clothMaterial(color: string, pattern: ClothPattern = 'none'): THREE.MeshLambertMaterial {
+export function clothMaterial(color: string, pattern: ClothPattern = 'none'): THREE.MeshStandardMaterial {
   const key = `${color}|${pattern}`;
   let mat = clothMatCache.get(key);
   if (!mat) {
     const tex = patternTexture(pattern);
-    mat = tex ? new THREE.MeshLambertMaterial({ color, map: tex }) : new THREE.MeshLambertMaterial({ color });
+    mat = tex ? new THREE.MeshStandardMaterial({ color, map: tex, roughness: 0.72, metalness: 0.03 }) : new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.03 });
     clothMatCache.set(key, mat);
   }
   return mat;
@@ -182,8 +182,8 @@ const EYE_WHITE = new THREE.MeshBasicMaterial({ color: '#f7f2e8' });
 const IRIS = new THREE.MeshBasicMaterial({ color: '#3a2418' });
 const PUPIL = new THREE.MeshBasicMaterial({ color: '#141414' });
 const GLINT = new THREE.MeshBasicMaterial({ color: '#ffffff' });
-const LIP = new THREE.MeshLambertMaterial({ color: '#96574a' });
-const PHONE_BODY = new THREE.MeshLambertMaterial({ color: '#20242b' });
+const LIP = new THREE.MeshStandardMaterial({ color: '#96574a' });
+const PHONE_BODY = new THREE.MeshStandardMaterial({ color: '#20242b' });
 const PHONE_SCREEN = new THREE.MeshBasicMaterial({ color: '#77d5f7' });
 
 const HEAD_PROFILE: [number, number][] = [
@@ -365,6 +365,7 @@ function buildFace(
   skinMat: THREE.Material,
   hairMat: THREE.Material,
   sex: CharacterSex,
+  irisMat: THREE.Material = IRIS,
 ): FaceParts {
   const out: THREE.Object3D[] = [];
   const eyeL = new THREE.Group();
@@ -376,7 +377,7 @@ function buildFace(
     const eye = side > 0 ? eyeL : eyeR;
     eye.position.set(side * 0.042, 0.032, -0.113);
     const white = ellipsoid(0.02, 0.013, 0.009, EYE_WHITE);
-    const iris = ellipsoid(0.011, 0.011, 0.005, IRIS);
+    const iris = ellipsoid(0.011, 0.011, 0.005, irisMat);
     iris.position.z = -0.008;
     const pupil = ellipsoid(0.0055, 0.007, 0.003, PUPIL);
     pupil.position.z = -0.011;
@@ -407,7 +408,7 @@ function buildFace(
   if (facialHair !== 'none') {
     const beardMat =
       facialHair === 'stubble'
-        ? new THREE.MeshLambertMaterial({
+        ? new THREE.MeshStandardMaterial({
             color: hairColorFor(app.hair),
             transparent: true,
             opacity: 0.24,
@@ -754,13 +755,17 @@ function buildPhone(): THREE.Group {
 export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): CharacterParts {
   const shape = BODY_SHAPES[sex];
   const group = new THREE.Group();
-  group.scale.copy(bodyScaleFor(app.bodyType, sex));
+  const baseScale = bodyScaleFor(app.bodyType, sex);
+  if (app.heightScale && Number.isFinite(app.heightScale)) baseScale.y *= app.heightScale;
+  group.scale.copy(baseScale);
   const skin = SKIN_TONES[app.skinTone % SKIN_TONES.length];
   const skinMat = skinMaterial(skin);
   const pattern = app.pattern ?? 'none';
   const shirtMat = clothMaterial(app.shirtColor, pattern);
   const pantsMat = clothMaterial(app.pantsColor);
-  const hairMat = hairMaterial(hairColorFor(app.hair));
+  const resolvedHairColor = app.hairColor ?? hairColorFor(app.hair);
+  const hairMat = hairMaterial(resolvedHairColor);
+  const irisMat = new THREE.MeshBasicMaterial({ color: app.eyeColor ?? '#3a2418' });
   const requestedBottom: BottomStyle = app.bottomStyle ?? 'pants';
   const bottom: BottomStyle = canWearBottom(sex, requestedBottom) ? requestedBottom : 'pants';
   const dressMat = bottom === 'dress' ? shirtMat : null;
@@ -863,7 +868,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
   head.scale.z = 1.14;
   headGroup.add(head);
 
-  const face = buildFace(app, skinMat, hairMat, sex);
+  const face = buildFace(app, skinMat, hairMat, sex, irisMat);
   for (const feature of face.meshes) headGroup.add(feature);
 
   if ((app.headwear ?? 'none') === 'headwrap') {

@@ -77,6 +77,8 @@ export type ClothPattern = 'none' | 'weave' | 'geo' | 'stripe';
 export interface Appearance {
   skinTone: number;
   hair: HairStyle;
+  hairColor?: string;
+  eyeColor?: string;
   bodyType: BodyType;
   faceShape?: 'oval' | 'round' | 'square';
   facialHair?: 'none' | 'stubble' | 'goatee' | 'beard';
@@ -90,6 +92,7 @@ export interface Appearance {
   bottomStyle?: BottomStyle;
   bag?: BagStyle;
   bagColor?: string;
+  heightScale?: number;
 }
 
 export interface WalletState {
