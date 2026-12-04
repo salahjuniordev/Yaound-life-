@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../state/store';
@@ -126,16 +126,40 @@ function InstancedPropGroup({ props }: { props: PropDef[] }) {
   );
 }
 
-function PropMesh({ prop, shadows }: { prop: PropDef; shadows: boolean }) {
-  const emissive = isEmissiveShape(prop.shape);
+function PropMesh({
+  prop,
+  index,
+  shadows,
+  disabled,
+  open,
+  onToggle,
+}: {
+  prop: PropDef;
+  index: number;
+  shadows: boolean;
+  disabled: Set<number>;
+  open: Set<number>;
+  onToggle: (index: number, shape: PropDef['shape']) => void;
+}) {
+  const isDoor = prop.shape === 'door';
+  const isLight = prop.shape === 'light';
+  const isScreen = prop.shape === 'screen';
+  const interactive = isDoor || isLight || isScreen;
+  const isDisabled = (isLight || isScreen) && disabled.has(index);
+  const isOpen = isDoor && open.has(index);
+  const emissive = isEmissiveShape(prop.shape) && !isDisabled;
   const material = matFor(prop.color, emissive, emissiveIntensityFor(prop.shape), prop.color);
+  const rotation: [number, number, number] = [prop.rx ?? 0, (prop.ry ?? 0) + (isOpen ? Math.PI / 2 : 0), prop.rz ?? 0];
   return (
     <mesh
       position={[prop.x, prop.y, prop.z]}
-      rotation={[prop.rx ?? 0, prop.ry ?? 0, prop.rz ?? 0]}
+      rotation={rotation}
       material={material}
       castShadow={shadows}
       receiveShadow
+      onClick={interactive ? (e) => { e.stopPropagation(); onToggle(index, prop.shape); } : undefined}
+      onPointerOver={interactive ? () => { if (typeof document !== 'undefined') document.body.style.cursor = 'pointer'; } : undefined}
+      onPointerOut={interactive ? () => { if (typeof document !== 'undefined') document.body.style.cursor = ''; } : undefined}
     >
       {prop.shape === 'box' || prop.shape === 'door' || prop.shape === 'window' || prop.shape === 'screen' ? (
         <boxGeometry args={[prop.w, prop.h, prop.d]} />
@@ -181,18 +205,48 @@ export function InteriorScene({
     }
   });
 
-  const groups = useMemo(() => {
-    const map = new Map<string, PropDef[]>();
-    for (const prop of props) {
-      const key = groupKey(prop);
-      if (!map.has(key)) map.set(key, []);
-      map.get(key)!.push(prop);
+  const [disabled, setDisabled] = useState<Set<number>>(new Set());
+  const [openDoors, setOpenDoors] = useState<Set<number>>(new Set());
+
+  const toggleProp = (index: number, shape: PropDef['shape']) => {
+    if (shape === 'door') {
+      setOpenDoors((prev) => {
+        const next = new Set(prev);
+        if (next.has(index)) next.delete(index);
+        else next.add(index);
+        return next;
+      });
+    } else {
+      setDisabled((prev) => {
+        const next = new Set(prev);
+        if (next.has(index)) next.delete(index);
+        else next.add(index);
+        return next;
+      });
     }
+  };
+
+  const groups = useMemo(() => {
+    const map = new Map<string, { props: PropDef[]; indices: number[] }>();
+    props.forEach((prop, i) => {
+      const interactive = prop.shape === 'door' || prop.shape === 'light' || prop.shape === 'screen';
+      const key = interactive ? `interactive-${i}` : groupKey(prop);
+      if (!map.has(key)) map.set(key, { props: [], indices: [] });
+      const entry = map.get(key)!;
+      entry.props.push(prop);
+      entry.indices.push(i);
+    });
     return [...map.values()];
   }, [props]);
 
-  const lightProps = useMemo(() => props.filter((p) => p.shape === 'light'), [props]);
-  const screenProps = useMemo(() => props.filter((p) => p.shape === 'screen'), [props]);
+  const lightEntries = useMemo(
+    () => props.map((p, i) => ({ prop: p, index: i })).filter((e) => e.prop.shape === 'light'),
+    [props],
+  );
+  const screenEntries = useMemo(
+    () => props.map((p, i) => ({ prop: p, index: i })).filter((e) => e.prop.shape === 'screen'),
+    [props],
+  );
 
   return (
     <group>
@@ -211,27 +265,31 @@ export function InteriorScene({
         shadow-mapSize-height={1024}
       />
       {/* Per-prop lights for lamp props. */}
-      {lightProps.map((p, i) => (
-        <pointLight
-          key={`light-${i}`}
-          position={[p.x, p.y + 0.2, p.z]}
-          intensity={0.9}
-          color={p.color}
-          distance={6}
-          decay={2}
-        />
-      ))}
+      {lightEntries.map(({ prop: p, index }) =>
+        disabled.has(index) ? null : (
+          <pointLight
+            key={`light-${index}`}
+            position={[p.x, p.y + 0.2, p.z]}
+            intensity={0.9}
+            color={p.color}
+            distance={6}
+            decay={2}
+          />
+        ),
+      )}
       {/* Subtle emissive boost lights for screens. */}
-      {screenProps.map((p, i) => (
-        <pointLight
-          key={`screen-${i}`}
-          position={[p.x, p.y, p.z]}
-          intensity={0.35}
-          color={p.color}
-          distance={4}
-          decay={2}
-        />
-      ))}
+      {screenEntries.map(({ prop: p, index }) =>
+        disabled.has(index) ? null : (
+          <pointLight
+            key={`screen-${index}`}
+            position={[p.x, p.y, p.z]}
+            intensity={0.35}
+            color={p.color}
+            distance={4}
+            decay={2}
+          />
+        ),
+      )}
       {/* Ceiling to close the room and catch the warm light. */}
       <mesh position={[0, 3.42, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[14, 10]} />
@@ -248,10 +306,20 @@ export function InteriorScene({
         <meshBasicMaterial color="#000000" transparent opacity={0.12} depthWrite={false} />
       </mesh>
       {groups.map((group, gi) =>
-        group.length >= 2 ? (
-          <InstancedPropGroup key={`inst-${gi}`} props={group} />
+        group.props.length >= 2 && group.props.every((p) => p.shape !== 'door' && p.shape !== 'light' && p.shape !== 'screen') ? (
+          <InstancedPropGroup key={`inst-${gi}`} props={group.props} />
         ) : (
-          <PropMesh key={`prop-${gi}`} prop={group[0]} shadows={shadows} />
+          group.props.map((p, j) => (
+            <PropMesh
+              key={`prop-${group.indices[j]}`}
+              prop={p}
+              index={group.indices[j]}
+              shadows={shadows}
+              disabled={disabled}
+              open={openDoors}
+              onToggle={toggleProp}
+            />
+          ))
         ),
       )}
       {clip === 'sit' ? (
