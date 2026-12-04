@@ -1,19 +1,41 @@
-import { useLayoutEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../state/store';
 import { buildCharacter, animateCharacter, type CharacterClip, type CharacterParts } from './characters';
 import { SIT_INTERIORS, interiorLayout, type PropDef } from './interiorProps';
+import { qualityTiers, type QualityTier } from './controls';
 
 const matCache = new Map<string, THREE.MeshStandardMaterial>();
 
-function matFor(color: string): THREE.MeshStandardMaterial {
-  let mat = matCache.get(color);
+function matKey(color: string, emissive: boolean, intensity: number, emissiveColor: string): string {
+  return `${color}|${emissive ? 1 : 0}|${intensity}|${emissiveColor}`;
+}
+
+function matFor(color: string, emissive = false, intensity = 1, emissiveColor = color): THREE.MeshStandardMaterial {
+  const key = matKey(color, emissive, intensity, emissiveColor);
+  let mat = matCache.get(key);
   if (!mat) {
-    mat = new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.06 });
-    matCache.set(color, mat);
+    mat = new THREE.MeshStandardMaterial({
+      color,
+      roughness: 0.72,
+      metalness: 0.06,
+      emissive: emissive ? new THREE.Color(emissiveColor) : new THREE.Color(0x000000),
+      emissiveIntensity: emissive ? intensity : 0,
+    });
+    matCache.set(key, mat);
   }
   return mat;
+}
+
+function isEmissiveShape(shape: PropDef['shape']): boolean {
+  return shape === 'light' || shape === 'screen';
+}
+
+function emissiveIntensityFor(shape: PropDef['shape']): number {
+  if (shape === 'light') return 2.0;
+  if (shape === 'screen') return 1.4;
+  return 0;
 }
 
 function InteriorCamera({ interiorId }: { interiorId: string }) {
@@ -38,12 +60,82 @@ function InteriorFog() {
   return null;
 }
 
-function PropMesh({ prop }: { prop: PropDef }) {
+function propGeometry(prop: PropDef): THREE.BufferGeometry {
+  switch (prop.shape) {
+    case 'box':
+    case 'door':
+    case 'window':
+    case 'screen':
+      return new THREE.BoxGeometry(prop.w, prop.h, prop.d);
+    case 'cyl':
+      return new THREE.CylinderGeometry(prop.r, prop.r, prop.h, 8);
+    case 'plane':
+      return new THREE.PlaneGeometry(prop.w, prop.h);
+    case 'light':
+      return new THREE.SphereGeometry(prop.r, 12, 10);
+    default:
+      return new THREE.SphereGeometry((prop as { r: number }).r, 10, 8);
+  }
+}
+
+function groupKey(prop: PropDef): string {
+  const dims =
+    'w' in prop
+      ? `${prop.w}:${prop.h}:${'d' in prop ? prop.d : 0}`
+      : `r${(prop as { r: number }).r}:h${'h' in prop ? (prop as { h: number }).h : 0}`;
+  return `${prop.shape}|${dims}|${prop.color}`;
+}
+
+function InstancedPropGroup({ props }: { props: PropDef[] }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const first = props[0];
+  const geometry = useMemo(() => propGeometry(first), [first]);
+  const material = useMemo(
+    () => matFor(first.color, isEmissiveShape(first.shape), emissiveIntensityFor(first.shape), first.color),
+    [first.color, first.shape],
+  );
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const tmpPos = new THREE.Vector3();
+    const tmpQuat = new THREE.Quaternion();
+    const tmpScale = new THREE.Vector3(1, 1, 1);
+    const tmpMatrix = new THREE.Matrix4();
+    props.forEach((p, i) => {
+      tmpPos.set(p.x, p.y, p.z);
+      tmpQuat.setFromEuler(new THREE.Euler(p.rx ?? 0, p.ry ?? 0, p.rz ?? 0));
+      tmpMatrix.compose(tmpPos, tmpQuat, tmpScale);
+      mesh.setMatrixAt(i, tmpMatrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.count = props.length;
+    return () => {
+      geometry.dispose();
+    };
+  }, [props, geometry]);
+
+  return (
+    <instancedMesh
+      ref={meshRef}
+      args={[geometry, material, props.length]}
+      castShadow
+      receiveShadow
+      frustumCulled={false}
+    />
+  );
+}
+
+function PropMesh({ prop, shadows }: { prop: PropDef; shadows: boolean }) {
+  const emissive = isEmissiveShape(prop.shape);
+  const material = matFor(prop.color, emissive, emissiveIntensityFor(prop.shape), prop.color);
   return (
     <mesh
       position={[prop.x, prop.y, prop.z]}
       rotation={[prop.rx ?? 0, prop.ry ?? 0, prop.rz ?? 0]}
-      material={matFor(prop.color)}
+      material={material}
+      castShadow={shadows}
+      receiveShadow
     >
       {prop.shape === 'box' || prop.shape === 'door' || prop.shape === 'window' || prop.shape === 'screen' ? (
         <boxGeometry args={[prop.w, prop.h, prop.d]} />
@@ -60,13 +152,21 @@ function PropMesh({ prop }: { prop: PropDef }) {
   );
 }
 
-export function InteriorScene({ interiorId }: { interiorId: string }) {
+export function InteriorScene({
+  interiorId,
+  quality = 'mid',
+}: {
+  interiorId: string;
+  quality?: QualityTier;
+}) {
   const engine = useGame((s) => s.engine);
   const partsRef = useRef<CharacterParts | null>(null);
   const { floorColor, props } = useMemo(() => interiorLayout(interiorId), [interiorId]);
   const appearance = engine?.state.player.appearance;
   const appearanceKey = appearance ? JSON.stringify(appearance) : '';
   const sex = engine?.state.player.gender ?? 'x';
+  const tier = qualityTiers[quality] ?? qualityTiers.mid;
+  const shadows = Boolean(tier.shadows);
 
   useMemo(() => {
     if (!appearance) return;
@@ -81,6 +181,19 @@ export function InteriorScene({ interiorId }: { interiorId: string }) {
     }
   });
 
+  const groups = useMemo(() => {
+    const map = new Map<string, PropDef[]>();
+    for (const prop of props) {
+      const key = groupKey(prop);
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(prop);
+    }
+    return [...map.values()];
+  }, [props]);
+
+  const lightProps = useMemo(() => props.filter((p) => p.shape === 'light'), [props]);
+  const screenProps = useMemo(() => props.filter((p) => p.shape === 'screen'), [props]);
+
   return (
     <group>
       <InteriorFog />
@@ -88,24 +201,61 @@ export function InteriorScene({ interiorId }: { interiorId: string }) {
       <color attach="background" args={[floorColor]} />
       <ambientLight intensity={0.32} color="#ffe9c9" />
       <hemisphereLight args={['#fff1d6', '#3a2f28', 0.38]} />
-      <pointLight position={[0, 3.2, 2.2]} intensity={1.5} color="#ffd9a0" distance={12} />
+      <pointLight position={[0, 3.2, 2.2]} intensity={1.5} color="#ffd9a0" distance={12} castShadow={shadows} />
       <pointLight position={[-4.2, 2.6, -2.4]} intensity={0.65} color="#a8c6d8" distance={10} />
-      <directionalLight position={[3, 5, 4]} intensity={0.45} />
+      <directionalLight
+        position={[3, 5, 4]}
+        intensity={0.45}
+        castShadow={shadows}
+        shadow-mapSize-width={1024}
+        shadow-mapSize-height={1024}
+      />
+      {/* Per-prop lights for lamp props. */}
+      {lightProps.map((p, i) => (
+        <pointLight
+          key={`light-${i}`}
+          position={[p.x, p.y + 0.2, p.z]}
+          intensity={0.9}
+          color={p.color}
+          distance={6}
+          decay={2}
+        />
+      ))}
+      {/* Subtle emissive boost lights for screens. */}
+      {screenProps.map((p, i) => (
+        <pointLight
+          key={`screen-${i}`}
+          position={[p.x, p.y, p.z]}
+          intensity={0.35}
+          color={p.color}
+          distance={4}
+          decay={2}
+        />
+      ))}
       {/* Ceiling to close the room and catch the warm light. */}
-      <mesh position={[0, 3.42, 0]} rotation={[Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 3.42, 0]} rotation={[Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[14, 10]} />
         <meshStandardMaterial color="#c9bfa8" roughness={0.85} />
       </mesh>
       {/* Rug to break up the floor plane. */}
-      <mesh position={[0, 0.02, 1.2]} rotation={[-Math.PI / 2, 0, 0]}>
+      <mesh position={[0, 0.02, 1.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[3.6, 2.2]} />
         <meshStandardMaterial color={floorColor} roughness={0.9} />
       </mesh>
-      {props.map((prop, i) => (
-        <PropMesh key={i} prop={prop} />
-      ))}
+      {/* Contact-shadow receiver plane. */}
+      <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[14, 10]} />
+        <meshBasicMaterial color="#000000" transparent opacity={0.12} depthWrite={false} />
+      </mesh>
+      {groups.map((group, gi) =>
+        group.length >= 2 ? (
+          <InstancedPropGroup key={`inst-${gi}`} props={group} />
+        ) : (
+          <PropMesh key={`prop-${gi}`} prop={group[0]} shadows={shadows} />
+        ),
+      )}
       {clip === 'sit' ? (
-        <mesh position={[0, 0.225, 0.6]}>
+        <mesh position={[0, 0.225, 0.6]} castShadow receiveShadow>
           <boxGeometry args={[0.62, 0.45, 0.62]} />
           <meshStandardMaterial color="#6d4c41" roughness={0.7} />
         </mesh>
@@ -118,3 +268,4 @@ export function InteriorScene({ interiorId }: { interiorId: string }) {
     </group>
   );
 }
+

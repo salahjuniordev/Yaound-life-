@@ -161,7 +161,7 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
         }}
       >
         {modal.kind === 'interior' ? (
-          <InteriorScene interiorId={modal.interiorId} />
+          <InteriorScene interiorId={modal.interiorId} quality={quality} />
         ) : (
           <>
             <SkyAndWeather quality={quality} />
