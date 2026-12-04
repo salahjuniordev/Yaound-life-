@@ -268,6 +268,37 @@ so no other module needs a matching change. The captures under
 - Captures are hardware-GPU ANGLE/D3D11 frames from the chat cloud browser,
   not Android Chrome, a low-end phone or a named cultural review.
 
+## Night lighting (graphics phase 3)
+
+Phase 3 completes the time-of-day model: cool moonlight sun colour/intensity
+below the horizon, a moon disc + halo in the sky shader, warm horizon dusk that
+peaks at the horizon (so nights stay cool rather than dusk-tinted), and a
+cooler night sky/fog. Window glass stays the daytime-correct cool blue-grey;
+true emissive window glow at night is left as a follow-up (geometry is merged
+and static, so it cannot be time-dependent without rebuilding chunks).
+
+### Measured evidence
+
+`review/captures/night/` holds 8 after captures (4 Nlongkak views at 21:00,
+clear and rain, 1280x720, high tier, same cameras). All 8 are very dark by
+design (median luma 0–1, crushed 0.65–1.0); the lamps and moon disc are the
+intended local/celestial light sources. Geometry (triangles, draw calls)
+unchanged from the daytime captures.
+
+### Reproducing
+
+```sh
+npm run dev -- --port 3000
+#   /review/visual-capture.html?entry=nlongkak-roundabout-2100-clear
+```
+
+### Known limitations
+
+- Night is lit only by the global hemisphere + moonlight sun; lamps and windows
+  are not emissive, so they do not cast light. Emissive materials or point
+  lights would be needed for true night readability (follow-up).
+- Captures are hardware-GPU ANGLE/D3D11 frames from the chat cloud browser.
+
 ## Single-view world review (M8)
 
 `m8-single-view.html` and `m8-single-view.ts` render production world geometry

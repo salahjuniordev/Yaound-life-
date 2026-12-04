@@ -1,0 +1,385 @@
+{
+  "format": "yaounde-life-visual-night",
+  "formatVersion": 1,
+  "generatedAt": "2026-12-04T18:29:16.055Z",
+  "note": "Phase 3 night lighting matrix. Same anchors, coordinates, framing, quality tier and viewport as review/visual-baseline.json; only minute (21:00) and weather vary.",
+  "source": "review/visual-baseline.json",
+  "entries": [
+    {
+      "id": "nlongkak-roundabout-2100-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "roundabout",
+      "osmFeature": "way/35897075",
+      "matchedFeature": "Rond-Point de Nlongkak",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Rond-Point de Nlongkak road centreline midpoint. Phase 3 night matrix: 2100 clear.",
+      "wgs84": {
+        "lon": 11.5187608,
+        "lat": 3.884328
+      },
+      "game": {
+        "x": 688.481,
+        "z": -702.175
+      },
+      "framing": {
+        "eye": [
+          -24,
+          4.2,
+          24
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-roundabout-2100-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "roundabout",
+      "osmFeature": "way/35897075",
+      "matchedFeature": "Rond-Point de Nlongkak",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Rond-Point de Nlongkak road centreline midpoint. Phase 3 night matrix: 2100 rain.",
+      "wgs84": {
+        "lon": 11.5187608,
+        "lat": 3.884328
+      },
+      "game": {
+        "x": 688.481,
+        "z": -702.175
+      },
+      "framing": {
+        "eye": [
+          -24,
+          4.2,
+          24
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-compound-gate-2100-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "compound-gate",
+      "osmFeature": null,
+      "matchedFeature": "compound-gate-c_1_1",
+      "anchorSource": "deterministic prop placement (no OSM feature)",
+      "note": "Deterministic compound gate placed by buildPropsGeometry in chunk c_1_1; a prop placement, not an OSM feature. Phase 3 night matrix: 2100 clear.",
+      "wgs84": {
+        "lon": 11.5195524,
+        "lat": 3.8865162
+      },
+      "game": {
+        "x": 775.73,
+        "z": -944.54
+      },
+      "framing": {
+        "eye": [
+          8.5,
+          2.1,
+          8.5
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-compound-gate-2100-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "compound-gate",
+      "osmFeature": null,
+      "matchedFeature": "compound-gate-c_1_1",
+      "anchorSource": "deterministic prop placement (no OSM feature)",
+      "note": "Deterministic compound gate placed by buildPropsGeometry in chunk c_1_1; a prop placement, not an OSM feature. Phase 3 night matrix: 2100 rain.",
+      "wgs84": {
+        "lon": 11.5195524,
+        "lat": 3.8865162
+      },
+      "game": {
+        "x": 775.73,
+        "z": -944.54
+      },
+      "framing": {
+        "eye": [
+          8.5,
+          2.1,
+          8.5
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-balcony-2100-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "balcony",
+      "osmFeature": "area/387923744",
+      "matchedFeature": "osm-a387923744 (small_house, c_1_1)",
+      "anchorSource": "OSM building footprint in c_1_1, height inferred via openstreetmap, snapshot n/a",
+      "note": "OSM building used for the upper-floor balcony frontage detail. Phase 3 night matrix: 2100 clear.",
+      "wgs84": {
+        "lon": 11.519556,
+        "lat": 3.886709
+      },
+      "game": {
+        "x": 776.064,
+        "z": -965.882
+      },
+      "framing": {
+        "eye": [
+          12,
+          6.6,
+          12
+        ],
+        "target": [
+          0,
+          5.5,
+          0
+        ],
+        "fov": 50
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-balcony-2100-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "balcony",
+      "osmFeature": "area/387923744",
+      "matchedFeature": "osm-a387923744 (small_house, c_1_1)",
+      "anchorSource": "OSM building footprint in c_1_1, height inferred via openstreetmap, snapshot n/a",
+      "note": "OSM building used for the upper-floor balcony frontage detail. Phase 3 night matrix: 2100 rain.",
+      "wgs84": {
+        "lon": 11.519556,
+        "lat": 3.886709
+      },
+      "game": {
+        "x": 776.064,
+        "z": -965.882
+      },
+      "framing": {
+        "eye": [
+          12,
+          6.6,
+          12
+        ],
+        "target": [
+          0,
+          5.5,
+          0
+        ],
+        "fov": 50
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-market-2100-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "market",
+      "osmFeature": "node/6311082103",
+      "matchedFeature": "Ecomarché",
+      "anchorSource": "supermarket via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM marketplace POI; nearest market cluster is built from it. Phase 3 night matrix: 2100 clear.",
+      "wgs84": {
+        "lon": 11.5168074,
+        "lat": 3.88398
+      },
+      "game": {
+        "x": 471.518,
+        "z": -663.026
+      },
+      "framing": {
+        "eye": [
+          -18,
+          7,
+          18
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-market-2100-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "market",
+      "osmFeature": "node/6311082103",
+      "matchedFeature": "Ecomarché",
+      "anchorSource": "supermarket via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM marketplace POI; nearest market cluster is built from it. Phase 3 night matrix: 2100 rain.",
+      "wgs84": {
+        "lon": 11.5168074,
+        "lat": 3.88398
+      },
+      "game": {
+        "x": 471.518,
+        "z": -663.026
+      },
+      "framing": {
+        "eye": [
+          -18,
+          7,
+          18
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 1260,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    }
+  ]
+}

@@ -372,7 +372,7 @@ function App({ entry }: { entry: BaselineEntry }) {
 }
 
 async function loadBaseline(): Promise<BaselineEntry[]> {
-  const files = ['/review/visual-baseline.json', '/review/visual-morning.json', '/review/visual-palettes.json'];
+  const files = ['/review/visual-baseline.json', '/review/visual-morning.json', '/review/visual-palettes.json', '/review/visual-night.json'];
   const entries: BaselineEntry[] = [];
   for (const file of files) {
     const response = await fetch(file, { cache: 'no-store' });

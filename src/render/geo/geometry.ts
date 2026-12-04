@@ -970,8 +970,8 @@ export function buildBuildingGeometry(
 ): THREE.BufferGeometry | null {
   const builder = new MeshBuilder();
   const near = quality !== 'low';
-  const glassTop = rgb('#c9a86a');
-  const glassBottom = rgb('#7a5a30');
+  const glassTop = rgb('#607b91');
+  const glassBottom = rgb('#26333d');
   const doorColor = rgb('#3a3029');
   const doorStep = rgb('#9c9486');
   const balconyLimit = BALCONY_LIMITS[quality];

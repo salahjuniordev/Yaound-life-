@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "nlongkak-balcony-2100-rain",
+    "pack": "nlongkak",
+    "districtId": "nlongkak",
+    "basePath": "world/v1",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+    "view": "balcony",
+    "osmFeature": "area/387923744",
+    "matchedFeature": "osm-a387923744 (small_house, c_1_1)",
+    "anchorSource": "OSM building footprint in c_1_1, height inferred via openstreetmap, snapshot n/a",
+    "note": "OSM building used for the upper-floor balcony frontage detail. Phase 3 night matrix: 2100 rain.",
+    "wgs84": {
+      "lon": 11.519556,
+      "lat": 3.886709
+    },
+    "game": {
+      "x": 776.064,
+      "z": -965.882
+    },
+    "framing": {
+      "eye": [
+        12,
+        6.6,
+        12
+      ],
+      "target": [
+        0,
+        5.5,
+        0
+      ],
+      "fov": 50
+    },
+    "quality": "high",
+    "minute": 1260,
+    "weather": "rain",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "nlongkak",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "contentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d"
+  },
+  "camera": {
+    "eye": [
+      788.064,
+      20.757232024418826,
+      -953.882
+    ],
+    "target": [
+      776.064,
+      18.98537795996284,
+      -965.882
+    ],
+    "fov": 50
+  },
+  "ground": {
+    "eye": 14.157232024418827,
+    "target": 13.485377959962841
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 422326,
+  "calls": 19,
+  "chunks": [
+    "c_1_1",
+    "c_1_2",
+    "c_2_1",
+    "c_2_2",
+    "c_0_1",
+    "c_0_2",
+    "c_1_0",
+    "c_2_0",
+    "c_0_0"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 0,
+    "lumaP50": 0,
+    "lumaP95": 13,
+    "crushedFraction": 0.7162,
+    "clippedFraction": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.519556,
+    "lat": 3.886709
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T18:37:10.163Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}
