@@ -157,6 +157,7 @@ const SUN_HIGH = '#fff4e4';
 export interface Daylight {
   minute: number;
   rain: boolean;
+  cloud: boolean;
   elevationDeg: number;
   azimuthDeg: number;
   /** Unit vector toward the sun in game axes. */
@@ -168,7 +169,23 @@ export interface Daylight {
   sun: { color: string; intensity: number };
   hemisphere: { sky: string; ground: string; intensity: number };
   sky: { top: string; bottom: string; sunColor: string };
-  fog: { color: string };
+  fog: DaylightFog;
+  /** 0..1 wet-surface factor (1 when raining). */
+  wetness: number;
+  /** 0..1 puddle coverage factor. */
+  puddles: number;
+  /** Whether a lightning flash is active this minute. */
+  lightning: boolean;
+  /** 0..1 lightning flash intensity. */
+  lightningIntensity: number;
+}
+
+export interface DaylightFog {
+  color: string;
+  /** 0..1 density hint for the fog ramp (weather + time-of-day). */
+  density: number;
+  near: number;
+  far: number;
 }
 
 /**
@@ -181,6 +198,8 @@ export interface Daylight {
  */
 export function daylight(minute: number, weather: string): Daylight {
   const rain = weather === 'rain';
+  const cloud = weather === 'cloud';
+  const overcast = rain || cloud;
   const sun = solarPosition(minute);
   const sinElevation = Math.sin(sun.elevationDeg * DEG);
 
@@ -238,19 +257,49 @@ export function daylight(minute: number, weather: string): Daylight {
     ambientSky = mixHex(ambientSky, '#8d99a5', 0.45);
     sunIntensity *= 0.42;
     hemisphereIntensity *= 1.12;
+  } else if (cloud) {
+    // Overcast (non-rain): softer grey grading, modestly reduced sun.
+    top = mixHex(skyTop, '#6b7480', 0.35);
+    bottom = mixHex(skyBottom, '#8a929c', 0.35);
+    ambientSky = mixHex(ambientSky, '#9aa4af', 0.25);
+    sunIntensity *= 0.72;
+    hemisphereIntensity *= 1.05;
   }
+
+  // Fog ramp: denser at low elevation (morning/evening) and in wet weather.
+  const fogDensity = clamp(
+    0.006 + (1 - ambientDay) * 0.014 + (rain ? 0.032 : cloud ? 0.018 : 0),
+    0.004,
+    0.08,
+  );
+  const fogNear = rain ? 35 : cloud ? 48 : 60;
+  const fogFar = rain ? 180 : cloud ? 220 : 260;
+
+  // Wet surfaces / puddles grow with rain; cloud leaves a light damp sheen.
+  const wetness = rain ? 1 : cloud ? 0.35 : 0;
+  const puddles = wetness;
+
+  // Occasional lightning during rain (deterministic per minute for testability).
+  const lightningHash = Math.abs(Math.sin(minute * 97.13 + 0.37) * 43758.5453) % 1;
+  const lightning = rain && lightningHash > 0.97;
+  const lightningIntensity = lightning ? 0.6 + lightningHash * 0.4 : 0;
 
   return {
     minute,
     rain,
+    cloud,
     elevationDeg: sun.elevationDeg,
     azimuthDeg: sun.azimuthDeg,
     direction: sun.direction,
     day,
     dusk,
-    sun: { color: rain ? mixHex(sunColor, '#dfe6ec', 0.5) : sunColor, intensity: sunIntensity },
+    sun: { color: rain ? mixHex(sunColor, '#dfe6ec', 0.5) : cloud ? mixHex(sunColor, '#cfd6de', 0.25) : sunColor, intensity: sunIntensity },
     hemisphere: { sky: ambientSky, ground: ambientGround, intensity: hemisphereIntensity },
     sky: { top, bottom, sunColor },
-    fog: { color: bottom },
+    fog: { color: bottom, density: fogDensity, near: fogNear, far: fogFar },
+    wetness,
+    puddles,
+    lightning,
+    lightningIntensity,
   };
 }

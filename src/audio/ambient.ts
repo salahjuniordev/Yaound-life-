@@ -159,7 +159,9 @@ export function start(): boolean {
   applyWeather(currentWeather);
   scheduleBirds();
   scheduleCrickets();
-  scheduleThunder();
+  if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+    window.addEventListener('yaounde:lightning', handleLightning);
+  }
   return true;
 }
 
@@ -275,6 +277,26 @@ function scheduleThunder(): void {
   }, 4000);
 }
 
+function handleLightning(): void {
+  if (!ctx || !master || !enabled) return;
+  if (currentWeather !== 'rain') return;
+  const c2 = ctx;
+  const osc = c2.createOscillator();
+  const g = c2.createGain();
+  const filt = c2.createBiquadFilter();
+  filt.type = 'lowpass';
+  filt.frequency.value = 180;
+  osc.type = 'sawtooth';
+  osc.frequency.setValueAtTime(90, c2.currentTime);
+  osc.frequency.exponentialRampToValueAtTime(30, c2.currentTime + 2.5);
+  g.gain.value = 0.12;
+  osc.connect(filt).connect(g).connect(master);
+  const t = c2.currentTime;
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 2.8);
+  osc.start(t);
+  osc.stop(t + 3);
+}
+
 export function tick(minute: number, weather: string): void {
   currentMinute = minute;
   if (weather !== currentWeather) applyWeather(weather);
@@ -295,6 +317,9 @@ export function stop(): void {
   try { rainNoise?.stop(); } catch { /* noop */ }
   try { rainRumble?.stop(); } catch { /* noop */ }
   try { windLfo?.stop(); } catch { /* noop */ }
+  if (typeof window !== 'undefined' && typeof window.removeEventListener === 'function') {
+    window.removeEventListener('yaounde:lightning', handleLightning);
+  }
   for (const t of [rainDropletTimer, birdTimer, cricketTimer, thunderTimer]) {
     if (t !== null) window.clearInterval(t);
   }
