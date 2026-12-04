@@ -133,6 +133,7 @@ function PropMesh({
   disabled,
   open,
   onToggle,
+  isNight,
 }: {
   prop: PropDef;
   index: number;
@@ -140,6 +141,7 @@ function PropMesh({
   disabled: Set<number>;
   open: Set<number>;
   onToggle: (index: number, shape: PropDef['shape']) => void;
+  isNight: boolean;
 }) {
   const isDoor = prop.shape === 'door';
   const isLight = prop.shape === 'light';
@@ -148,7 +150,8 @@ function PropMesh({
   const isDisabled = (isLight || isScreen) && disabled.has(index);
   const isOpen = isDoor && open.has(index);
   const emissive = isEmissiveShape(prop.shape) && !isDisabled;
-  const material = matFor(prop.color, emissive, emissiveIntensityFor(prop.shape), prop.color);
+  const emissiveIntensity = emissive ? emissiveIntensityFor(prop.shape) * (isNight ? 1.4 : 0.5) : 0;
+  const material = matFor(prop.color, emissive, emissiveIntensity, prop.color);
   const rotation: [number, number, number] = [prop.rx ?? 0, (prop.ry ?? 0) + (isOpen ? Math.PI / 2 : 0), prop.rz ?? 0];
   return (
     <mesh
@@ -184,6 +187,7 @@ export function InteriorScene({
   quality?: QualityTier;
 }) {
   const engine = useGame((s) => s.engine);
+  const minute = useGame((s) => s.engine?.state.world.minute ?? -1);
   const partsRef = useRef<CharacterParts | null>(null);
   const { floorColor, props } = useMemo(() => interiorLayout(interiorId), [interiorId]);
   const appearance = engine?.state.player.appearance;
@@ -191,6 +195,8 @@ export function InteriorScene({
   const sex = engine?.state.player.gender ?? 'x';
   const tier = qualityTiers[quality] ?? qualityTiers.mid;
   const shadows = Boolean(tier.shadows);
+  const isNight = minute >= 1260 || minute < 360;
+  const nightScale = isNight ? 1.5 : 1;
 
   useMemo(() => {
     if (!appearance) return;
@@ -255,8 +261,8 @@ export function InteriorScene({
       <color attach="background" args={[floorColor]} />
       <ambientLight intensity={0.32} color="#ffe9c9" />
       <hemisphereLight args={['#fff1d6', '#3a2f28', 0.38]} />
-      <pointLight position={[0, 3.2, 2.2]} intensity={1.5} color="#ffd9a0" distance={12} castShadow={shadows} />
-      <pointLight position={[-4.2, 2.6, -2.4]} intensity={0.65} color="#a8c6d8" distance={10} />
+      <pointLight position={[0, 3.2, 2.2]} intensity={1.5 * nightScale} color="#ffd9a0" distance={12} castShadow={shadows} />
+      <pointLight position={[-4.2, 2.6, -2.4]} intensity={0.65 * nightScale} color="#a8c6d8" distance={10} />
       <directionalLight
         position={[3, 5, 4]}
         intensity={0.45}
@@ -270,7 +276,7 @@ export function InteriorScene({
           <pointLight
             key={`light-${index}`}
             position={[p.x, p.y + 0.2, p.z]}
-            intensity={0.9}
+            intensity={0.9 * nightScale}
             color={p.color}
             distance={6}
             decay={2}
@@ -283,7 +289,7 @@ export function InteriorScene({
           <pointLight
             key={`screen-${index}`}
             position={[p.x, p.y, p.z]}
-            intensity={0.35}
+            intensity={0.35 * nightScale}
             color={p.color}
             distance={4}
             decay={2}
@@ -318,6 +324,7 @@ export function InteriorScene({
               disabled={disabled}
               open={openDoors}
               onToggle={toggleProp}
+              isNight={isNight}
             />
           ))
         ),
