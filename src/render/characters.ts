@@ -945,6 +945,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
       headGroup.add(rim);
       const lens = new THREE.Mesh(new THREE.CircleGeometry(0.028, 16), lensMat);
       lens.position.set(side * 0.042, 0.032, -0.118);
+      lens.rotation.y = Math.PI;
       headGroup.add(lens);
     }
     const bridge = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.003, 0.022, 8), frameMat);
