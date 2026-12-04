@@ -372,6 +372,36 @@ M8 must stay partial until all of these are done:
       on reviewer/device request. Evidence in the Graphics Mission Follow-ups
       PRD (#6).
 
+## Cultural review protocol (PRD #1 prep)
+
+A named local Cameroonian reviewer (Yaoundé resident or long-term resident)
+records corrections or explicit approval per district. No reviewer name is
+invented; the sign-off table stays empty until a real session happens.
+
+### Session setup
+- Reviewer views the 24 committed capture pairs (clear + rain) plus live app.
+- Reviewer is given the district list and the invariants (no scraped data,
+  no invented places/people).
+- Corrections recorded verbatim with the reviewer's wording.
+
+### Sign-off table (to be filled by a real reviewer)
+
+| District | Reviewer (named) | Date | Outcome (approved / corrections) | Notes |
+|---|---|---|---|---|
+| Nlongkak | — | — | pending | first candidate; frames exist |
+| Mvog-Mbi | — | — | pending | |
+| Mokolo | — | — | pending | |
+| Ngoa Ekelle | — | — | pending | |
+| Bastos | — | — | pending | |
+| Boulevard / Museum | — | — | pending | |
+| Lac municipal | — | — | pending | |
+| Mvan | — | — | pending | |
+| Mont Febe | — | — | pending | |
+
+### Blocker
+Requires a named local reviewer; cannot be completed in the cloud VM. Frames
+and geometry already exist; only human judgment is missing.
+
 ## Sign-off
 
 | Review | Status | Reviewer |
