@@ -110,9 +110,6 @@ function InstancedPropGroup({ props }: { props: PropDef[] }) {
     });
     mesh.instanceMatrix.needsUpdate = true;
     mesh.count = props.length;
-    return () => {
-      geometry.dispose();
-    };
   }, [props, geometry]);
 
   return (
@@ -305,11 +302,6 @@ export function InteriorScene({
       <mesh position={[0, 0.02, 1.2]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
         <planeGeometry args={[3.6, 2.2]} />
         <meshStandardMaterial color={floorColor} roughness={0.9} />
-      </mesh>
-      {/* Contact-shadow receiver plane. */}
-      <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[14, 10]} />
-        <meshBasicMaterial color="#000000" transparent opacity={0.12} depthWrite={false} />
       </mesh>
       {groups.map((group, gi) =>
         group.props.length >= 2 && group.props.every((p) => p.shape !== 'door' && p.shape !== 'light' && p.shape !== 'screen') ? (
