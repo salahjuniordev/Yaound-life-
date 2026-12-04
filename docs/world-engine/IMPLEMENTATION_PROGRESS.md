@@ -778,12 +778,16 @@ behind that baseline.
     and are static. 18 bays/36 cars are placed at high quality after the road
     correction; the single-view WebGL frame shows a marked bay with two cars,
     but no local reviewer or Android device has judged their placement.
-12. **Early-morning street shadows are very dark.** The clean low/mid/high
-    software captures show the road, crosswalk, façades and props, but the
-    spawn street canyon has near-black shadow areas at about 07:30–09:48 game
-    time. This has not been classified as a lighting, material, LOD or
-    software-renderer defect, and no human visual review or hardware capture
-    has accepted it.
+12. **Early-morning street shadows — triaged 2026-12-04 (not a defect).**
+    Classified as expected low-angle morning lighting. Sun elevation at 07:30
+    is ≈22.5° (`src/render/sun.ts`); shadow camera far plane (320) exceeds the
+    light distance (236); ambient fill already raised in Phase 1. Measured
+    crushed fraction across the 12 clear capture anchors ranges 0.00%–3.84%
+    (lumaP05 16–71/255), consistent with narrow-street occlusion, not a
+    crushed floor. No code change. Revisit only if a named local reviewer or
+    device capture requests softer shadows (lever: `hemisphereIntensity` /
+    `ambientDay` in `src/render/sun.ts`). Evidence recorded in the Graphics
+    Mission Follow-ups PRD (#6).
 
 ## Save compatibility
 

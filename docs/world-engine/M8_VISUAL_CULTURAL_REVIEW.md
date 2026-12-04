@@ -367,6 +367,10 @@ M8 must stay partial until all of these are done:
 - [ ] Settings download/cancel/remove and real offline reload on device;
 - [ ] named local Cameroonian cultural review with recorded corrections or
       explicit approval.
+- [x] Early-morning shadow triage (2026-12-04): classified as expected
+      low-angle morning lighting, not a defect. No code change. Revisit only
+      on reviewer/device request. Evidence in the Graphics Mission Follow-ups
+      PRD (#6).
 
 ## Sign-off
 
