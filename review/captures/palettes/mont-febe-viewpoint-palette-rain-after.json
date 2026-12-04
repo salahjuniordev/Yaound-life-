@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "mont-febe-viewpoint-palette-rain",
+    "pack": "mont_febe",
+    "districtId": "mont_febe",
+    "basePath": "world/mont-febe/v1",
+    "worldVersion": "mont-febe-2026-10-30-v1",
+    "manifestContentHash": "2938c1e5a4c6213ca6b2460612f86beaaf2a8a0015f8ba73f36d075597e4db76",
+    "view": "viewpoint",
+    "osmFeature": "node/2307687958",
+    "matchedFeature": "Rocher",
+    "anchorSource": "viewpoint via openstreetmap, snapshot 2026-10-30",
+    "note": "Rocher OSM viewpoint POI. Phase 2 palette/landmark matrix: 0730 rain.",
+    "wgs84": {
+      "lon": 11.4901747,
+      "lat": 3.9107896
+    },
+    "game": {
+      "x": 688.671,
+      "z": -642.588
+    },
+    "framing": {
+      "eye": [
+        -16,
+        3.4,
+        16
+      ],
+      "target": [
+        0,
+        1.4,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "rain",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "mont_febe",
+    "worldVersion": "mont-febe-2026-10-30-v1",
+    "contentHash": "2938c1e5a4c6213ca6b2460612f86beaaf2a8a0015f8ba73f36d075597e4db76"
+  },
+  "camera": {
+    "eye": [
+      672.671,
+      178.88899152087308,
+      -626.588
+    ],
+    "target": [
+      688.671,
+      180.4680947648525,
+      -642.588
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 175.48899152087307,
+    "target": 179.0680947648525
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 104087,
+  "calls": 18,
+  "chunks": [
+    "c_1_1",
+    "c_1_0",
+    "c_0_1",
+    "c_0_0",
+    "c_2_1",
+    "c_2_0",
+    "c_1_2",
+    "c_0_2",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 27,
+    "lumaP50": 53,
+    "lumaP95": 115,
+    "crushedFraction": 0,
+    "clippedFraction": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.4901747,
+    "lat": 3.9107896
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T17:04:16.517Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

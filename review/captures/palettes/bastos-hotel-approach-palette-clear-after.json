@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "bastos-hotel-approach-palette-clear",
+    "pack": "bastos",
+    "districtId": "bastos",
+    "basePath": "world/bastos/v1",
+    "worldVersion": "bastos-2026-10-30-v1",
+    "manifestContentHash": "3c0ac476f7f029c58693d131611d0d4ec25e5d379e1ea8de275168bebe7de497",
+    "view": "ministry-hotel-approach",
+    "osmFeature": "node/6337780957",
+    "matchedFeature": "Hôtel le Diplomate",
+    "anchorSource": "hotel via openstreetmap, snapshot 2026-10-30",
+    "note": "Hôtel le Diplomate OSM POI on the ministry/hotel approach street. Phase 2 palette/landmark matrix: 0730 clear.",
+    "wgs84": {
+      "lon": 11.5068906,
+      "lat": 3.8958167
+    },
+    "game": {
+      "x": 333.675,
+      "z": -843.704
+    },
+    "framing": {
+      "eye": [
+        -16,
+        3.2,
+        16
+      ],
+      "target": [
+        0,
+        2.4,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "bastos",
+    "worldVersion": "bastos-2026-10-30-v1",
+    "contentHash": "3c0ac476f7f029c58693d131611d0d4ec25e5d379e1ea8de275168bebe7de497"
+  },
+  "camera": {
+    "eye": [
+      317.675,
+      55.230439484894276,
+      -827.704
+    ],
+    "target": [
+      333.675,
+      55.149145201861856,
+      -843.704
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 52.03043948489427,
+    "target": 52.74914520186186
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 410120,
+  "calls": 26,
+  "chunks": [
+    "c_0_1",
+    "c_1_1",
+    "c_0_2",
+    "c_1_2",
+    "c_0_0",
+    "c_1_0",
+    "c_2_1",
+    "c_2_2",
+    "c_2_0"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 25,
+    "lumaP50": 44,
+    "lumaP95": 120,
+    "crushedFraction": 0.0333,
+    "clippedFraction": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5068906,
+    "lat": 3.8958167
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T17:00:41.711Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

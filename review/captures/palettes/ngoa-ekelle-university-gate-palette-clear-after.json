@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "ngoa-ekelle-university-gate-palette-clear",
+    "pack": "ngoa_ekelle",
+    "districtId": "ngoa_ekelle",
+    "basePath": "world/ngoa-ekelle/v1",
+    "worldVersion": "ngoa-ekelle-2026-10-30-v1",
+    "manifestContentHash": "ebcff4efd5b442e283c8c6ecae3a2d92a3bec19ec01f6437f62d8133898f2ff7",
+    "view": "university-gate",
+    "osmFeature": "area/376145494",
+    "matchedFeature": "Université de Yaoundé I",
+    "anchorSource": "university via openstreetmap, snapshot 2026-10-30",
+    "note": "Université de Yaoundé I OSM feature (university gate approach). Phase 2 palette/landmark matrix: 0730 clear.",
+    "wgs84": {
+      "lon": 11.4950453,
+      "lat": 3.8590335
+    },
+    "game": {
+      "x": 172.853,
+      "z": -944.646
+    },
+    "framing": {
+      "eye": [
+        -18,
+        3.5,
+        18
+      ],
+      "target": [
+        0,
+        1.6,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "ngoa_ekelle",
+    "worldVersion": "ngoa-ekelle-2026-10-30-v1",
+    "contentHash": "ebcff4efd5b442e283c8c6ecae3a2d92a3bec19ec01f6437f62d8133898f2ff7"
+  },
+  "camera": {
+    "eye": [
+      154.853,
+      10.464082837897077,
+      -926.646
+    ],
+    "target": [
+      172.853,
+      9.470999256498756,
+      -944.646
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 6.9640828378970765,
+    "target": 7.870999256498755
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 392550,
+  "calls": 27,
+  "chunks": [
+    "c_0_1",
+    "c_0_2",
+    "c_1_1",
+    "c_1_2",
+    "c_0_0",
+    "c_1_0",
+    "c_2_1",
+    "c_2_2",
+    "c_2_0"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 39,
+    "lumaP50": 71,
+    "lumaP95": 180,
+    "crushedFraction": 0.0026,
+    "clippedFraction": 0.0294,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.4950453,
+    "lat": 3.8590335
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T16:59:51.559Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import type { DecodedBuilding } from '../../world/buildings';
 import { hashString, polygonArea, polygonCentroid, seededUnit } from '../../world/buildings';
+import { AWNING_COLOURS, BALCONY_RAILS, MARKET_FABRIC, ROUNDABOUT_ISLAND, ROUNDABOUT_RING, SIGN_STYLES, WATER_DEEP, WATER_SHALLOW, WATERWAY, WATERWAY_RIPPLE } from '../palettes';
 import type { BuildingGeometry, Heightfield, Poi, WaterFeature, WaterwayFeature, WorldRoad } from '../../world/types';
 import { heightAt } from '../../world/terrain';
 import type { QualityTier } from '../controls';
@@ -448,14 +449,7 @@ const ROAD_COLORS: Record<string, string> = {
 
 // Hand-painted shop-board palettes: bright backgrounds with contrasting
 // lettering blocks, matching the plywood signage common along Nlongkak.
-const SIGN_STYLES: [string, string][] = [
-  ['#f1e4c8', '#4a2f1d'],
-  ['#1f4f5c', '#f4ecd8'],
-  ['#8a2f2c', '#f7e9cf'],
-  ['#d9a12f', '#2c2418'],
-  ['#2d3c2c', '#f0e4c4'],
-  ['#e8e3d6', '#8a2f2c'],
-];
+// Sourced from src/render/palettes.ts (graphics Phase 2).
 
 function isVehicleRoad(road: WorldRoad): boolean {
   return !['footway', 'path', 'cycleway', 'steps', 'pedestrian', 'track'].includes(road.roadClass);
@@ -820,8 +814,8 @@ export function buildRoadGeometry(roads: WorldRoad[], hf: Heightfield, quality: 
       radius /= road.points.length;
       const island = Math.max(1.2, radius - road.width * 0.62);
       const y = heightAt(hf, centroid[0], centroid[1]) + 0.13;
-      builder.disk(centroid[0], y, centroid[1], island, rgb('#778452'), quality === 'low' ? 8 : 14);
-      builder.ring(centroid[0], y + 0.01, centroid[1], island * 0.82, island, rgb('#8f8878'), quality === 'low' ? 8 : 14);
+      builder.disk(centroid[0], y, centroid[1], island, rgb(ROUNDABOUT_ISLAND), quality === 'low' ? 8 : 14);
+      builder.ring(centroid[0], y + 0.01, centroid[1], island * 0.82, island, rgb(ROUNDABOUT_RING), quality === 'low' ? 8 : 14);
     }
   }
   return builder.build();
@@ -894,7 +888,7 @@ function addBalcony(
   const mz = a[1] + dz * (start + width / 2);
   const rotY = Math.atan2(-dz, dx);
   const slab = rgb('#b7ad9d');
-  const rail = rgb(['#3f4f47', '#4c5a4f', '#5a4a3f'][hashString(id) % 3]);
+  const rail = rgb(BALCONY_RAILS[hashString(id) % BALCONY_RAILS.length]);
   const opening = rgb('#2d3a3c');
   const frame = rgb('#d8d0c2');
   const railBase = slabBase + 0.14;
@@ -1148,7 +1142,7 @@ export function buildBuildingGeometry(
         }
         if (height >= 3.2 && seededUnit(building.meta.id, 31) > 0.45) {
           const start = edgeLength * 0.2;
-          const awningColor = rgb(['#c94f4f', '#2f7f5f', '#d99a32', '#3d6fa8'][hashString(building.meta.id) % 4]);
+          const awningColor = rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
           const awx = a[0] + dx * start + nx * 0.85;
           const awz = a[1] + dz * start + nz * 0.85;
           builder.box(awx, signBottom - 0.4, awz, 2.4, 0.12, 1.4, awningColor, rotY);
@@ -1409,7 +1403,7 @@ export function buildPropsGeometry(
   const lamp = rgb('#f2d18a');
   const glass = rgb('#3c4a55');
   const tyre = rgb('#262522');
-  const fabric = ['#c94f4f', '#2f7f5f', '#d99a32', '#3d6fa8', '#8f4f9c'];
+  const fabric = MARKET_FABRIC;
   const paints = ['#d8d2c4', '#345f8a', '#8a3a34', '#e8e3d6', '#4c5c4a', '#b0b4b8'];
   const wire = rgb('#252623');
   const signGreen = rgb('#245a45');
@@ -2129,8 +2123,8 @@ export function buildPropsGeometry(
 
 export function buildWaterGeometry(features: WaterFeature[], level: number): THREE.BufferGeometry | null {
   const builder = new MeshBuilder();
-  const water = rgb('#3f6f8a');
-  const shallow = rgb('#4d8196');
+  const water = rgb(WATER_DEEP);
+  const shallow = rgb(WATER_SHALLOW);
   for (const feature of features) {
     if (feature.points.length < 3) continue;
     // Each OSM water body carries its own inferred surface level. Falling back
@@ -2157,8 +2151,8 @@ export function buildWaterGeometry(features: WaterFeature[], level: number): THR
  */
 export function buildWaterwaysGeometry(features: WaterwayFeature[]): THREE.BufferGeometry | null {
   const builder = new MeshBuilder();
-  const water = rgb('#467d91');
-  const ripple = rgb('#578ea0');
+  const water = rgb(WATERWAY);
+  const ripple = rgb(WATERWAY_RIPPLE);
   for (const feature of features) {
     const { points, levels } = feature;
     if (points.length < 2 || levels.length !== points.length) continue;

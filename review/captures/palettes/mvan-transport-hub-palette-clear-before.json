@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "mvan-transport-hub-palette-clear",
+    "pack": "mvan",
+    "districtId": "mvan",
+    "basePath": "world/mvan/v1",
+    "worldVersion": "mvan-2026-10-30-v1",
+    "manifestContentHash": "1ae5040916ff3126f7305edcef8266fbc5132ab183138158e1d07dc40677085d",
+    "view": "transport-hub",
+    "osmFeature": "node/4381897490",
+    "matchedFeature": "Danay Express",
+    "anchorSource": "bus_station via openstreetmap, snapshot 2026-10-30",
+    "note": "Danay Express OSM bus station POI (transport hub). Phase 2 palette/landmark matrix: 0730 clear.",
+    "wgs84": {
+      "lon": 11.5151245,
+      "lat": 3.8208736
+    },
+    "game": {
+      "x": 482.978,
+      "z": -429.984
+    },
+    "framing": {
+      "eye": [
+        -20,
+        4,
+        20
+      ],
+      "target": [
+        0,
+        1.8,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "mvan",
+    "worldVersion": "mvan-2026-10-30-v1",
+    "contentHash": "1ae5040916ff3126f7305edcef8266fbc5132ab183138158e1d07dc40677085d"
+  },
+  "camera": {
+    "eye": [
+      462.978,
+      36.69726360958099,
+      -409.984
+    ],
+    "target": [
+      482.978,
+      36.529426257736205,
+      -429.984
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 32.69726360958099,
+    "target": 34.72942625773621
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 460261,
+  "calls": 39,
+  "chunks": [
+    "c_0_0",
+    "c_1_0",
+    "c_0_1",
+    "c_1_1",
+    "c_2_0",
+    "c_2_1",
+    "c_0_2",
+    "c_1_2",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 23,
+    "lumaP50": 46,
+    "lumaP95": 148,
+    "crushedFraction": 0.0025,
+    "clippedFraction": 0.0008,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5151245,
+    "lat": 3.8208736
+  },
+  "phase": "before",
+  "capturedAt": "2026-12-04T17:17:46.674Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

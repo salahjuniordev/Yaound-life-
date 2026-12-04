@@ -1,0 +1,1137 @@
+{
+  "format": "yaounde-life-visual-palettes",
+  "formatVersion": 1,
+  "generatedAt": "2026-12-04T16:51:55.151Z",
+  "note": "Phase 2 palette and landmark matrix. Same anchors, coordinates, framing, quality tier and viewport as review/visual-baseline.json; only weather varies (07:30).",
+  "source": "review/visual-baseline.json",
+  "entries": [
+    {
+      "id": "nlongkak-roundabout-palette-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "roundabout",
+      "osmFeature": "way/35897075",
+      "matchedFeature": "Rond-Point de Nlongkak",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Rond-Point de Nlongkak road centreline midpoint. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5187608,
+        "lat": 3.884328
+      },
+      "game": {
+        "x": 688.481,
+        "z": -702.175
+      },
+      "framing": {
+        "eye": [
+          -24,
+          4.2,
+          24
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-roundabout-palette-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "roundabout",
+      "osmFeature": "way/35897075",
+      "matchedFeature": "Rond-Point de Nlongkak",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Rond-Point de Nlongkak road centreline midpoint. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5187608,
+        "lat": 3.884328
+      },
+      "game": {
+        "x": 688.481,
+        "z": -702.175
+      },
+      "framing": {
+        "eye": [
+          -24,
+          4.2,
+          24
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-compound-gate-palette-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "compound-gate",
+      "osmFeature": null,
+      "matchedFeature": "compound-gate-c_1_1",
+      "anchorSource": "deterministic prop placement (no OSM feature)",
+      "note": "Deterministic compound gate placed by buildPropsGeometry in chunk c_1_1; a prop placement, not an OSM feature. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5195524,
+        "lat": 3.8865162
+      },
+      "game": {
+        "x": 775.73,
+        "z": -944.54
+      },
+      "framing": {
+        "eye": [
+          8.5,
+          2.1,
+          8.5
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-compound-gate-palette-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "compound-gate",
+      "osmFeature": null,
+      "matchedFeature": "compound-gate-c_1_1",
+      "anchorSource": "deterministic prop placement (no OSM feature)",
+      "note": "Deterministic compound gate placed by buildPropsGeometry in chunk c_1_1; a prop placement, not an OSM feature. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5195524,
+        "lat": 3.8865162
+      },
+      "game": {
+        "x": 775.73,
+        "z": -944.54
+      },
+      "framing": {
+        "eye": [
+          8.5,
+          2.1,
+          8.5
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-balcony-palette-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "balcony",
+      "osmFeature": "area/387923744",
+      "matchedFeature": "osm-a387923744 (small_house, c_1_1)",
+      "anchorSource": "OSM building footprint in c_1_1, height inferred via openstreetmap, snapshot n/a",
+      "note": "OSM building used for the upper-floor balcony frontage detail. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.519556,
+        "lat": 3.886709
+      },
+      "game": {
+        "x": 776.064,
+        "z": -965.882
+      },
+      "framing": {
+        "eye": [
+          12,
+          6.6,
+          12
+        ],
+        "target": [
+          0,
+          5.5,
+          0
+        ],
+        "fov": 50
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-balcony-palette-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "balcony",
+      "osmFeature": "area/387923744",
+      "matchedFeature": "osm-a387923744 (small_house, c_1_1)",
+      "anchorSource": "OSM building footprint in c_1_1, height inferred via openstreetmap, snapshot n/a",
+      "note": "OSM building used for the upper-floor balcony frontage detail. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.519556,
+        "lat": 3.886709
+      },
+      "game": {
+        "x": 776.064,
+        "z": -965.882
+      },
+      "framing": {
+        "eye": [
+          12,
+          6.6,
+          12
+        ],
+        "target": [
+          0,
+          5.5,
+          0
+        ],
+        "fov": 50
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-market-palette-clear",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "market",
+      "osmFeature": "node/6311082103",
+      "matchedFeature": "Ecomarché",
+      "anchorSource": "supermarket via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM marketplace POI; nearest market cluster is built from it. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5168074,
+        "lat": 3.88398
+      },
+      "game": {
+        "x": 471.518,
+        "z": -663.026
+      },
+      "framing": {
+        "eye": [
+          -18,
+          7,
+          18
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "nlongkak-market-palette-rain",
+      "pack": "nlongkak",
+      "districtId": "nlongkak",
+      "basePath": "world/v1",
+      "worldVersion": "nlongkak-2026-10-30-v2",
+      "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+      "view": "market",
+      "osmFeature": "node/6311082103",
+      "matchedFeature": "Ecomarché",
+      "anchorSource": "supermarket via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM marketplace POI; nearest market cluster is built from it. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5168074,
+        "lat": 3.88398
+      },
+      "game": {
+        "x": 471.518,
+        "z": -663.026
+      },
+      "framing": {
+        "eye": [
+          -18,
+          7,
+          18
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mvog-mbi-junction-palette-clear",
+      "pack": "mvog_mbi",
+      "districtId": "mvog_mbi",
+      "basePath": "world/mvog-mbi/v1",
+      "worldVersion": "mvog-mbi-2026-10-30-v1",
+      "manifestContentHash": "a307173e4466ce502aaa570548394a4e7917e9731ffa38beda54d5b668dfa1df",
+      "view": "main-junction",
+      "osmFeature": "way/706737155",
+      "matchedFeature": "Boulevard de l' OUA",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Boulevard de l'OUA centreline midpoint — main junction approach. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.517508,
+        "lat": 3.8450843
+      },
+      "game": {
+        "x": 216.357,
+        "z": -65.273
+      },
+      "framing": {
+        "eye": [
+          -22,
+          4.5,
+          22
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mvog-mbi-junction-palette-rain",
+      "pack": "mvog_mbi",
+      "districtId": "mvog_mbi",
+      "basePath": "world/mvog-mbi/v1",
+      "worldVersion": "mvog-mbi-2026-10-30-v1",
+      "manifestContentHash": "a307173e4466ce502aaa570548394a4e7917e9731ffa38beda54d5b668dfa1df",
+      "view": "main-junction",
+      "osmFeature": "way/706737155",
+      "matchedFeature": "Boulevard de l' OUA",
+      "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+      "note": "Boulevard de l'OUA centreline midpoint — main junction approach. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.517508,
+        "lat": 3.8450843
+      },
+      "game": {
+        "x": 216.357,
+        "z": -65.273
+      },
+      "framing": {
+        "eye": [
+          -22,
+          4.5,
+          22
+        ],
+        "target": [
+          0,
+          1.2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mokolo-market-hall-palette-clear",
+      "pack": "mokolo",
+      "districtId": "mokolo",
+      "basePath": "world/mokolo/v1",
+      "worldVersion": "mokolo-2026-10-30-v1",
+      "manifestContentHash": "ae76c37007eb35ef3c299c051be35410cf74d570fa23212fb44f3847843aaee2",
+      "view": "market-hall",
+      "osmFeature": "area/437079004",
+      "matchedFeature": "Marché Mokolo",
+      "anchorSource": "marketplace via openstreetmap, snapshot 2026-10-30",
+      "note": "Marché Mokolo OSM marketplace feature. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.4982726,
+        "lat": 3.875431
+      },
+      "game": {
+        "x": 598.531,
+        "z": -458.811
+      },
+      "framing": {
+        "eye": [
+          -20,
+          5,
+          20
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mokolo-market-hall-palette-rain",
+      "pack": "mokolo",
+      "districtId": "mokolo",
+      "basePath": "world/mokolo/v1",
+      "worldVersion": "mokolo-2026-10-30-v1",
+      "manifestContentHash": "ae76c37007eb35ef3c299c051be35410cf74d570fa23212fb44f3847843aaee2",
+      "view": "market-hall",
+      "osmFeature": "area/437079004",
+      "matchedFeature": "Marché Mokolo",
+      "anchorSource": "marketplace via openstreetmap, snapshot 2026-10-30",
+      "note": "Marché Mokolo OSM marketplace feature. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.4982726,
+        "lat": 3.875431
+      },
+      "game": {
+        "x": 598.531,
+        "z": -458.811
+      },
+      "framing": {
+        "eye": [
+          -20,
+          5,
+          20
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "ngoa-ekelle-university-gate-palette-clear",
+      "pack": "ngoa_ekelle",
+      "districtId": "ngoa_ekelle",
+      "basePath": "world/ngoa-ekelle/v1",
+      "worldVersion": "ngoa-ekelle-2026-10-30-v1",
+      "manifestContentHash": "ebcff4efd5b442e283c8c6ecae3a2d92a3bec19ec01f6437f62d8133898f2ff7",
+      "view": "university-gate",
+      "osmFeature": "area/376145494",
+      "matchedFeature": "Université de Yaoundé I",
+      "anchorSource": "university via openstreetmap, snapshot 2026-10-30",
+      "note": "Université de Yaoundé I OSM feature (university gate approach). Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.4950453,
+        "lat": 3.8590335
+      },
+      "game": {
+        "x": 172.853,
+        "z": -944.646
+      },
+      "framing": {
+        "eye": [
+          -18,
+          3.5,
+          18
+        ],
+        "target": [
+          0,
+          1.6,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "ngoa-ekelle-university-gate-palette-rain",
+      "pack": "ngoa_ekelle",
+      "districtId": "ngoa_ekelle",
+      "basePath": "world/ngoa-ekelle/v1",
+      "worldVersion": "ngoa-ekelle-2026-10-30-v1",
+      "manifestContentHash": "ebcff4efd5b442e283c8c6ecae3a2d92a3bec19ec01f6437f62d8133898f2ff7",
+      "view": "university-gate",
+      "osmFeature": "area/376145494",
+      "matchedFeature": "Université de Yaoundé I",
+      "anchorSource": "university via openstreetmap, snapshot 2026-10-30",
+      "note": "Université de Yaoundé I OSM feature (university gate approach). Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.4950453,
+        "lat": 3.8590335
+      },
+      "game": {
+        "x": 172.853,
+        "z": -944.646
+      },
+      "framing": {
+        "eye": [
+          -18,
+          3.5,
+          18
+        ],
+        "target": [
+          0,
+          1.6,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "bastos-hotel-approach-palette-clear",
+      "pack": "bastos",
+      "districtId": "bastos",
+      "basePath": "world/bastos/v1",
+      "worldVersion": "bastos-2026-10-30-v1",
+      "manifestContentHash": "3c0ac476f7f029c58693d131611d0d4ec25e5d379e1ea8de275168bebe7de497",
+      "view": "ministry-hotel-approach",
+      "osmFeature": "node/6337780957",
+      "matchedFeature": "Hôtel le Diplomate",
+      "anchorSource": "hotel via openstreetmap, snapshot 2026-10-30",
+      "note": "Hôtel le Diplomate OSM POI on the ministry/hotel approach street. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5068906,
+        "lat": 3.8958167
+      },
+      "game": {
+        "x": 333.675,
+        "z": -843.704
+      },
+      "framing": {
+        "eye": [
+          -16,
+          3.2,
+          16
+        ],
+        "target": [
+          0,
+          2.4,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "bastos-hotel-approach-palette-rain",
+      "pack": "bastos",
+      "districtId": "bastos",
+      "basePath": "world/bastos/v1",
+      "worldVersion": "bastos-2026-10-30-v1",
+      "manifestContentHash": "3c0ac476f7f029c58693d131611d0d4ec25e5d379e1ea8de275168bebe7de497",
+      "view": "ministry-hotel-approach",
+      "osmFeature": "node/6337780957",
+      "matchedFeature": "Hôtel le Diplomate",
+      "anchorSource": "hotel via openstreetmap, snapshot 2026-10-30",
+      "note": "Hôtel le Diplomate OSM POI on the ministry/hotel approach street. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5068906,
+        "lat": 3.8958167
+      },
+      "game": {
+        "x": 333.675,
+        "z": -843.704
+      },
+      "framing": {
+        "eye": [
+          -16,
+          3.2,
+          16
+        ],
+        "target": [
+          0,
+          2.4,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "boulevard-museum-parade-palette-clear",
+      "pack": "boulevard",
+      "districtId": "boulevard",
+      "basePath": "world/boulevard/v1",
+      "worldVersion": "boulevard-2026-10-30-v1",
+      "manifestContentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee",
+      "view": "museum-parade",
+      "osmFeature": "node/2292701979",
+      "matchedFeature": "monument",
+      "anchorSource": "monument via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM monument on the Boulevard du 20 Mai axis (museum/parade approach). Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5153883,
+        "lat": 3.8660166
+      },
+      "game": {
+        "x": 321.823,
+        "z": -733.019
+      },
+      "framing": {
+        "eye": [
+          -26,
+          4.5,
+          26
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "boulevard-museum-parade-palette-rain",
+      "pack": "boulevard",
+      "districtId": "boulevard",
+      "basePath": "world/boulevard/v1",
+      "worldVersion": "boulevard-2026-10-30-v1",
+      "manifestContentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee",
+      "view": "museum-parade",
+      "osmFeature": "node/2292701979",
+      "matchedFeature": "monument",
+      "anchorSource": "monument via openstreetmap, snapshot 2026-10-30",
+      "note": "OSM monument on the Boulevard du 20 Mai axis (museum/parade approach). Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5153883,
+        "lat": 3.8660166
+      },
+      "game": {
+        "x": 321.823,
+        "z": -733.019
+      },
+      "framing": {
+        "eye": [
+          -26,
+          4.5,
+          26
+        ],
+        "target": [
+          0,
+          2,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "lac-municipal-shore-palette-clear",
+      "pack": "lac_municipal",
+      "districtId": "lac_municipal",
+      "basePath": "world/lac-municipal/v1",
+      "worldVersion": "lac-municipal-2026-10-30-v1",
+      "manifestContentHash": "270f1b05bb110f25206339ba123082e691041ea21b7134c3a76225d92e8ffe67",
+      "view": "lake-shore",
+      "osmFeature": "area/2108933088",
+      "matchedFeature": "Lac Municipal",
+      "anchorSource": "water polygon via openstreetmap, snapshot 2026-10-30",
+      "note": "Largest OSM water polygon centroid — lake path/shore view. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5106908,
+        "lat": 3.8646774
+      },
+      "game": {
+        "x": 689.722,
+        "z": -519.536
+      },
+      "framing": {
+        "eye": [
+          -20,
+          3.2,
+          20
+        ],
+        "target": [
+          0,
+          0.6,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "lac-municipal-shore-palette-rain",
+      "pack": "lac_municipal",
+      "districtId": "lac_municipal",
+      "basePath": "world/lac-municipal/v1",
+      "worldVersion": "lac-municipal-2026-10-30-v1",
+      "manifestContentHash": "270f1b05bb110f25206339ba123082e691041ea21b7134c3a76225d92e8ffe67",
+      "view": "lake-shore",
+      "osmFeature": "area/2108933088",
+      "matchedFeature": "Lac Municipal",
+      "anchorSource": "water polygon via openstreetmap, snapshot 2026-10-30",
+      "note": "Largest OSM water polygon centroid — lake path/shore view. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5106908,
+        "lat": 3.8646774
+      },
+      "game": {
+        "x": 689.722,
+        "z": -519.536
+      },
+      "framing": {
+        "eye": [
+          -20,
+          3.2,
+          20
+        ],
+        "target": [
+          0,
+          0.6,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mvan-transport-hub-palette-clear",
+      "pack": "mvan",
+      "districtId": "mvan",
+      "basePath": "world/mvan/v1",
+      "worldVersion": "mvan-2026-10-30-v1",
+      "manifestContentHash": "1ae5040916ff3126f7305edcef8266fbc5132ab183138158e1d07dc40677085d",
+      "view": "transport-hub",
+      "osmFeature": "node/4381897490",
+      "matchedFeature": "Danay Express",
+      "anchorSource": "bus_station via openstreetmap, snapshot 2026-10-30",
+      "note": "Danay Express OSM bus station POI (transport hub). Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.5151245,
+        "lat": 3.8208736
+      },
+      "game": {
+        "x": 482.978,
+        "z": -429.984
+      },
+      "framing": {
+        "eye": [
+          -20,
+          4,
+          20
+        ],
+        "target": [
+          0,
+          1.8,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mvan-transport-hub-palette-rain",
+      "pack": "mvan",
+      "districtId": "mvan",
+      "basePath": "world/mvan/v1",
+      "worldVersion": "mvan-2026-10-30-v1",
+      "manifestContentHash": "1ae5040916ff3126f7305edcef8266fbc5132ab183138158e1d07dc40677085d",
+      "view": "transport-hub",
+      "osmFeature": "node/4381897490",
+      "matchedFeature": "Danay Express",
+      "anchorSource": "bus_station via openstreetmap, snapshot 2026-10-30",
+      "note": "Danay Express OSM bus station POI (transport hub). Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.5151245,
+        "lat": 3.8208736
+      },
+      "game": {
+        "x": 482.978,
+        "z": -429.984
+      },
+      "framing": {
+        "eye": [
+          -20,
+          4,
+          20
+        ],
+        "target": [
+          0,
+          1.8,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mont-febe-viewpoint-palette-clear",
+      "pack": "mont_febe",
+      "districtId": "mont_febe",
+      "basePath": "world/mont-febe/v1",
+      "worldVersion": "mont-febe-2026-10-30-v1",
+      "manifestContentHash": "2938c1e5a4c6213ca6b2460612f86beaaf2a8a0015f8ba73f36d075597e4db76",
+      "view": "viewpoint",
+      "osmFeature": "node/2307687958",
+      "matchedFeature": "Rocher",
+      "anchorSource": "viewpoint via openstreetmap, snapshot 2026-10-30",
+      "note": "Rocher OSM viewpoint POI. Phase 2 palette/landmark matrix: 0730 clear.",
+      "wgs84": {
+        "lon": 11.4901747,
+        "lat": 3.9107896
+      },
+      "game": {
+        "x": 688.671,
+        "z": -642.588
+      },
+      "framing": {
+        "eye": [
+          -16,
+          3.4,
+          16
+        ],
+        "target": [
+          0,
+          1.4,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    },
+    {
+      "id": "mont-febe-viewpoint-palette-rain",
+      "pack": "mont_febe",
+      "districtId": "mont_febe",
+      "basePath": "world/mont-febe/v1",
+      "worldVersion": "mont-febe-2026-10-30-v1",
+      "manifestContentHash": "2938c1e5a4c6213ca6b2460612f86beaaf2a8a0015f8ba73f36d075597e4db76",
+      "view": "viewpoint",
+      "osmFeature": "node/2307687958",
+      "matchedFeature": "Rocher",
+      "anchorSource": "viewpoint via openstreetmap, snapshot 2026-10-30",
+      "note": "Rocher OSM viewpoint POI. Phase 2 palette/landmark matrix: 0730 rain.",
+      "wgs84": {
+        "lon": 11.4901747,
+        "lat": 3.9107896
+      },
+      "game": {
+        "x": 688.671,
+        "z": -642.588
+      },
+      "framing": {
+        "eye": [
+          -16,
+          3.4,
+          16
+        ],
+        "target": [
+          0,
+          1.4,
+          0
+        ],
+        "fov": 55
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "rain",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    }
+  ]
+}

@@ -88,7 +88,7 @@ function buildTerrain(): THREE.BufferGeometry {
     if (h > 7) c.lerp(rock, Math.min(1, (h - 7) / 10));
     const dLake = Math.hypot(wx - LAKE_CENTER[0], wz - LAKE_CENTER[1]);
     if (dLake < LAKE_RADIUS + 6) c.copy(sand);
-    if (dLake < LAKE_RADIUS) c.set('#3f6f8a');
+    if (dLake < LAKE_RADIUS) c.set('#3a7a95');
     let nearRoad = Infinity;
     for (const road of ROADS) {
       const d = distanceToPolyline(wx, wz, road.points);
