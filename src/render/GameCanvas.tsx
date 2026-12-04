@@ -40,6 +40,7 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
   const [geoStatus, setGeoStatus] = useState<GeoStatus | null>(null);
   const [registry, setRegistry] = useState<WorldPackRegistry>(BUILTIN_WORLD_REGISTRY);
   const [worldDebug] = useState(() => isWorldDebugEnabled());
+  const devMode = import.meta.env.DEV;
   const [worldMetrics, setWorldMetrics] = useState<WorldRenderMetrics | null>(null);
   const [gpu, setGpu] = useState('');
   const [diagnosticsCopied, setDiagnosticsCopied] = useState(false);
@@ -107,12 +108,12 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
   }, [district, pack?.id, pack?.worldVersion]);
 
   useEffect(() => {
-    if (!worldDebug) return;
+    if (!worldDebug && !devMode) return;
     const update = () => setWorldMetrics(readWorldMetrics());
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, [worldDebug]);
+  }, [worldDebug, devMode]);
 
   useEffect(() => {
     publishDeviceDiagnostics(diagnostics);
@@ -205,7 +206,7 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
           <small>{geoStatus.phase === 'error' ? 'Falling back to the legacy neighbourhood…' : 'Real OSM + Copernicus data'}</small>
         </div>
       )}
-      {worldDebug && worldMetrics && (
+      {(worldDebug || devMode) && worldMetrics && (
         <div className="world-metrics" role="status">
           <strong>world debug</strong>
           <span>
@@ -222,6 +223,9 @@ export function GameCanvas({ onInteract }: { onInteract: (n: NearbyInfo) => void
           </span>
           <span>
             {diagnostics.quality.tier} tier · dpr {diagnostics.device.dpr} · {diagnostics.world.mode}
+          </span>
+          <span>
+            crowd {tier.crowd} · LOD {qualityTiers[quality] ? 'on' : 'off'}
           </span>
           <span>
             mem {diagnostics.device.deviceMemoryGb ?? '?'} GB · cores {diagnostics.device.cores ?? '?'}

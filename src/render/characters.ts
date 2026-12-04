@@ -964,7 +964,7 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
     const earringMat = clothMaterial('#d9b45b');
     for (const side of [-1, 1]) {
       const earring = ellipsoid(0.008, 0.013, 0.008, earringMat, 10, 8);
-      earring.position.set(side * 0.105, -0.005, -0.005);
+      earring.position.set(side * 0.125, -0.005, -0.005);
       headGroup.add(earring);
     }
   }
