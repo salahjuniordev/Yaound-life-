@@ -7,10 +7,10 @@ are instrumented, but real-device measurements are still pending.
 
 | Check | Budget | Current |
 | --- | --- | --- |
-| JS total (gzip) | 620 KB | 585,379 B |
-| CSS total (gzip) | 24 KB | 8,701 B |
-| HTML total (gzip) | 5 KB | 1,812 B |
-| First load JS+CSS+HTML (gzip) | 1 MB | 595,892 B |
+| JS total (gzip) | 620 KB | 594,268 B |
+| CSS total (gzip) | 24 KB | 8,783 B |
+| HTML total (gzip) | 5 KB | 1,813 B |
+| First load JS+CSS+HTML (gzip) | 1 MB | 604,864 B |
 | World assets raw | 24 MB | 17,805,627 B |
 | World assets gzip | 6 MB | 3,241,290 B |
 
@@ -23,32 +23,37 @@ Mont Febe has 55 + 2 (57); `registry.json` is shared. The size check sees all
 
 ## Quality tiers
 
-| Tier | Chunk radius | Max loaded chunks | Shadows | Building detail |
-| --- | --- | --- | --- | --- |
-| low | 0 (1 × 1) | 5 | off | far mesh only |
-| mid | 1 (3 × 3) | 10 | off | near + far |
-| high | 2 (5 × 5) | 16 | on | near + far |
+| Tier | Desired ring | Max loaded | Near buildings | Props | Shadow casters |
+| --- | --- | ---: | ---: | ---: | ---: |
+| low | 3 × 3, nearest subset | 5 | 210 m | 190 m | off |
+| mid | 3 × 3 | 10 | 340 m | 330 m | off |
+| high | 3 × 3 + warm chunk | 10 | 360 m | 420 m | 210 m |
 
 Nlongkak has 16 chunks; Mvog-Mbi, Bastos, Ngoa-Ekelle, Lac Municipal, Mvan and
-Mont Febe have 9 each; Mokolo has 6; Boulevard du 20 Mai has 4. High can load
-each whole slice. Chunks outside the keep radius are evicted first; the LRU
-never evicts an in-flight load.
+Mont Febe have 9 each; Mokolo has 6; Boulevard du 20 Mai has 4. The previous
+high-tier 5 × 5/16-chunk working set was removed because near geometry that far
+away cannot be resolved through the 300 m fog. Chunks outside the keep radius
+are evicted first; the LRU never evicts an in-flight load.
 
 ## Runtime LOD
 
 - Building near detail (windows, doors, awnings, shop boards, roof details,
-  props) is used within roughly 560 m; far massing beyond that.
+  props) is used within 210/340/360 m for low/mid/high. Near geometry is
+  retained to 210/430/470 m to avoid rebuilding on small camera moves; far
+  massing covers the rest.
 - Street props (trees, lamps, stalls, vehicles, benches, utility poles, wires,
-  street signs, shrubs) are culled beyond roughly 760 m. Market clusters and
+  street signs, shrubs) are culled beyond 190/330/420 m for low/mid/high. Market clusters and
   utility pairs are capped by the same per-chunk prop budget (1/2/3 pole pairs
-  for low/mid/high).
+  for low/mid/high). Only high enables shadows; casters beyond 210 m are
+  excluded from the shadow camera.
 - Frontage detail is split between the existing near meshes and is capped per
   chunk: compound wall assemblies are 0/4/8 and upper-floor balconies are
   0/5/10 for low/mid/high. Each balcony uses a slab, a framed opening, an open
   metal rail with seven balusters, two side rails and two brackets. Compound
   candidates are limited to small houses with 4–8 footprint vertices and
-  70–420 m² area; a gate opening faces the nearest road. Walls, gate piers and
-  leaves are visual-only and do not add collision volumes. Vendor umbrellas/display tables are 2 per market cluster and one
+  70–420 m² area; a gate opening faces the nearest road. Compound wall panels
+  add overlapping circle colliders at high/mid; gate leaves and balconies remain
+  visual-only. Vendor umbrellas/display tables are 2 per market cluster and one
   possible roadside stand per sampled road point, all inside the normal prop
   budget.
 - The renderer clips the global road network to each loaded chunk and rebuilds

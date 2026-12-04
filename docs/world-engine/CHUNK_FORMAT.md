@@ -84,8 +84,12 @@ name, district and provenance.
 
 `GeoScene` uses `ChunkLru` (`src/world/chunkManager.ts`):
 
-- Visible radius: low `0` (1 × 1), mid `1` (3 × 3), high `2` (5 × 5).
-- Max loaded chunks: low `5`, mid `10`, high `16`.
+- Desired ring: 3 × 3 for every tier. The quality cap decides how much of it
+  stays resident.
+- Max loaded chunks: low `5` (nearest subset), mid `10`, high `10` (the 3 × 3
+  ring plus one warm chunk). The previous high-tier 5 × 5/16-chunk working set
+  was removed because near geometry that far away cannot be resolved through
+  the fog.
 - Desired chunks are requested; missing ones load concurrently.
 - Eviction prefers chunks outside the keep radius, then least-recently-used
   chunks, and never evicts in-flight loads.
@@ -109,11 +113,13 @@ Each chunk build decodes data once and creates:
 
 Global waterway ribbons are built once from `water/waterways.json` and follow
 their per-point DEM-derived levels. Quality changes remount the geo scene; low
-quality uses only the far building mesh and disables shadows. The pack grid caps
-the high tier (Nlongkak: 4 × 4 = 16 chunks; Boulevard du 20 Mai: 2 × 2 = 4
-chunks; Mokolo: 3 × 2 = 6 chunks; Mvog-Mbi, Bastos, Ngoa-Ekelle, Lac Municipal,
-Mvan and Mont Febe: 3 × 3 = 9 chunks each); over-cap plans keep a stable
-nearest-first subset instead of reloading chunk sets each tick.
+quality uses only the far building mesh and disables shadows. Every tier
+requests the same 3 × 3 ring; low keeps the nearest 5 chunks, while mid/high
+keep 10 (the ring plus one warm chunk). The pack grid bounds what exists
+(Nlongkak: 4 × 4 = 16 chunks; Boulevard du 20 Mai: 2 × 2 = 4 chunks; Mokolo:
+3 × 2 = 6 chunks; Mvog-Mbi, Bastos, Ngoa-Ekelle, Lac Municipal, Mvan and Mont
+Febe: 3 × 3 = 9 chunks each); over-cap plans keep a stable nearest-first subset
+instead of reloading chunk sets each tick.
 
 ## Caching
 
