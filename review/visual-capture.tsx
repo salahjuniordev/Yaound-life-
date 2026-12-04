@@ -58,6 +58,19 @@ interface BaselineEntry {
   hidden: string[];
 }
 
+interface FrameStats {
+  /** Histogram percentiles of display luminance (0-255) over the framebuffer. */
+  lumaP05: number;
+  lumaP50: number;
+  lumaP95: number;
+  /** Share of pixels below 8/255 display luminance: "crushed" shadow floor. */
+  crushedFraction: number;
+  /** Share of pixels above 200/255: highlight headroom left at 07:30. */
+  clippedFraction: number;
+  width: number;
+  height: number;
+}
+
 interface CaptureResult {
   ready: boolean;
   error?: string;
@@ -70,6 +83,7 @@ interface CaptureResult {
   calls?: number;
   chunks?: string[];
   tier?: string;
+  frame?: FrameStats;
 }
 
 declare global {
@@ -81,6 +95,9 @@ declare global {
 const params = new URLSearchParams(location.search);
 const entryId = params.get('entry') ?? '';
 const qualityParam = (params.get('quality') ?? '') as QualityTier;
+const minuteParamRaw = params.get('minute');
+const minuteParam = minuteParamRaw === null ? Number.NaN : Number(minuteParamRaw);
+const weatherParam = params.get('weather') ?? '';
 const statusEl = document.getElementById('status')!;
 const labelEl = document.getElementById('label')!;
 
@@ -111,6 +128,48 @@ function chunksNear(manifest: WorldManifest, x: number, z: number, count: number
     })
     .slice(0, count)
     .map((c) => c.id);
+}
+
+/**
+ * Measure the rendered frame so lighting changes are compared by numbers, not
+ * by eye. Reads the default framebuffer immediately after `gl.render`, which is
+ * valid in the same task; the canvas must be the drawing buffer size (dpr 1).
+ */
+function measureFrame(gl: THREE.WebGLRenderer): FrameStats {
+  const context = gl.getContext();
+  const width = gl.domElement.width;
+  const height = gl.domElement.height;
+  const pixels = new Uint8Array(width * height * 4);
+  context.readPixels(0, 0, width, height, context.RGBA, context.UNSIGNED_BYTE, pixels);
+  const histogram = new Uint32Array(256);
+  let crushed = 0;
+  let clipped = 0;
+  for (let i = 0; i < pixels.length; i += 4) {
+    const luma = 0.2126 * pixels[i] + 0.7152 * pixels[i + 1] + 0.0722 * pixels[i + 2];
+    const bin = Math.min(255, Math.max(0, Math.round(luma)));
+    histogram[bin] += 1;
+    if (bin < 8) crushed += 1;
+    if (bin > 200) clipped += 1;
+  }
+  const total = width * height;
+  const percentile = (share: number): number => {
+    const target = total * share;
+    let seen = 0;
+    for (let bin = 0; bin < 256; bin++) {
+      seen += histogram[bin];
+      if (seen >= target) return bin;
+    }
+    return 255;
+  };
+  return {
+    lumaP05: percentile(0.05),
+    lumaP50: percentile(0.5),
+    lumaP95: percentile(0.95),
+    crushedFraction: Number((crushed / total).toFixed(4)),
+    clippedFraction: Number((clipped / total).toFixed(4)),
+    width,
+    height,
+  };
 }
 
 function groundFrom(chunks: Map<string, LoadedChunk>, x: number, z: number): number {
@@ -241,6 +300,7 @@ function CaptureScene({ entry }: { entry: BaselineEntry }) {
         // Two frames so the first frame's shadow map and fog are current.
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
         gl.render(scene, camera);
+        const frame = measureFrame(gl);
 
         resolvedRef.current = {
           ready: true,
@@ -257,6 +317,7 @@ function CaptureScene({ entry }: { entry: BaselineEntry }) {
           calls: gl.info.render.calls,
           chunks: [...chunks.keys()],
           tier: quality,
+          frame,
         };
         // The WGS84 of the anchor is re-derived here as a runtime cross-check.
         (resolvedRef.current as CaptureResult & { anchorWgs84?: { lon: number; lat: number } }).anchorWgs84 = {
@@ -310,12 +371,26 @@ function App({ entry }: { entry: BaselineEntry }) {
   );
 }
 
+async function loadBaseline(): Promise<BaselineEntry[]> {
+  const files = ['/review/visual-baseline.json', '/review/visual-morning.json'];
+  const entries: BaselineEntry[] = [];
+  for (const file of files) {
+    const response = await fetch(file, { cache: 'no-store' });
+    if (!response.ok) {
+      // The morning matrix is optional; the fixed baseline is required.
+      if (file.includes('morning')) continue;
+      throw new Error(`HTTP ${response.status} for ${file}`);
+    }
+    const body = (await response.json()) as { entries: BaselineEntry[] };
+    entries.push(...body.entries);
+  }
+  return entries;
+}
+
 async function boot() {
-  let baseline: { entries: BaselineEntry[] };
+  let entries: BaselineEntry[];
   try {
-    const response = await fetch('/review/visual-baseline.json', { cache: 'no-store' });
-    if (!response.ok) throw new Error(`HTTP ${response.status} for /review/visual-baseline.json`);
-    baseline = (await response.json()) as { entries: BaselineEntry[] };
+    entries = await loadBaseline();
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     window.__visualCapture = { ready: false, error: message };
@@ -323,13 +398,15 @@ async function boot() {
     return;
   }
 
-  const entry = baseline.entries.find((candidate) => candidate.id === entryId) ?? baseline.entries[0];
+  const entry = entries.find((candidate) => candidate.id === entryId) ?? entries[0];
   if (!entry) {
     window.__visualCapture = { ready: false, error: 'baseline has no entries' };
     statusEl.textContent = 'ERROR baseline has no entries';
     return;
   }
   if (qualityParam && qualityTiers[qualityParam]) entry.quality = qualityParam;
+  if (Number.isFinite(minuteParam) && minuteParam >= 0 && minuteParam < 1440) entry.minute = minuteParam;
+  if (weatherParam) entry.weather = weatherParam;
 
   try {
     // Production SkyAndWeather reads the game clock and weather from the store.

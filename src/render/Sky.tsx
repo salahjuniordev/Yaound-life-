@@ -3,18 +3,18 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useGame } from '../state/store';
 import { qualityTiers, type QualityTier } from './controls';
+import { daylight } from './sun';
 
 interface SkyProps {
   quality: QualityTier;
 }
 
-const DAY_TOP = new THREE.Color('#4a90d9');
-const DAY_BOTTOM = new THREE.Color('#cfe3f0');
-const NIGHT_TOP = new THREE.Color('#0b1026');
-const NIGHT_BOTTOM = new THREE.Color('#1a1f33');
-const DUSK = new THREE.Color('#e08a4a');
-const RAIN_TOP = new THREE.Color('#39424e');
-const RAIN_BOTTOM = new THREE.Color('#5a6570');
+/**
+ * Distance of the directional light from the player. It does not affect the sky
+ * (the shader takes a unit vector) and it must stay inside the shadow camera's
+ * far plane, so it is a constant rather than a function of the clock.
+ */
+const SUN_DISTANCE = 236;
 
 export function SkyAndWeather({ quality }: SkyProps) {
   const skyRef = useRef<THREE.Mesh>(null);
@@ -63,51 +63,49 @@ export function SkyAndWeather({ quality }: SkyProps) {
     const engine = useGame.getState().engine;
     if (!engine) return;
     const { minute, weather } = engine.state.world;
-    const x = ((minute - 720) / 720) * Math.PI;
-    const solar = Math.cos(x);
-    const day = THREE.MathUtils.clamp(solar * 0.5 + 0.5, 0, 1);
-    const duskAmount = Math.max(0, 1 - Math.min(Math.abs(minute - 1060), Math.abs(minute - 350)) / 100);
+    // Solar position, sun colour/intensity and sky fill for this clock and
+    // weather. See src/render/sun.ts for the Yaoundé morning model.
+    const light = daylight(minute, weather);
 
-    const top = skyTop.current.copy(NIGHT_TOP).lerp(DAY_TOP, day).lerp(DUSK, duskAmount * 0.35);
-    const bottom = skyBottom.current.copy(NIGHT_BOTTOM).lerp(DAY_BOTTOM, day).lerp(DUSK, duskAmount * 0.5);
-
-    if (weather === 'rain') {
-      top.lerp(RAIN_TOP, 0.55);
-      bottom.lerp(RAIN_BOTTOM, 0.55);
-    }
-
-    uniforms.topColor.value.copy(top);
-    uniforms.bottomColor.value.copy(bottom);
+    skyTop.current.set(light.sky.top);
+    skyBottom.current.set(light.sky.bottom);
+    uniforms.topColor.value.copy(skyTop.current);
+    uniforms.bottomColor.value.copy(skyBottom.current);
+    uniforms.sunColor.value.set(light.sky.sunColor);
     if (skyRef.current) skyRef.current.position.set(cameraPos.current.x, 0, cameraPos.current.z);
 
-    fog.color.copy(bottom);
+    fog.color.copy(skyBottom.current);
     fog.near = quality === 'low' ? 30 : quality === 'mid' ? 45 : 60;
     fog.far = tier.fog;
-    if (weather === 'rain') fog.far *= 0.7;
+    if (light.rain) fog.far *= 0.7;
 
-    const angle = (minute / 1440) * Math.PI * 2 - Math.PI / 2;
-    const sunX = Math.cos(angle) * 220;
-    const sunY = Math.sin(angle) * 220;
-    sunDirection.current.set(sunX, sunY, 90).normalize();
+    const [sunX, sunY, sunZ] = light.direction;
+    sunDirection.current.set(sunX, sunY, sunZ).normalize();
     uniforms.sunDirection.value.copy(sunDirection.current);
-    uniforms.sunColor.value.set(day > 0.5 ? '#fff1d2' : '#ffc98f');
 
     if (sunRef.current) {
       sunRef.current.target = sunTarget;
       sunTarget.position.set(cameraPos.current.x, 0, cameraPos.current.z);
-      sunRef.current.position.set(sunX + cameraPos.current.x, Math.max(sunY, -40), 90 + cameraPos.current.z);
-      sunRef.current.intensity = 0.12 + day * (weather === 'rain' ? 0.55 : 0.95);
-      sunRef.current.color.set(day > 0.5 ? '#fff2dd' : '#ffcf9e');
+      // The light travels with the player, so the shadow frustum and its
+      // coverage are unchanged; only its bearing and height now follow the sun.
+      sunRef.current.position.set(
+        sunX * SUN_DISTANCE + cameraPos.current.x,
+        Math.max(sunY * SUN_DISTANCE, -40),
+        sunZ * SUN_DISTANCE + cameraPos.current.z,
+      );
+      sunRef.current.intensity = light.sun.intensity;
+      sunRef.current.color.set(light.sun.color);
     }
     if (hemiRef.current) {
-      hemiRef.current.intensity = 0.26 + day * 0.52;
-      hemiRef.current.color.copy(bottom);
+      hemiRef.current.intensity = light.hemisphere.intensity;
+      hemiRef.current.color.set(light.hemisphere.sky);
+      hemiRef.current.groundColor.set(light.hemisphere.ground);
     }
 
     if (rainRef.current) {
       const engine2 = useGame.getState();
-      rainRef.current.visible = weather === 'rain';
-      if (weather === 'rain') {
+      rainRef.current.visible = light.rain;
+      if (light.rain) {
         rainRef.current.position.set(engine2.player.x, 0, engine2.player.z);
         rainRef.current.geometry.setDrawRange(0, tier.rain);
         const pos = rainRef.current.geometry.attributes.position as THREE.BufferAttribute;

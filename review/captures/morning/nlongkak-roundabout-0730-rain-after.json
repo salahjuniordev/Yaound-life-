@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "nlongkak-roundabout-0730-rain",
+    "pack": "nlongkak",
+    "districtId": "nlongkak",
+    "basePath": "world/v1",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+    "view": "roundabout",
+    "osmFeature": "way/35897075",
+    "matchedFeature": "Rond-Point de Nlongkak",
+    "anchorSource": "road centreline via openstreetmap, snapshot 2026-10-30",
+    "note": "Rond-Point de Nlongkak road centreline midpoint. Phase 1 morning matrix: 0730 rain.",
+    "wgs84": {
+      "lon": 11.5187608,
+      "lat": 3.884328
+    },
+    "game": {
+      "x": 688.481,
+      "z": -702.175
+    },
+    "framing": {
+      "eye": [
+        -24,
+        4.2,
+        24
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "rain",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "nlongkak",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "contentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d"
+  },
+  "camera": {
+    "eye": [
+      664.481,
+      33.56727420707271,
+      -678.175
+    ],
+    "target": [
+      688.481,
+      30.957866791300475,
+      -702.175
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 29.367274207072704,
+    "target": 29.757866791300476
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 446613,
+  "calls": 19,
+  "chunks": [
+    "c_1_1",
+    "c_0_1",
+    "c_1_0",
+    "c_0_0",
+    "c_1_2",
+    "c_2_1",
+    "c_0_2",
+    "c_2_0",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 23,
+    "lumaP50": 53,
+    "lumaP95": 96,
+    "crushedFraction": 0.0029,
+    "clippedFraction": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5187608,
+    "lat": 3.884328
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T16:27:42.770Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

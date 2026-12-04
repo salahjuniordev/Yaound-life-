@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "nlongkak-compound-gate-0630-clear",
+    "pack": "nlongkak",
+    "districtId": "nlongkak",
+    "basePath": "world/v1",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+    "view": "compound-gate",
+    "osmFeature": null,
+    "matchedFeature": "compound-gate-c_1_1",
+    "anchorSource": "deterministic prop placement (no OSM feature)",
+    "note": "Deterministic compound gate placed by buildPropsGeometry in chunk c_1_1; a prop placement, not an OSM feature. Phase 1 morning matrix: 0630 clear.",
+    "wgs84": {
+      "lon": 11.5195524,
+      "lat": 3.8865162
+    },
+    "game": {
+      "x": 775.73,
+      "z": -944.54
+    },
+    "framing": {
+      "eye": [
+        8.5,
+        2.1,
+        8.5
+      ],
+      "target": [
+        0,
+        1.2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 390,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "nlongkak",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "contentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d"
+  },
+  "camera": {
+    "eye": [
+      784.23,
+      15.467589946073293,
+      -936.04
+    ],
+    "target": [
+      775.73,
+      14.292387720569968,
+      -944.54
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 13.367589946073293,
+    "target": 13.092387720569969
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 422326,
+  "calls": 18,
+  "chunks": [
+    "c_1_1",
+    "c_1_2",
+    "c_2_1",
+    "c_2_2",
+    "c_0_1",
+    "c_0_2",
+    "c_1_0",
+    "c_2_0",
+    "c_0_0"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 3,
+    "lumaP50": 22,
+    "lumaP95": 78,
+    "crushedFraction": 0.0942,
+    "clippedFraction": 0,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5195524,
+    "lat": 3.8865162
+  },
+  "phase": "before",
+  "capturedAt": "2026-12-04T16:02:08.299Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

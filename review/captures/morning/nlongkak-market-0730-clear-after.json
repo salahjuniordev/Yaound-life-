@@ -1,0 +1,103 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "nlongkak-market-0730-clear",
+    "pack": "nlongkak",
+    "districtId": "nlongkak",
+    "basePath": "world/v1",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "manifestContentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d",
+    "view": "market",
+    "osmFeature": "node/6311082103",
+    "matchedFeature": "Ecomarché",
+    "anchorSource": "supermarket via openstreetmap, snapshot 2026-10-30",
+    "note": "OSM marketplace POI; nearest market cluster is built from it. Phase 1 morning matrix: 0730 clear.",
+    "wgs84": {
+      "lon": 11.5168074,
+      "lat": 3.88398
+    },
+    "game": {
+      "x": 471.518,
+      "z": -663.026
+    },
+    "framing": {
+      "eye": [
+        -18,
+        7,
+        18
+      ],
+      "target": [
+        0,
+        2,
+        0
+      ],
+      "fov": 55
+    },
+    "quality": "high",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "nlongkak",
+    "worldVersion": "nlongkak-2026-10-30-v2",
+    "contentHash": "c47d05b9c73466ba55b5646f4f966e6dba28293fc071797fb589e3388f363a2d"
+  },
+  "camera": {
+    "eye": [
+      453.518,
+      25.292761624573217,
+      -645.026
+    ],
+    "target": [
+      471.518,
+      20.68085902077699,
+      -663.026
+    ],
+    "fov": 55
+  },
+  "ground": {
+    "eye": 18.292761624573217,
+    "target": 18.68085902077699
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 648177,
+  "calls": 26,
+  "chunks": [
+    "c_0_1",
+    "c_1_1",
+    "c_0_0",
+    "c_1_0",
+    "c_0_2",
+    "c_1_2",
+    "c_2_1",
+    "c_2_0",
+    "c_2_2"
+  ],
+  "tier": "high",
+  "frame": {
+    "lumaP05": 40,
+    "lumaP50": 77,
+    "lumaP95": 168,
+    "crushedFraction": 0.0013,
+    "clippedFraction": 0.0053,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5168074,
+    "lat": 3.88398
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-04T16:30:48.153Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}
