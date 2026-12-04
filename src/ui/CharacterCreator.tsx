@@ -37,6 +37,9 @@ const HAIR_LABELS: Record<string, { en: string; fr: string }> = {
   twists: { en: 'Twists', fr: 'Torsades' },
 };
 
+const HAIR_COLORS = ['#1c1c1c', '#241a12', '#2a1c10', '#3a2418', '#9a9a94', '#6b4327', '#2f1c12', '#151515'];
+const EYE_COLORS = ['#3a2418', '#2a5a3a', '#2a3a6a', '#5a3a1a', '#141414'];
+
 const SKILL_LABELS: Record<string, string> = {
   academics: 'Academics',
   tech: 'Tech',
@@ -312,6 +315,48 @@ export function CharacterCreator() {
                       {HAIR_LABELS[h]?.[fr ? 'fr' : 'en'] ?? h}
                     </button>
                   ))}
+                </div>
+              </div>
+
+              <div className="creator-section">
+                <h3>{t('Hair colour', 'Couleur des cheveux')}</h3>
+                <div className="swatch-row">
+                  {HAIR_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      className={`swatch ${appearance.hairColor === c ? 'selected' : ''}`}
+                      style={{ background: c }}
+                      aria-label={t('Hair colour', 'Couleur des cheveux')}
+                      onClick={() => setAppearance({ ...appearance, hairColor: c })}
+                    />
+                  ))}
+                  <button
+                    className={`swatch ${!appearance.hairColor ? 'selected' : ''}`}
+                    style={{ background: '#999' }}
+                    aria-label={t('Default hair colour', 'Couleur par défaut')}
+                    onClick={() => setAppearance({ ...appearance, hairColor: undefined })}
+                  />
+                </div>
+              </div>
+
+              <div className="creator-section">
+                <h3>{t('Eye colour', 'Couleur des yeux')}</h3>
+                <div className="swatch-row">
+                  {EYE_COLORS.map((c) => (
+                    <button
+                      key={c}
+                      className={`swatch ${appearance.eyeColor === c ? 'selected' : ''}`}
+                      style={{ background: c }}
+                      aria-label={t('Eye colour', 'Couleur des yeux')}
+                      onClick={() => setAppearance({ ...appearance, eyeColor: c })}
+                    />
+                  ))}
+                  <button
+                    className={`swatch ${!appearance.eyeColor ? 'selected' : ''}`}
+                    style={{ background: '#999' }}
+                    aria-label={t('Default eye colour', 'Couleur par défaut')}
+                    onClick={() => setAppearance({ ...appearance, eyeColor: undefined })}
+                  />
                 </div>
               </div>
 
