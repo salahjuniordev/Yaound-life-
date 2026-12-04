@@ -1005,9 +1005,11 @@ export function buildCharacter(app: Appearance, sex: CharacterSex = 'x'): Charac
   if (app.watch) {
     const watchBand = new THREE.Mesh(new THREE.TorusGeometry(0.034, 0.006, 8, 20), clothMaterial('#2b2b2b'));
     watchBand.rotation.x = Math.PI / 2;
+    watchBand.position.y = 0.03;
     left.wrist.add(watchBand);
     const watchFace = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12), clothMaterial('#d9b45b'));
-    watchFace.position.z = 0.004;
+    watchFace.position.set(0, 0.03, 0.004);
+    watchFace.rotation.y = Math.PI / 2;
     left.wrist.add(watchFace);
   }
 
