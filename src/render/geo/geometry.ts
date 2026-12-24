@@ -1006,6 +1006,7 @@ function addBalcony(
 function addRoofClutter(
   builder: MeshBuilder,
   id: string,
+  ring: Point2[],
   cx: number,
   cz: number,
   minX: number,
@@ -1022,68 +1023,82 @@ function addRoofClutter(
   if (spanX < 3.2 || spanZ < 3.2) return;
   const marginX = Math.min(1.4, spanX * 0.22);
   const marginZ = Math.min(1.4, spanZ * 0.22);
-  const place = (sx: number, sz: number): Point2 => [
-    cx + (sx - 0.5) * Math.max(0.2, spanX - marginX * 2),
-    cz + (sz - 0.5) * Math.max(0.2, spanZ - marginZ * 2),
-  ];
+  // The bounding box is not the roof. L-shaped and narrow buildings would get
+  // tanks or laundry hanging over empty air unless every anchor point is
+  // checked against the real footprint with a small clearance for the item.
+  const inside = (x: number, z: number, clearance: number): boolean =>
+    pointInRing(x, z, ring) &&
+    pointInRing(x + clearance, z, ring) &&
+    pointInRing(x - clearance, z, ring) &&
+    pointInRing(x, z + clearance, ring) &&
+    pointInRing(x, z - clearance, ring);
+  const fallback: Point2 | null = inside(cx, cz, 0.7) ? [cx, cz] : null;
+  const place = (sx: number, sz: number, clearance: number): Point2 | null => {
+    const x = cx + (sx - 0.5) * Math.max(0.2, spanX - marginX * 2);
+    const z = cz + (sz - 0.5) * Math.max(0.2, spanZ - marginZ * 2);
+    if (inside(x, z, clearance)) return [x, z];
+    return fallback;
+  };
   const roll = seededUnit(id, 503);
-  const bulkheadAt = place(0.28 + seededUnit(id, 511) * 0.2, 0.3 + seededUnit(id, 513) * 0.2);
-  if (roll < 0.45) {
+  const bulkheadAt = place(0.28 + seededUnit(id, 511) * 0.2, 0.3 + seededUnit(id, 513) * 0.2, 1.05);
+  if (roll < 0.45 && bulkheadAt) {
     // Stair bulkhead with a flat cap.
     builder.box(bulkheadAt[0], roofY, bulkheadAt[1], 1.8, 1.65, 1.4, wall);
     builder.box(bulkheadAt[0], roofY + 1.65, bulkheadAt[1], 2.0, 0.12, 1.6, trim);
     builder.box(bulkheadAt[0] + 0.98, roofY + 0.1, bulkheadAt[1], 0.05, 1.25, 0.62, rgb('#37413f'));
   }
-  const tankAt = place(0.72 - seededUnit(id, 521) * 0.18, 0.7 - seededUnit(id, 523) * 0.18);
-  if (roll >= 0.25 && roll < 0.72) {
+  const tankAt = place(0.72 - seededUnit(id, 521) * 0.18, 0.7 - seededUnit(id, 523) * 0.18, 0.62);
+  if (roll >= 0.25 && roll < 0.72 && tankAt) {
     const tank = rgb(['#d8d2c4', '#3d6a86', '#8a4a36'][hashString(id) % 3]);
     builder.box(tankAt[0], roofY, tankAt[1], 1.1, 0.22, 1.1, rgb('#6d685d'));
     builder.cylinder(tankAt[0], roofY + 0.22, tankAt[1], 0.56, 1.05, tank, 7);
     builder.cylinder(tankAt[0], roofY + 1.27, tankAt[1], 0.3, 0.12, rgb('#4b4a45'), 7);
   }
-  if (roll >= 0.15 && roll < 0.55) {
-    const dishAt = place(0.2, 0.78);
+  const dishAt = place(0.2, 0.78, 0.4);
+  if (roll >= 0.15 && roll < 0.55 && dishAt) {
     builder.box(dishAt[0], roofY, dishAt[1], 0.09, 0.72, 0.09, rgb('#5a5a56'));
     builder.box(dishAt[0] + 0.12, roofY + 0.55, dishAt[1], 0.6, 0.08, 0.46, rgb('#9a9a94'), 0.45);
   }
-  if (roll >= 0.4 && roll < 0.85) {
-    const antennaAt = place(0.76, 0.22);
+  const antennaAt = place(0.76, 0.22, 0.3);
+  if (roll >= 0.4 && roll < 0.85 && antennaAt) {
     builder.box(antennaAt[0], roofY, antennaAt[1], 0.06, 2.2, 0.06, rgb('#4f4f4b'));
     builder.box(antennaAt[0], roofY + 1.75, antennaAt[1], 0.9, 0.05, 0.05, rgb('#4f4f4b'));
     builder.box(antennaAt[0], roofY + 1.45, antennaAt[1], 0.62, 0.05, 0.05, rgb('#4f4f4b'));
   }
   if (roll >= 0.55) {
     // Two posts and two cloth panels read as a short laundry line.
-    const a = place(0.3, 0.62);
-    const b = place(0.68, 0.58);
-    const dx = b[0] - a[0];
-    const dz = b[1] - a[1];
-    const len = Math.hypot(dx, dz);
-    if (len > 1.2) {
-      const rot = Math.atan2(-dz, dx);
-      builder.box(a[0], roofY, a[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
-      builder.box(b[0], roofY, b[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
-      builder.box((a[0] + b[0]) / 2, roofY + 1.42, (a[1] + b[1]) / 2, len, 0.04, 0.04, rgb('#d6d0c0'), rot);
-      const cloths = ['#c8d4dc', '#d8a34a', '#b85a4a'];
-      for (let i = 0; i < 2; i++) {
-        const t = 0.32 + i * 0.36;
-        builder.box(
-          a[0] + dx * t,
-          roofY + 0.82,
-          a[1] + dz * t,
-          0.52,
-          0.62,
-          0.05,
-          rgb(cloths[(hashString(id) + i) % cloths.length]),
-          rot,
-        );
+    const a = place(0.3, 0.62, 0.3);
+    const b = place(0.68, 0.58, 0.3);
+    if (a && b) {
+      const dx = b[0] - a[0];
+      const dz = b[1] - a[1];
+      const len = Math.hypot(dx, dz);
+      if (len > 1.2) {
+        const rot = Math.atan2(-dz, dx);
+        builder.box(a[0], roofY, a[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
+        builder.box(b[0], roofY, b[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
+        builder.box((a[0] + b[0]) / 2, roofY + 1.42, (a[1] + b[1]) / 2, len, 0.04, 0.04, rgb('#d6d0c0'), rot);
+        const cloths = ['#c8d4dc', '#d8a34a', '#b85a4a'];
+        for (let i = 0; i < 2; i++) {
+          const t = 0.32 + i * 0.36;
+          builder.box(
+            a[0] + dx * t,
+            roofY + 0.82,
+            a[1] + dz * t,
+            0.52,
+            0.62,
+            0.05,
+            rgb(cloths[(hashString(id) + i) % cloths.length]),
+            rot,
+          );
+        }
       }
     }
   }
   if (roll < 0.3) {
     // A darker repair patch breaks the large flat roof slab.
-    const patch = place(0.5, 0.52);
-    builder.box(patch[0], roofY + 0.02, patch[1], 1.6, 0.05, 1.2, roof);
+    const patch = place(0.5, 0.52, 0.85);
+    if (patch) builder.box(patch[0], roofY + 0.02, patch[1], 1.6, 0.05, 1.2, roof);
   }
 }
 
@@ -1346,11 +1361,16 @@ export function buildBuildingGeometry(
           Math.min(255, visual.wall[1] + 26),
           Math.min(255, visual.wall[2] + 22),
         );
-    const darkWall = rgb255(
-      Math.max(0, visual.wall[0] - 24),
-      Math.max(0, visual.wall[1] - 24),
-      Math.max(0, visual.wall[2] - 24),
-    );
+    // The plinth and roof edge must stay a darker shade of the effective
+    // wall colour. Deriving them from the pack colour ignored the palette and
+    // left e.g. brown plinths under blue-grey palettes.
+    const darkWall: RGB = paletteSample
+      ? [wall[0] * 0.72, wall[1] * 0.72, wall[2] * 0.72]
+      : rgb255(
+          Math.max(0, visual.wall[0] - 24),
+          Math.max(0, visual.wall[1] - 24),
+          Math.max(0, visual.wall[2] - 24),
+        );
     const landmark = near && !windowsOnly ? landmarkForBuilding(districtId, building.meta.id) : null;
     // Shop boards and awnings belong on one frontage, not every wall.
     let shopEdge = 0;
@@ -1589,7 +1609,7 @@ export function buildBuildingGeometry(
         if (z < bMinZ) bMinZ = z;
         if (z > bMaxZ) bMaxZ = z;
       }
-      addRoofClutter(builder, building.meta.id, cx, cz, bMinX, bMaxX, bMinZ, bMaxZ, topY + 0.2, trim, roof, wall);
+      addRoofClutter(builder, building.meta.id, ring, cx, cz, bMinX, bMaxX, bMinZ, bMaxZ, topY + 0.2, trim, roof, wall);
     }
     if (near && seededUnit(building.meta.id, 61) > 0.58 && height > 5) {
       const tankR = 0.7;
@@ -2516,7 +2536,16 @@ export function buildPropsGeometry(
         }
         builder.box(x, y + 2.05, z, 2.0, 0.1, 1.35, cloth, rotY);
         builder.box(x, y + 0.72, z, 1.55, 0.1, 0.6, wood, rotY);
-        builder.box(x, y, z + 0.24, 1.45, 0.72, 0.1, rgb('#9a8a6a'), rotY);
+        builder.box(
+          x + Math.sin(rotY) * 0.24,
+          y,
+          z + Math.cos(rotY) * 0.24,
+          1.45,
+          0.72,
+          0.1,
+          rgb('#9a8a6a'),
+          rotY,
+        );
         obstacles.push({ x, z, r: 0.95 });
       } else if (kind === 0) {
         // Lidded street bin.
@@ -2530,8 +2559,10 @@ export function buildPropsGeometry(
           const bz = z - Math.sin(rotY) * along;
           builder.cylinder(bx, y, bz, 0.09, 0.82, concrete, 6);
           builder.cylinder(bx, y + 0.58, bz, 0.1, 0.09, rgb('#d8d2c4'), 6);
+          // One collider per bollard; a single centre circle let the player
+          // walk through both ends of the pair.
+          obstacles.push({ x: bx, z: bz, r: 0.16 });
         }
-        obstacles.push({ x, z, r: 0.24 });
       } else if (kind === 2) {
         // Low concrete planter with a shrub.
         const leaf = rgb(leaves[Math.floor(rng() * leaves.length)]);
