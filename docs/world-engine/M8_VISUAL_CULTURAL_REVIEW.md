@@ -350,6 +350,22 @@ canyon has very deep building shadows. This has not been accepted as a visual
 baseline and may be a lighting, material, LOD or software-renderer issue. The
 full measurements and physical-device checklist are in `DEVICE_ACCEPTANCE.md`.
 
+### Graphics Phase 2-3 fixed-coordinate comparison (2026-12-24)
+
+`review/captures/graphics-phases/` adds 18 before/after pairs (before `22a22cc`,
+after the Phase 2A palettes, Phase 2B landmark register and Phase 3 capped
+detail) at 1280x720, 07:30 clear, high tier for all 12 anchors, mid tier for
+the four Nlongkak anchors and the museum landmark view at high and mid. Draw
+calls are unchanged in all 18 pairs; triangles rose +0.76% to +4.40%; all
+cameras, anchors and pack content hashes match. These frames found and fixed a
+real defect: the museum portico was buried on the sloped site and faced a
+neighbouring house; it now anchors to the local terrain height on the longest
+edge with a clear outward approach. They were viewed by the agent only under
+desktop ANGLE/D3D11; they are not Android Chrome or named cultural review.
+Named reviewer intake and the empty sign-off table live in
+`GRAPHICS_REVIEW_EVIDENCE.md`. The Phase 2-3 palettes and detail remain
+provisional and are not culturally approved.
+
 ## Remaining acceptance gates
 
 M8 must stay partial until all of these are done:

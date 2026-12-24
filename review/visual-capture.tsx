@@ -380,13 +380,20 @@ function App({ entry }: { entry: BaselineEntry }) {
 }
 
 async function loadBaseline(): Promise<BaselineEntry[]> {
-  const files = ['/review/visual-baseline.json', '/review/visual-morning.json', '/review/visual-palettes.json', '/review/visual-night.json'];
+  const files = [
+    '/review/visual-baseline.json',
+    '/review/visual-morning.json',
+    '/review/visual-palettes.json',
+    '/review/visual-night.json',
+    '/review/visual-graphics.json',
+    '/review/visual-landmarks.json',
+  ];
   const entries: BaselineEntry[] = [];
   for (const file of files) {
     const response = await fetch(file, { cache: 'no-store' });
     if (!response.ok) {
-      // The morning matrix is optional; the fixed baseline is required.
-      if (file.includes('morning') || file.includes('palettes')) continue;
+      // Only the Phase 0 fixed baseline is required; extra matrices are optional.
+      if (!file.endsWith('/visual-baseline.json')) continue;
       throw new Error(`HTTP ${response.status} for ${file}`);
     }
     const body = (await response.json()) as { entries: BaselineEntry[] };

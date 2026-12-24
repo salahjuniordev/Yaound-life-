@@ -1,0 +1,98 @@
+{
+  "ready": true,
+  "entry": {
+    "id": "boulevard-museum-facade-graphics-mid",
+    "pack": "boulevard",
+    "districtId": "boulevard",
+    "basePath": "world/boulevard/v1",
+    "worldVersion": "boulevard-2026-10-30-v1",
+    "manifestContentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee",
+    "view": "museum-facade",
+    "osmFeature": "area/376559242",
+    "matchedFeature": "Musée National (osm-a376559242)",
+    "anchorSource": "OSM building footprint centroid in boulevard c_0_0, derived through WorldTransform; not surveyed",
+    "note": "Fixed view of the museum frontage edge (longest OSM edge). Before = commit 22a22cc (no landmark register), after = graphics Phase 2B/3.",
+    "wgs84": {
+      "lon": 11.5156283,
+      "lat": 3.860436
+    },
+    "game": {
+      "x": 350.322,
+      "z": -115.656
+    },
+    "framing": {
+      "eye": [
+        -13.195,
+        7.6,
+        26.397
+      ],
+      "target": [
+        3.078,
+        4.2,
+        8.756
+      ],
+      "fov": 50
+    },
+    "quality": "mid",
+    "minute": 450,
+    "weather": "clear",
+    "viewport": [
+      1280,
+      720
+    ],
+    "dpr": 1,
+    "hidden": [
+      "ui",
+      "crowd",
+      "vehicles"
+    ]
+  },
+  "pack": {
+    "id": "boulevard",
+    "worldVersion": "boulevard-2026-10-30-v1",
+    "contentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee"
+  },
+  "camera": {
+    "eye": [
+      337.127,
+      56.305081389275315,
+      -89.25900000000001
+    ],
+    "target": [
+      353.4,
+      54.42854144573212,
+      -106.9
+    ],
+    "fov": 50
+  },
+  "ground": {
+    "eye": 48.705081389275314,
+    "target": 50.22854144573212
+  },
+  "renderer": "ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU (0x00002DD8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "triangles": 267045,
+  "calls": 23,
+  "chunks": [
+    "c_0_0",
+    "c_1_0",
+    "c_0_1",
+    "c_1_1"
+  ],
+  "tier": "mid",
+  "frame": {
+    "lumaP05": 47,
+    "lumaP50": 76,
+    "lumaP95": 159,
+    "crushedFraction": 0.0033,
+    "clippedFraction": 0.0001,
+    "width": 1280,
+    "height": 720
+  },
+  "anchorWgs84": {
+    "lon": 11.5156283,
+    "lat": 3.860436
+  },
+  "phase": "after",
+  "capturedAt": "2026-12-24T03:59:59.404Z",
+  "captureMethod": "chat cloud browser (preview_playwright), 1280x720, dpr 1"
+}

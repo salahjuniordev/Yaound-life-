@@ -1,6 +1,6 @@
 # Implementation Progress
 
-Last updated: 2026-12-23
+Last updated: 2026-12-24
 
 ## Milestones
 
@@ -189,6 +189,37 @@ input.
   the commit history (`npm run typecheck`, `npm test`, `npm run build`,
   `npm run size`, `npm run world:validate`). No `public/world` files, pack IDs,
   worldVersions, district IDs, place IDs or save schemas changed.
+
+## Graphics PRD close-out round (2026-12-24)
+
+- **Bug fixes (`eb0600c`).** Baseboard/plinth colour now follows the effective
+  palette wall; roof clutter is kept inside irregular footprints with item
+  clearance; the kiosk front panel rotates with the kiosk; each bollard has its
+  own collider.
+- **Museum frontage fix.** The portico is anchored to the local terrain height
+  at the frontage (not the lowest building corner) and placed on the longest
+  edge with a clear outward approach, so a neighbouring building cannot hide
+  it. Covered by a new test in `test/landmarks.test.ts`. Boulevard museum high
+  capture: 307,274 -> 314,348 triangles, median luma 48 -> 61.
+- **Open Buildings contract (`f4afdd5`).** Requires Google Open Buildings
+  attribution and a pinned 64-hex `exportSha256`; `world:build` verifies the
+  digest and records it. Malformed fixture coverage adds wrong field count and
+  out-of-range latitude. All nine configs still keep production ingestion
+  disabled; no licensed export or licence review exists.
+- **Phase 2-3 fixed-coordinate evidence.** `review/visual-graphics.json` and
+  `review/captures/graphics-phases/` contain 18 before/after pairs (before
+  `22a22cc`, after this round): 12 high-tier anchors, four Nlongkak mid-tier
+  views, museum landmark view high and mid. Draw calls unchanged in every pair;
+  triangles +0.76% to +4.40%; all cameras/anchors and 1280x720 viewports match.
+  `scripts/visual-graphics-report.mjs` generates `summary.md` and
+  `test/visual-graphics.test.ts` checks completeness, invariance and freshness.
+- **Phase 5 templates.** `docs/world-engine/GRAPHICS_REVIEW_EVIDENCE.md` adds
+  reviewer intake, photo-permission fields, decision log and sign-off table.
+  Nothing is signed; named review and device acceptance remain open.
+- **Evidence limits.** All new frames are hardware ANGLE/D3D11 desktop frames
+  from the chat cloud browser, not Android Chrome, a low-end phone or named
+  cultural acceptance. No `public/world` file, pack ID, `worldVersion`, place,
+  district or save schema changed.
 
 ## Latest round: software browser acceptance and offline removal fixes
 

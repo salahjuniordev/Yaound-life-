@@ -90,6 +90,15 @@ are evicted first; the LRU never evicts an in-flight load.
   `test/geo.test.ts` are now 1,210,000 and 138,000. The 640,576 figure above is
   the older Phase 0 reference; the 1,137,876 before-detail figure reflects
   later night-window/light-spill geometry already on `main`.
+- Graphics Phase 2/3 fixed-coordinate frames (2026-12-24, 18 before/after pairs
+  at 1280x720, 07:30 clear, same cameras and pack hashes; before `22a22cc`):
+  draw calls did not change in any entry. Rendered triangles rose +0.76% to
+  +4.40% at high/mid across the 12 anchors and the museum view (e.g. Nlongkak
+  roundabout high 448,143 -> 454,461, +1.41%, 22 -> 22 calls; museum high
+  307,274 -> 314,348, +2.30%, 23 -> 23 calls). These are 9-chunk near views, not
+  full-pack totals; full-pack high geometry remains 1,149,444 buildings /
+  125,721 props. Details and per-entry numbers are in
+  `review/captures/graphics-phases/summary.md`.
 - Terrain meshes always use the fine 8 m heightfield; quality changes props,
   shadows and draw distance.
 - Data saver lowers quality and crowd density where supported.

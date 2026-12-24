@@ -316,12 +316,45 @@ Renderer-only additions on `main`:
 
 High-tier Nlongkak geometry moved from 1,137,876 to 1,149,444 building triangles
 (+1.02%) and from 112,065 to 125,721 prop triangles (+12.19%), with 0 added
-merges/draw calls. Low tier adds none of the new detail. Before/after
-fixed-coordinate captures for these phases were **not** produced in this pass;
-the existing `visual-capture.html` and manifest can be reused for that later
-with `?entry=<id>` at the fixed views. As with the other captures, any frame
-taken through the cloud browser is ANGLE/hardware-dependent evidence, not
-Android Chrome or named cultural review.
+merges/draw calls. Low tier adds none of the new detail.
+
+### Fixed-coordinate before/after evidence (2026-12-24)
+
+`review/captures/graphics-phases/` now holds 18 before/after pairs (36 PNGs,
+36 JSON sidecars and `summary.md`) at 1280x720, 07:30 clear, same cameras and
+pack content hashes. Before is commit `22a22cc`; after is the Phase 2A/2B/3
+renderer. The matrix `review/visual-graphics.json` covers all 12 fixed anchors
+at high tier, four Nlongkak mid-tier views and the museum landmark view at high
+and mid.
+
+The museum view (`boulevard-museum-facade`) uses
+`review/visual-landmarks.json`: its camera targets the middle of the museum's
+longest **clear** frontage edge, chosen at runtime so a neighbouring building
+cannot hide the portico. The other six landmark register entries add no
+geometry; their anchors map to the existing baseline views: `febe_viewpoint`
+-> `mont-febe-viewpoint`, `lac_path` -> `lac-municipal-shore`,
+`nlongkak_roundabout` -> `nlongkak-roundabout`, `university_gate` ->
+`ngoa-ekelle-university-gate`, `mokolo_hall` -> `mokolo-market-hall` and
+`boulevard_parade` -> `boulevard-museum-parade`.
+
+Measured across the 18 pairs: draw calls unchanged in every entry, triangles
++0.76% to +4.40%, all cameras and anchors equal, all frames 1280x720. Museum
+high triangles 307,274 -> 314,348 and median luma 48 -> 61 (portico no longer
+buried). `test/visual-graphics.test.ts` checks completeness, geometry/camera
+invariance and summary freshness.
+
+```sh
+node scripts/visual-landmarks.mjs
+node scripts/visual-graphics.mjs
+# before: temporary worktree at 22a22cc, same harness/manifests, serve port 3000
+npm run dev -- --port 3000
+node scripts/visual-graphics-report.mjs
+NODE_OPTIONS='--import ./scripts/test-register.mjs' node --test test/visual-graphics.test.ts
+```
+
+These are desktop ANGLE/D3D11 frames from the chat cloud browser, not Android
+Chrome, a low-end phone or named cultural acceptance. Named review remains
+Phase 5 and is tracked in `docs/world-engine/GRAPHICS_REVIEW_EVIDENCE.md`.
 
 ## Single-view world review (M8)
 

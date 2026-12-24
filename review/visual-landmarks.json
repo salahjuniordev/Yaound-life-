@@ -1,0 +1,56 @@
+{
+  "format": "yaounde-life-visual-landmarks",
+  "formatVersion": 1,
+  "generatedAt": "2026-12-24T00:00:00.000Z",
+  "note": "Graphics Phase 2B landmark view. One new camera for the only landmark that adds geometry; other register entries add no geometry and reuse the fixed baseline anchor views.",
+  "source": "review/visual-baseline.json + src/render/landmarks.ts",
+  "entries": [
+    {
+      "id": "boulevard-museum-facade",
+      "pack": "boulevard",
+      "districtId": "boulevard",
+      "basePath": "world/boulevard/v1",
+      "worldVersion": "boulevard-2026-10-30-v1",
+      "manifestContentHash": "998d68a1fbed1b6d25a70062d63a3e9fc629faf2798a8708fbea2c6fe231c5ee",
+      "view": "museum-facade",
+      "osmFeature": "area/376559242",
+      "matchedFeature": "Musée National (osm-a376559242)",
+      "anchorSource": "OSM building footprint centroid in boulevard c_0_0, derived through WorldTransform; not surveyed",
+      "note": "Fixed view of the museum frontage edge (longest OSM edge). Before = commit 22a22cc (no landmark register), after = graphics Phase 2B/3.",
+      "wgs84": {
+        "lon": 11.5156283,
+        "lat": 3.860436
+      },
+      "game": {
+        "x": 350.322,
+        "z": -115.656
+      },
+      "framing": {
+        "eye": [
+          -13.195,
+          7.6,
+          26.397
+        ],
+        "target": [
+          3.078,
+          4.2,
+          8.756
+        ],
+        "fov": 50
+      },
+      "quality": "high",
+      "minute": 450,
+      "weather": "clear",
+      "viewport": [
+        1280,
+        720
+      ],
+      "dpr": 1,
+      "hidden": [
+        "ui",
+        "crowd",
+        "vehicles"
+      ]
+    }
+  ]
+}

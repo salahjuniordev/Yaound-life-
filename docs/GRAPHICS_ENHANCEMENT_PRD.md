@@ -66,8 +66,8 @@ remaining risks.
 | 2A — District façade palettes | Done (commit `fea7d57`) | `src/render/districtPalettes.ts`, provisional palettes for all nine district IDs, deterministic per-building sampling in merged meshes, tests in `test/districtPalettes.test.ts`. |
 | 2B — Landmark massing | Done (commit `c6db887`) | `src/render/landmarks.ts`: one-to-one register for seven IDs; museum extends real OSM building `osm-a376559242`; other entries use existing OSM meshes or are explicitly skipped. `test/landmarks.test.ts`. |
 | 3 — Roof, frontage and street-edge detail | Done (this round) | Capped merged roof/frontage/street-edge detail; measured high-tier Nlongkak +1.02% building / +12.19% prop triangles, 0 new draw calls, low tier unchanged. `test/detail.test.ts`. |
-| 4 — Licensed Open Buildings and tagged heights | Blocked | No licensed Open Buildings export or licence review exists. Existing opt-in importer and synthetic fixtures remain production-disabled; do not fabricate data. |
-| 5 — Named review and comparison evidence | Blocked on human input | Comparison harness and templates exist. Named reviewer intake, photo permissions and cultural sign-off need real people; do not invent them. Fixed-coordinate before/after captures for Phases 2–3 were also not produced in this pass. |
+| 4 — Licensed Open Buildings and tagged heights | Blocked (contract hardened) | No licensed Open Buildings export or licence review exists. Importer now also requires a Google Open Buildings attribution and a pinned SHA-256 export digest, verified by `world:build`; fixture coverage expanded. Production ingestion stays disabled; do not fabricate data. |
+| 5 — Named review and comparison evidence | Partially complete — named review blocked on human input | 18 fixed-coordinate before/after pairs for Phases 2–3 plus a museum landmark view are committed (`review/captures/graphics-phases/`), with a report/test and an intake/decision template (`docs/world-engine/GRAPHICS_REVIEW_EVIDENCE.md`). Named reviewer, photo permissions, human sign-off and device acceptance still need real people; none were invented. |
 
 ## Implementation record — 2026-12-23
 
@@ -103,11 +103,38 @@ place ID, district ID, `worldVersion` or save schema changed.
   Low: 323,022 buildings, 26,710 props, 0 street-edge items (unchanged by the
   new caps). Draw calls are unchanged because all detail is merged. Regression
   thresholds: 1,210,000 buildings / 138,000 props.
-- **Not completed.** Phase 4 stays blocked on a licensed Open Buildings export
-  and licence review; production ingestion remains disabled. Phase 5 needs a
-  named reviewer, photo permissions and human sign-off; no evidence was
-  invented. Fixed-coordinate before/after captures for Phases 2–3 were not
-  produced, so the new visuals are not visually reviewed or device-accepted.
+- **Not completed (2026-12-23 pass).** Phase 4 stays blocked on a licensed Open
+  Buildings export and licence review; production ingestion remains disabled.
+  Phase 5 needs a named reviewer, photo permissions and human sign-off; no
+  evidence was invented.
+
+## Implementation record — 2026-12-24 close-out round
+
+- **Bug fixes (`eb0600c`).** Baseboard/plinth shading now follows the effective
+  palette wall; roof clutter is kept inside irregular footprints with item
+  clearance; the kiosk front panel rotates with the kiosk; each bollard has its
+  own collider. Museum frontage now sits on the local terrain height and picks
+  the longest edge with a clear outward approach, so the portico is visible and
+  not buried on the sloped site; covered by `test/landmarks.test.ts`.
+- **Open Buildings contract (`f4afdd5`).** Attribution must contain "Google Open
+  Buildings"; `exportSha256` is required (64 hex), checked by `world:build` and
+  recorded in the source/manifest report. Malformed fixtures now cover a wrong
+  field count and an out-of-range latitude. All nine configs still leave
+  production ingestion disabled.
+- **Phase 2–3 fixed-coordinate evidence.** `review/visual-graphics.json` (18
+  entries), `review/visual-landmarks.json`, `scripts/visual-landmarks.mjs`,
+  `scripts/visual-graphics.mjs`, `scripts/visual-graphics-report.mjs`,
+  `review/captures/graphics-phases/` and `test/visual-graphics.test.ts`.
+  Before is commit `22a22cc`; after is this round. Draw calls unchanged in all
+  18 pairs, triangles +0.76% to +4.40%, all cameras/anchors equal, all frames
+  1280x720. Museum high triangles 307,274 -> 314,348, median luma 48 -> 61.
+- **Phase 5 templates.** `docs/world-engine/GRAPHICS_REVIEW_EVIDENCE.md` holds
+  the reviewer intake, photo-permission fields, decision log and sign-off
+  table; all stay empty/pending until a real named reviewer signs.
+- **Still blocked.** Phase 4 needs a licensed export plus legal review before a
+  pack rebuild with a `worldVersion` bump. Phase 5 needs a named local reviewer
+  and a physical Android Chrome/device pass; the committed frames are desktop
+  ANGLE/D3D11 hardware evidence, not device or cultural acceptance.
 
 ## Phase 0 — Baseline and fixed-coordinate capture harness
 
@@ -325,8 +352,8 @@ as absent rather than forcing a location.
 4. `feat(render): add sourced landmark massing with LODs` — this PRD pass.
 5. `feat(render): add capped roof and frontage detail` — this PRD pass.
 6. `feat(render): add capped street-edge and informal frontage detail` — this PRD pass.
-7. `feat(world): ingest licensed Open Buildings with height provenance` — blocked: no export.
-8. `docs: add named review evidence and fixed-coordinate comparisons` — blocked on human input.
+7. `feat(world): ingest licensed Open Buildings with height provenance` — blocked: no licensed export (contract hardened in `f4afdd5`).
+8. `docs: add named review evidence and fixed-coordinate comparisons` — fixed-coordinate comparisons done; named review blocked on human input (`docs/world-engine/GRAPHICS_REVIEW_EVIDENCE.md`).
 
 Discipline: renderer-only phases must not regenerate packs, and Open Buildings
 must not be faked to make visuals look more complete.

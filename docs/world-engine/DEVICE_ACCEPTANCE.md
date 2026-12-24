@@ -55,6 +55,16 @@ show the road, crosswalk, façades, props and the settled tier, but the underexp
 shadow region has not been judged by a human or a hardware device. Do not treat
 these captures as visual acceptance.
 
+## Desktop hardware ANGLE capture (not a device pass)
+
+The 2026-12-24 graphics Phase 2-3 comparison frames
+(`review/captures/graphics-phases/`, 18 pairs) were captured in the cloud
+browser at 1280x720, DPR 1, under
+`ANGLE (NVIDIA, NVIDIA GeForce RTX 5050 Laptop GPU ..., Direct3D11)`. They are
+hardware-GPU desktop frames used for before/after comparison, not Android
+Chrome, a low-end phone or real-device performance evidence. They do not close
+any physical-device checklist item below.
+
 ## Physical-device capture
 
 Use this checklist on the target Android phone before claiming device

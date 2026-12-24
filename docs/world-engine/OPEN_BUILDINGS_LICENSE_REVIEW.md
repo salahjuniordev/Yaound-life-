@@ -14,6 +14,10 @@ outside the repo; this checklist captures the contract and verification steps.*
 ## Pre-ingestion checklist
 
 - [ ] Obtain a licensed Open Buildings export for the Yaoundé bbox.
+- [ ] Pin the export file with `sha256sum` and set
+      `openBuildings.exportSha256` in one area config; `world:build` refuses a
+      mismatching digest and records the digest in the manifest/report.
+- [ ] Confirm the attribution contains "Google Open Buildings".
 - [ ] Record the license + source URL + retrieval date in `licenses.json`.
 - [ ] Legal review confirms the license permits derivative use in this app.
 - [ ] Run the importer against the export; review `OpenBuildingsIssue[]` output.
@@ -25,4 +29,7 @@ outside the repo; this checklist captures the contract and verification steps.*
 ## Blocker
 
 Requires a licensed Open Buildings export + licence review; cannot be completed
-in the cloud VM. Importer contract and tests already exist.
+in the cloud VM. Importer contract and tests already exist. On 2026-12-24 the
+contract was hardened with the Google attribution check, required SHA-256
+export digest and extra malformed-fixture cases; production ingestion remains
+disabled in all nine configs and no Open Buildings footprint is in any pack.

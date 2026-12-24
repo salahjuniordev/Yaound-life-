@@ -20,6 +20,7 @@
     "world:build": "NODE_OPTIONS='--import ./scripts/test-register.mjs' node scripts/world-build.mjs",
     "world:validate": "node scripts/world-validate-all.mjs",
     "visual:check": "node scripts/visual-palettes-check.mjs",
+    "visual:graphics": "node scripts/visual-graphics-report.mjs",
     "world:acquire": "bash scripts/world-acquire.sh"
   },
   "dependencies": {
