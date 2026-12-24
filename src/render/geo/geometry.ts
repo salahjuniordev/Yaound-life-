@@ -4,6 +4,7 @@ import type { DecodedBuilding } from '../../world/buildings';
 import { hashString, polygonArea, polygonCentroid, seededUnit } from '../../world/buildings';
 import { AWNING_COLOURS, BALCONY_RAILS, MARKET_FABRIC, ROUNDABOUT_ISLAND, ROUNDABOUT_RING, SIGN_STYLES, WATER_DEEP, WATER_SHALLOW, WATERWAY, WATERWAY_RIPPLE } from '../palettes';
 import { sampleDistrictPalette } from '../districtPalettes';
+import { landmarkForBuilding } from '../landmarks';
 import type { BuildingGeometry, Heightfield, Poi, WaterFeature, WaterwayFeature, WorldRoad } from '../../world/types';
 import { heightAt } from '../../world/terrain';
 import type { QualityTier } from '../controls';
@@ -989,6 +990,62 @@ function addBalcony(
   }
 }
 
+/**
+ * Bespoke frontage for a landmark that is already an OSM building footprint.
+ * The OSM mass stays the only volume; this only adds a portico, steps,
+ * entablature and sign band in the existing merged near mesh. Visual-only.
+ */
+function addLandmarkFrontage(
+  builder: MeshBuilder,
+  a: Point2,
+  b: Point2,
+  nx: number,
+  nz: number,
+  edgeLength: number,
+  baseY: number,
+  topY: number,
+  trim: RGB,
+  accent: RGB,
+): void {
+  if (edgeLength < 6) return;
+  const dx = (b[0] - a[0]) / edgeLength;
+  const dz = (b[1] - a[1]) / edgeLength;
+  const rotY = Math.atan2(-dz, dx);
+  const mid = edgeLength * 0.5;
+  const width = Math.min(4.4, edgeLength * 0.5);
+  const front = baseY + 0.35;
+  const columnTop = Math.min(topY - 0.5, front + 2.7);
+  if (columnTop - front < 1.6) return;
+  const cx = a[0] + dx * mid;
+  const cz = a[1] + dz * mid;
+  const stone = rgb('#d9d2c2');
+  const dark = rgb('#6f6a5d');
+  const at = (along: number, out: number): Point2 => [
+    cx + dx * along + nx * out,
+    cz + dz * along + nz * out,
+  ];
+  // Two entrance steps in front of the doors.
+  builder.box(cx + nx * 0.62, baseY + 0.03, cz + nz * 0.62, width + 0.5, 0.14, 1.0, stone, rotY);
+  builder.box(cx + nx * 0.52, baseY + 0.17, cz + nz * 0.52, width + 0.2, 0.14, 0.8, stone, rotY);
+  // Four columns supporting a shallow entablature.
+  for (let i = 0; i < 4; i++) {
+    const along = (i - 1.5) * (width / 3.4);
+    const [px, pz] = at(along, 0.92);
+    builder.box(px, front + 0.28, pz, 0.34, columnTop - front - 0.28, 0.34, stone, rotY);
+    builder.box(px, columnTop - 0.08, pz, 0.46, 0.12, 0.46, trim, rotY);
+  }
+  builder.box(cx + nx * 0.92, columnTop + 0.04, cz + nz * 0.92, width + 0.9, 0.34, 0.68, stone, rotY);
+  builder.box(cx + nx * 0.92, columnTop + 0.38, cz + nz * 0.92, width + 1.1, 0.12, 0.82, trim, rotY);
+  // A readable sign band, mounted above the portico.
+  const signY = Math.min(topY - 0.5, columnTop + 0.62);
+  builder.box(cx + nx * 0.16, signY, cz + nz * 0.16, Math.min(3.2, width * 0.8), 0.5, 0.12, accent, rotY);
+  for (let i = 0; i < 3; i++) {
+    const along = (i - 1) * 0.62;
+    const [lx, lz] = at(along, 0.23);
+    builder.box(lx, signY + 0.16, lz, 0.38, 0.2, 0.04, dark, rotY);
+  }
+}
+
 const WINDOW_GLOW = rgb('#ffe7a8');
 
 function addBuildingWindows(
@@ -1131,6 +1188,7 @@ export function buildBuildingGeometry(
       Math.max(0, visual.wall[1] - 24),
       Math.max(0, visual.wall[2] - 24),
     );
+    const landmark = near && !windowsOnly ? landmarkForBuilding(districtId, building.meta.id) : null;
     // Shop boards and awnings belong on one frontage, not every wall.
     let shopEdge = 0;
     let shopEdgeLength = 0;
@@ -1279,6 +1337,14 @@ export function buildBuildingGeometry(
       if (!windowsOnly && addBalconyHere && i === shopEdge) {
         const floors = Math.max(1, Math.min(12, Math.round(height / 3.1)));
         addBalcony(builder, a, b, nx, nz, edgeLength, baseY, topY, floors, building.meta.id);
+      }
+      if (landmark && i === shopEdge) {
+        const aEdge = ring[shopEdge];
+        const bEdge = ring[(shopEdge + 1) % ring.length];
+        const edgeLen = Math.hypot(bEdge[0] - aEdge[0], bEdge[1] - aEdge[1]);
+        const [lnx, lnz] = outwardNormal(aEdge, bEdge, cx, cz);
+        const accent = paletteSample ? rgb(paletteSample.accent) : rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
+        addLandmarkFrontage(builder, aEdge, bEdge, lnx, lnz, edgeLen, baseY, topY, trim, accent);
       }
     }
     if (windowsOnly) continue;
