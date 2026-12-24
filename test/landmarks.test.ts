@@ -168,3 +168,58 @@ test('museum detail is deterministic, finite and bounded in the near mesh only',
   control!.dispose();
   far!.dispose();
 });
+
+test('museum frontage avoids a blocked longest edge and stays on the clear side', () => {
+  const hf = flatField();
+  const museum = museumBuilding();
+  const blocker: BuildingGeometry = {
+    meta: {
+      ...museum.meta,
+      id: 'osm-blocker',
+      sourceId: 'blocker',
+      classification: 'small_house',
+      name: 'Blocker house',
+    },
+    // Sits directly in front of the museum's longest edge (x = 28).
+    ring: [[34, -36], [46, -36], [46, -18], [34, -18]],
+  };
+  const blockerDecoded: DecodedBuilding = {
+    ...museumDecoded(),
+    ring: blocker.ring as [number, number][],
+    classification: 'small_house',
+  };
+  const control = buildBuildingGeometry([blocker], [blockerDecoded], hf, 'high', 'solid', 'boulevard');
+  const withLandmark = buildBuildingGeometry(
+    [museum, blocker],
+    [museumDecoded(), blockerDecoded],
+    hf,
+    'high',
+    'solid',
+    'boulevard',
+  );
+  const museumControl = buildBuildingGeometry([museum], [museumDecoded()], hf, 'high', 'solid', undefined);
+  assert.ok(control && withLandmark && museumControl);
+  // Added vertices are present in the combined mesh and not in either control.
+  const keys = (geometry: THREE.BufferGeometry) => {
+    const values = (geometry.attributes.position as THREE.BufferAttribute).array;
+    const set = new Set<string>();
+    for (let i = 0; i < values.length; i += 3) {
+      set.add(`${values[i].toFixed(2)},${values[i + 1].toFixed(2)},${values[i + 2].toFixed(2)}`);
+    }
+    return set;
+  };
+  const combined = (withLandmark!.attributes.position as THREE.BufferAttribute).array;
+  const blockerKeys = keys(control!);
+  const museumKeys = keys(museumControl!);
+  const added: number[][] = [];
+  for (let i = 0; i < combined.length; i += 3) {
+    const key = `${combined[i].toFixed(2)},${combined[i + 1].toFixed(2)},${combined[i + 2].toFixed(2)}`;
+    if (!blockerKeys.has(key) && !museumKeys.has(key)) added.push([combined[i], combined[i + 1], combined[i + 2]]);
+  }
+  assert.ok(added.length > 0, 'landmark frontage should be present');
+  const maxX = Math.max(...added.map((vertex) => vertex[0]));
+  assert.ok(maxX < 5, `frontage should move to the clear x=0 side, got maxX=${maxX.toFixed(2)}`);
+  control!.dispose();
+  withLandmark!.dispose();
+  museumControl!.dispose();
+});

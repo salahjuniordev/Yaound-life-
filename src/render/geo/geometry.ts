@@ -1156,6 +1156,7 @@ function addLandmarkFrontage(
   edgeLength: number,
   baseY: number,
   topY: number,
+  groundY: number,
   trim: RGB,
   accent: RGB,
 ): void {
@@ -1165,7 +1166,11 @@ function addLandmarkFrontage(
   const rotY = Math.atan2(-dz, dx);
   const mid = edgeLength * 0.5;
   const width = Math.min(4.4, edgeLength * 0.5);
-  const front = baseY + 0.35;
+  // The building base is the lowest corner of a large footprint. On a slope
+  // that buries a portico anchored to the base, so the steps and columns sit
+  // on the terrain at the frontage midpoint, not at the global base height.
+  const localGround = Math.max(baseY, groundY);
+  const front = localGround + 0.35;
   const columnTop = Math.min(topY - 0.5, front + 2.7);
   if (columnTop - front < 1.6) return;
   const cx = a[0] + dx * mid;
@@ -1177,8 +1182,8 @@ function addLandmarkFrontage(
     cz + dz * along + nz * out,
   ];
   // Two entrance steps in front of the doors.
-  builder.box(cx + nx * 0.62, baseY + 0.03, cz + nz * 0.62, width + 0.5, 0.14, 1.0, stone, rotY);
-  builder.box(cx + nx * 0.52, baseY + 0.17, cz + nz * 0.52, width + 0.2, 0.14, 0.8, stone, rotY);
+  builder.box(cx + nx * 0.62, localGround + 0.03, cz + nz * 0.62, width + 0.5, 0.14, 1.0, stone, rotY);
+  builder.box(cx + nx * 0.52, localGround + 0.17, cz + nz * 0.52, width + 0.2, 0.14, 0.8, stone, rotY);
   // Four columns supporting a shallow entablature.
   for (let i = 0; i < 4; i++) {
     const along = (i - 1.5) * (width / 3.4);
@@ -1196,6 +1201,55 @@ function addLandmarkFrontage(
     const [lx, lz] = at(along, 0.23);
     builder.box(lx, signY + 0.16, lz, 0.38, 0.2, 0.04, dark, rotY);
   }
+}
+
+/**
+ * Pick the edge for a landmark frontage. The longest edge can face a
+ * neighbouring building, which hides the portico from every street approach.
+ * Prefer the longest edge whose outward approach is not inside another
+ * building, falling back to the longest edge when no approach is clear.
+ */
+function chooseLandmarkFrontageEdge(
+  ring: Point2[],
+  buildings: BuildingGeometry[],
+  selfIndex: number,
+  fallbackEdge: number,
+): number {
+  const [cx, cz] = polygonCentroid(ring);
+  let best = -1;
+  let bestLength = 0;
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (length < 6 || length <= bestLength) continue;
+    const [nx, nz] = outwardNormal(a, b, cx, cz);
+    const mx = (a[0] + b[0]) / 2;
+    const mz = (a[1] + b[1]) / 2;
+    const dx = (b[0] - a[0]) / length;
+    const dz = (b[1] - a[1]) / length;
+    let clear = true;
+    for (const dist of [4, 8, 12, 18, 24]) {
+      for (const lateral of [-3, 0, 3]) {
+        const px = mx + nx * dist + dx * lateral;
+        const pz = mz + nz * dist + dz * lateral;
+        for (let j = 0; j < buildings.length; j++) {
+          if (j === selfIndex) continue;
+          if (pointInRing(px, pz, buildings[j].ring)) {
+            clear = false;
+            break;
+          }
+        }
+        if (!clear) break;
+      }
+      if (!clear) break;
+    }
+    if (clear) {
+      best = i;
+      bestLength = length;
+    }
+  }
+  return best >= 0 ? best : fallbackEdge;
 }
 
 const WINDOW_GLOW = rgb('#ffe7a8');
@@ -1384,6 +1438,7 @@ export function buildBuildingGeometry(
         shopEdge = i;
       }
     }
+    const landmarkEdge = landmark ? chooseLandmarkFrontageEdge(ring, buildings, index, shopEdge) : -1;
     for (let i = 0; i < ring.length; i++) {
       const a = ring[i];
       const b = ring[(i + 1) % ring.length];
@@ -1521,13 +1576,14 @@ export function buildBuildingGeometry(
         const floors = Math.max(1, Math.min(12, Math.round(height / 3.1)));
         addBalcony(builder, a, b, nx, nz, edgeLength, baseY, topY, floors, building.meta.id);
       }
-      if (landmark && i === shopEdge) {
-        const aEdge = ring[shopEdge];
-        const bEdge = ring[(shopEdge + 1) % ring.length];
+      if (landmark && i === landmarkEdge) {
+        const aEdge = ring[landmarkEdge];
+        const bEdge = ring[(landmarkEdge + 1) % ring.length];
         const edgeLen = Math.hypot(bEdge[0] - aEdge[0], bEdge[1] - aEdge[1]);
         const [lnx, lnz] = outwardNormal(aEdge, bEdge, cx, cz);
         const accent = paletteSample ? rgb(paletteSample.accent) : rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
-        addLandmarkFrontage(builder, aEdge, bEdge, lnx, lnz, edgeLen, baseY, topY, trim, accent);
+        const frontageGroundY = heightAt(hf, (aEdge[0] + bEdge[0]) / 2, (aEdge[1] + bEdge[1]) / 2);
+        addLandmarkFrontage(builder, aEdge, bEdge, lnx, lnz, edgeLen, baseY, topY, frontageGroundY, trim, accent);
       }
       if (!landmark && frontageDetailIndices.has(index) && i === shopEdge) {
         addFrontageDetail(builder, a, b, nx, nz, edgeLength, baseY, topY, trim, building.meta.id);
