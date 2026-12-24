@@ -1,6 +1,6 @@
 # Implementation Progress
 
-Last updated: 2026-12-04
+Last updated: 2026-12-23
 
 ## Milestones
 
@@ -132,6 +132,63 @@ Latest results:
   Every registered pack passes the production-loader geometry smoke test; only
   Nlongkak has had a renderer/WebGL review, and none has had a production
   visual/performance pass.
+
+## Graphics enhancement PRD round (2026-12-23)
+
+Renderer-only graphics work started from `docs/GRAPHICS_ENHANCEMENT_PRD.md`.
+Phases 0 and 1 were already on `main`; this round added the remaining
+renderer-only items and stopped at the two evidence gates that need external
+input.
+
+- **Phase 2A — provisional district façade palettes.** New
+  `src/render/districtPalettes.ts` defines wall, trim, roof, accent and sign
+  colours for all nine stable district IDs with `status: 'provisional'`. Each
+  building samples deterministically from its district palette in the merged,
+  vertex-coloured near/far building meshes; unknown districts keep the pack's
+  decoded colours. `test/districtPalettes.test.ts` covers completeness,
+  determinism, variation and fallback. No pack, manifest, building ID or save
+  changed.
+- **Phase 2B — sourced landmark register.** New `src/render/landmarks.ts` maps
+  the seven gameplay landmark IDs one-to-one to real pack features or explicit
+  skips. `museum` extends the real OSM Musée National footprint
+  (`osm-a376559242`, boulevard `c_0_0`) with a merged portico, steps,
+  entablature and sign band. `nlongkak_roundabout`, `lac_path` and
+  `boulevard_parade` use existing OSM road/water meshes without duplicate mass.
+  `febe_viewpoint`, `university_gate` and `mokolo_hall` are marked
+  `skipped_no_safe_match` because the packs have no safe footprint; no guessed
+  geometry was placed. `test/landmarks.test.ts` covers mapping, WGS84 derivation
+  through the pack transform, the real building match, deterministic finite
+  geometry and a 400-triangle cap.
+- **Phase 3 — capped roof, frontage and street-edge detail.** Merged detail
+  caps are 0/4/8 roof items, 0/4/8 frontage items and 0/8/16 street-edge items
+  per chunk for low/mid/high. Roof clutter adds deterministic stair bulkheads,
+  water tanks, satellite dishes, antennas, laundry lines and roof patches on
+  flat roofs. Frontage adds a cornice, pilasters and an AC unit on selected
+  non-landmark shop/office/apartment frontages. Street-edge adds bins,
+  bollards, planters, benches and a small lean-to kiosk just beyond the
+  pavement, with obstacle colliders for blocking items and the existing
+  building/road/prop clearance checks. Low tier adds none of these. Measured
+  high-tier Nlongkak geometry: 1,149,444 building triangles (+1.02% over the
+  pre-detail 1,137,876) and 125,721 prop triangles (+12.19% over 112,065), with
+  256 street-edge items; draw calls do not increase because the items stay in
+  the existing near building/prop meshes. The high-tier regression thresholds
+  in `test/geo.test.ts` are 1,210,000 buildings / 138,000 props. `test/detail.test.ts`
+  covers caps, determinism, finite geometry and low-tier exclusion.
+- **Phase 4 — Open Buildings: blocked.** No licensed local export or licence
+  review exists. The existing opt-in importer and synthetic fixtures remain
+  production-disabled; no footprint was fabricated and no pack was rebuilt.
+- **Phase 5 — named review: blocked on human input.** The review templates and
+  capture harness exist, but no named reviewer, photo permission or sign-off
+  was supplied. No cultural-accuracy claim is made. Every new colour and
+  provenance status remains provisional.
+- **Evidence limits.** New before/after fixed-coordinate captures for Phases 2
+  and 3 were not produced in this pass. Existing committed captures under
+  `review/captures/` were taken through the cloud browser under hardware
+  ANGLE/D3D11, not Android Chrome; the new palette/detail frames are not
+  visually reviewed. Verification for this round: see final gate results in
+  the commit history (`npm run typecheck`, `npm test`, `npm run build`,
+  `npm run size`, `npm run world:validate`). No `public/world` files, pack IDs,
+  worldVersions, district IDs, place IDs or save schemas changed.
 
 ## Latest round: software browser acceptance and offline removal fixes
 

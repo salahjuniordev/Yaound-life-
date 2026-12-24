@@ -21,6 +21,9 @@ type Point2 = [number, number];
 export const BALCONY_LIMITS: Record<QualityTier, number> = { low: 0, mid: 5, high: 10 };
 export const COMPOUND_WALL_LIMITS: Record<QualityTier, number> = { low: 0, mid: 4, high: 8 };
 export const PARKING_BAY_LIMITS: Record<QualityTier, number> = { low: 0, mid: 1, high: 2 };
+export const ROOF_DETAIL_LIMITS: Record<QualityTier, number> = { low: 0, mid: 4, high: 8 };
+export const FRONTAGE_DETAIL_LIMITS: Record<QualityTier, number> = { low: 0, mid: 4, high: 8 };
+export const STREET_EDGE_LIMITS: Record<QualityTier, number> = { low: 0, mid: 8, high: 16 };
 export const VENDOR_STANDS_PER_MARKET = 2;
 
 const colorCache = new Map<string, RGB>();
@@ -995,6 +998,140 @@ function addBalcony(
  * The OSM mass stays the only volume; this only adds a portico, steps,
  * entablature and sign band in the existing merged near mesh. Visual-only.
  */
+/**
+ * Capped roof clutter for a flat-roofed building: stair bulkhead, water tank,
+ * satellite dish, antenna, roof patch or a short laundry line. Every item is
+ * deterministic from the building id and sits on the roof slab (no floating).
+ */
+function addRoofClutter(
+  builder: MeshBuilder,
+  id: string,
+  cx: number,
+  cz: number,
+  minX: number,
+  maxX: number,
+  minZ: number,
+  maxZ: number,
+  roofY: number,
+  trim: RGB,
+  roof: RGB,
+  wall: RGB,
+): void {
+  const spanX = maxX - minX;
+  const spanZ = maxZ - minZ;
+  if (spanX < 3.2 || spanZ < 3.2) return;
+  const marginX = Math.min(1.4, spanX * 0.22);
+  const marginZ = Math.min(1.4, spanZ * 0.22);
+  const place = (sx: number, sz: number): Point2 => [
+    cx + (sx - 0.5) * Math.max(0.2, spanX - marginX * 2),
+    cz + (sz - 0.5) * Math.max(0.2, spanZ - marginZ * 2),
+  ];
+  const roll = seededUnit(id, 503);
+  const bulkheadAt = place(0.28 + seededUnit(id, 511) * 0.2, 0.3 + seededUnit(id, 513) * 0.2);
+  if (roll < 0.45) {
+    // Stair bulkhead with a flat cap.
+    builder.box(bulkheadAt[0], roofY, bulkheadAt[1], 1.8, 1.65, 1.4, wall);
+    builder.box(bulkheadAt[0], roofY + 1.65, bulkheadAt[1], 2.0, 0.12, 1.6, trim);
+    builder.box(bulkheadAt[0] + 0.98, roofY + 0.1, bulkheadAt[1], 0.05, 1.25, 0.62, rgb('#37413f'));
+  }
+  const tankAt = place(0.72 - seededUnit(id, 521) * 0.18, 0.7 - seededUnit(id, 523) * 0.18);
+  if (roll >= 0.25 && roll < 0.72) {
+    const tank = rgb(['#d8d2c4', '#3d6a86', '#8a4a36'][hashString(id) % 3]);
+    builder.box(tankAt[0], roofY, tankAt[1], 1.1, 0.22, 1.1, rgb('#6d685d'));
+    builder.cylinder(tankAt[0], roofY + 0.22, tankAt[1], 0.56, 1.05, tank, 7);
+    builder.cylinder(tankAt[0], roofY + 1.27, tankAt[1], 0.3, 0.12, rgb('#4b4a45'), 7);
+  }
+  if (roll >= 0.15 && roll < 0.55) {
+    const dishAt = place(0.2, 0.78);
+    builder.box(dishAt[0], roofY, dishAt[1], 0.09, 0.72, 0.09, rgb('#5a5a56'));
+    builder.box(dishAt[0] + 0.12, roofY + 0.55, dishAt[1], 0.6, 0.08, 0.46, rgb('#9a9a94'), 0.45);
+  }
+  if (roll >= 0.4 && roll < 0.85) {
+    const antennaAt = place(0.76, 0.22);
+    builder.box(antennaAt[0], roofY, antennaAt[1], 0.06, 2.2, 0.06, rgb('#4f4f4b'));
+    builder.box(antennaAt[0], roofY + 1.75, antennaAt[1], 0.9, 0.05, 0.05, rgb('#4f4f4b'));
+    builder.box(antennaAt[0], roofY + 1.45, antennaAt[1], 0.62, 0.05, 0.05, rgb('#4f4f4b'));
+  }
+  if (roll >= 0.55) {
+    // Two posts and two cloth panels read as a short laundry line.
+    const a = place(0.3, 0.62);
+    const b = place(0.68, 0.58);
+    const dx = b[0] - a[0];
+    const dz = b[1] - a[1];
+    const len = Math.hypot(dx, dz);
+    if (len > 1.2) {
+      const rot = Math.atan2(-dz, dx);
+      builder.box(a[0], roofY, a[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
+      builder.box(b[0], roofY, b[1], 0.07, 1.55, 0.07, rgb('#5c554a'));
+      builder.box((a[0] + b[0]) / 2, roofY + 1.42, (a[1] + b[1]) / 2, len, 0.04, 0.04, rgb('#d6d0c0'), rot);
+      const cloths = ['#c8d4dc', '#d8a34a', '#b85a4a'];
+      for (let i = 0; i < 2; i++) {
+        const t = 0.32 + i * 0.36;
+        builder.box(
+          a[0] + dx * t,
+          roofY + 0.82,
+          a[1] + dz * t,
+          0.52,
+          0.62,
+          0.05,
+          rgb(cloths[(hashString(id) + i) % cloths.length]),
+          rot,
+        );
+      }
+    }
+  }
+  if (roll < 0.3) {
+    // A darker repair patch breaks the large flat roof slab.
+    const patch = place(0.5, 0.52);
+    builder.box(patch[0], roofY + 0.02, patch[1], 1.6, 0.05, 1.2, roof);
+  }
+}
+
+/**
+ * Capped frontage accents: a cornice band along the main frontage and one
+ * exterior AC unit on a tall building. Merged into the near building mesh;
+ * deterministic from the building id and visual-only.
+ */
+function addFrontageDetail(
+  builder: MeshBuilder,
+  a: Point2,
+  b: Point2,
+  nx: number,
+  nz: number,
+  edgeLength: number,
+  baseY: number,
+  topY: number,
+  trim: RGB,
+  id: string,
+): void {
+  if (edgeLength < 4) return;
+  const dx = (b[0] - a[0]) / edgeLength;
+  const dz = (b[1] - a[1]) / edgeLength;
+  const rotY = Math.atan2(-dz, dx);
+  const mid = edgeLength * 0.5;
+  const cx = a[0] + dx * mid + nx * 0.09;
+  const cz = a[1] + dz * mid + nz * 0.09;
+  builder.box(cx, topY - 0.42, cz, edgeLength - 0.5, 0.16, 0.18, trim, rotY);
+  // Two shallow pilasters frame the shop window bay.
+  for (const frac of [0.16, 0.84]) {
+    const px = a[0] + dx * (edgeLength * frac) + nx * 0.11;
+    const pz = a[1] + dz * (edgeLength * frac) + nz * 0.11;
+    builder.box(px, baseY + 0.55, pz, 0.28, Math.min(2.4, topY - baseY - 1.0), 0.14, trim, rotY);
+  }
+  if (topY - baseY > 5.6) {
+    const frac = 0.28 + seededUnit(id, 611) * 0.44;
+    const ax = a[0] + dx * (edgeLength * frac) + nx * 0.26;
+    const az = a[1] + dz * (edgeLength * frac) + nz * 0.26;
+    const acY = baseY + 3.55;
+    if (acY + 0.62 < topY - 0.5) {
+      builder.box(ax, acY, az, 0.82, 0.46, 0.32, rgb('#d6d2c8'), rotY);
+      builder.box(ax + nx * 0.02, acY + 0.12, az + nz * 0.02, 0.62, 0.28, 0.06, rgb('#6b6a64'), rotY);
+      const pipe = rgb('#8a857a');
+      builder.box(ax - dx * 0.5, acY - 1.2, az - dz * 0.5, 0.07, 1.3, 0.07, pipe, rotY);
+    }
+  }
+}
+
 function addLandmarkFrontage(
   builder: MeshBuilder,
   a: Point2,
@@ -1141,6 +1278,32 @@ export function buildBuildingGeometry(
   const glassBottom = rgb('#26333d');
   const doorColor = rgb('#3a3029');
   const doorStep = rgb('#9c9486');
+  const roofDetailIndices = new Set<number>();
+  if (near && ROOF_DETAIL_LIMITS[quality] > 0) {
+    const candidates: Array<{ index: number; score: number }> = [];
+    for (let index = 0; index < buildings.length; index++) {
+      const building = buildings[index];
+      if (building.ring.length < 4) continue;
+      if (polygonArea(building.ring) < 40) continue;
+      if (building.meta.height < 4.2) continue;
+      candidates.push({ index, score: seededUnit(building.meta.id, 501) });
+    }
+    candidates.sort((a, b) => a.score - b.score || a.index - b.index);
+    for (const candidate of candidates.slice(0, ROOF_DETAIL_LIMITS[quality])) roofDetailIndices.add(candidate.index);
+  }
+  const frontageDetailIndices = new Set<number>();
+  if (near && FRONTAGE_DETAIL_LIMITS[quality] > 0) {
+    const frontageCandidates: Array<{ index: number; score: number }> = [];
+    for (let index = 0; index < buildings.length; index++) {
+      const building = buildings[index];
+      if (building.ring.length < 4) continue;
+      if (!['shop', 'restaurant', 'office', 'apartment', 'public', 'market'].includes(building.meta.classification)) continue;
+      if (polygonArea(building.ring) < 60) continue;
+      frontageCandidates.push({ index, score: seededUnit(building.meta.id, 601) });
+    }
+    frontageCandidates.sort((a, b) => a.score - b.score || a.index - b.index);
+    for (const candidate of frontageCandidates.slice(0, FRONTAGE_DETAIL_LIMITS[quality])) frontageDetailIndices.add(candidate.index);
+  }
   const balconyLimit = BALCONY_LIMITS[quality];
   const balconyIndices = new Set<number>();
   if (near && balconyLimit > 0) {
@@ -1346,6 +1509,9 @@ export function buildBuildingGeometry(
         const accent = paletteSample ? rgb(paletteSample.accent) : rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
         addLandmarkFrontage(builder, aEdge, bEdge, lnx, lnz, edgeLen, baseY, topY, trim, accent);
       }
+      if (!landmark && frontageDetailIndices.has(index) && i === shopEdge) {
+        addFrontageDetail(builder, a, b, nx, nz, edgeLength, baseY, topY, trim, building.meta.id);
+      }
     }
     if (windowsOnly) continue;
     const isHouse = building.meta.classification === 'small_house' || building.meta.classification === 'large_house';
@@ -1411,6 +1577,19 @@ export function buildBuildingGeometry(
           builder.box((a[0] + b[0]) / 2, topY + 0.18, (a[1] + b[1]) / 2, Math.hypot(b[0] - a[0], b[1] - a[1]), 0.55, 0.2, darkWall, Math.atan2(-(b[1] - a[1]), b[0] - a[0]));
         }
       }
+    }
+    if (roofDetailIndices.has(index) && !useGable) {
+      let bMinX = Infinity;
+      let bMaxX = -Infinity;
+      let bMinZ = Infinity;
+      let bMaxZ = -Infinity;
+      for (const [x, z] of ring) {
+        if (x < bMinX) bMinX = x;
+        if (x > bMaxX) bMaxX = x;
+        if (z < bMinZ) bMinZ = z;
+        if (z > bMaxZ) bMaxZ = z;
+      }
+      addRoofClutter(builder, building.meta.id, cx, cz, bMinX, bMaxX, bMinZ, bMaxZ, topY + 0.2, trim, roof, wall);
     }
     if (near && seededUnit(building.meta.id, 61) > 0.58 && height > 5) {
       const tankR = 0.7;
@@ -1490,6 +1669,7 @@ export interface PropBuild {
     displayTables: number;
     parkingBays: number;
     parkedVehicles: number;
+    streetEdge: number;
   };
 }
 
@@ -1556,6 +1736,7 @@ export function buildPropsGeometry(
     displayTables: 0,
     parkingBays: 0,
     parkedVehicles: 0,
+    streetEdge: 0,
   };
   const rings = buildings.map((b) => b.ring);
   const rng = rngFrom(hashString(chunkId));
@@ -2298,6 +2479,94 @@ export function buildPropsGeometry(
     for (const { building } of candidates) {
       if (compounds >= compoundLimit) break;
       if (addCompoundWalls(building)) compounds++;
+    }
+  }
+
+  // Street-edge detail: bins, bollards, planters and benches just beyond the
+  // pavement. Separately capped by tier, deterministic from chunk/road ids,
+  // grounded with heightAt and kept clear of carriageways and footprints.
+  const streetEdgeLimit = STREET_EDGE_LIMITS[quality];
+  if (streetEdgeLimit > 0) {
+    const concrete = rgb('#b9b1a1');
+    const darkGreen = rgb('#3f5147');
+    const wood = rgb('#8a6b48');
+    const addStreetEdgeItem = (x: number, z: number, kind: number, rotY: number): boolean => {
+      if (isBlocked(x, z, rings, 0.55)) return false;
+      if (nearRoad(x, z, 0.2)) return false;
+      if (obstacles.some((obstacle) => Math.hypot(obstacle.x - x, obstacle.z - z) < obstacle.r + 0.55)) return false;
+      if (x < hf.originX || z < hf.originZ || x > hf.originX + (hf.width - 1) * hf.cellSize || z > hf.originZ + (hf.height - 1) * hf.cellSize) return false;
+      const y = heightAt(hf, x, z);
+      if (kind === 4) {
+        // Small lean-to kiosk with a fabric canopy.
+        if (isBlocked(x, z, rings, 1.1) || nearRoad(x, z, 0.5)) return false;
+        const cloth = rgb(AWNING_COLOURS[hashString(`${chunkId}:${x.toFixed(1)}:${z.toFixed(1)}`) % AWNING_COLOURS.length]);
+        for (const along of [-0.8, 0.8]) {
+          for (const across of [-0.5, 0.5]) {
+            builder.box(
+              x + Math.cos(rotY) * along + Math.sin(rotY) * across,
+              y,
+              z - Math.sin(rotY) * along + Math.cos(rotY) * across,
+              0.08,
+              2.05,
+              0.08,
+              pole,
+              rotY,
+            );
+          }
+        }
+        builder.box(x, y + 2.05, z, 2.0, 0.1, 1.35, cloth, rotY);
+        builder.box(x, y + 0.72, z, 1.55, 0.1, 0.6, wood, rotY);
+        builder.box(x, y, z + 0.24, 1.45, 0.72, 0.1, rgb('#9a8a6a'), rotY);
+        obstacles.push({ x, z, r: 0.95 });
+      } else if (kind === 0) {
+        // Lidded street bin.
+        builder.box(x, y, z, 0.52, 0.74, 0.46, darkGreen, rotY);
+        builder.box(x, y + 0.74, z, 0.58, 0.08, 0.52, rgb('#2e3c35'), rotY);
+        obstacles.push({ x, z, r: 0.32 });
+      } else if (kind === 1) {
+        // Pair of low bollards at a crossing or corner.
+        for (const along of [-0.34, 0.34]) {
+          const bx = x + Math.cos(rotY) * along;
+          const bz = z - Math.sin(rotY) * along;
+          builder.cylinder(bx, y, bz, 0.09, 0.82, concrete, 6);
+          builder.cylinder(bx, y + 0.58, bz, 0.1, 0.09, rgb('#d8d2c4'), 6);
+        }
+        obstacles.push({ x, z, r: 0.24 });
+      } else if (kind === 2) {
+        // Low concrete planter with a shrub.
+        const leaf = rgb(leaves[Math.floor(rng() * leaves.length)]);
+        builder.box(x, y, z, 0.95, 0.46, 0.62, concrete, rotY);
+        builder.box(x, y + 0.46, z, 1.01, 0.06, 0.68, rgb('#d8d2c4'), rotY);
+        builder.cone(x, y + 0.46, z, 0.42, 0.72, leaf, 6);
+        obstacles.push({ x, z, r: 0.5 });
+      } else {
+        // Simple wooden bench facing the road.
+        builder.box(x, y + 0.42, z, 1.45, 0.1, 0.44, wood, rotY);
+        builder.box(x, y + 0.72, z, 1.45, 0.42, 0.09, wood, rotY);
+        for (const along of [-0.58, 0.58]) {
+          builder.box(x + Math.cos(rotY) * along, y, z - Math.sin(rotY) * along, 0.1, 0.42, 0.38, pole, rotY);
+        }
+        obstacles.push({ x, z, r: 0.5 });
+      }
+      counts.streetEdge++;
+      return true;
+    };
+    let edgeItems = 0;
+    for (const { road } of utilityRoads) {
+      if (edgeItems >= streetEdgeLimit) break;
+      const seed = rngFrom(hashString(`${chunkId}:${road.id}:edge`));
+      const slots = quality === 'high' ? 3 : 2;
+      for (let slot = 0; slot < slots && edgeItems < streetEdgeLimit; slot++) {
+        const t = 0.16 + ((slot + 0.5) / slots) * 0.68 + (seed() - 0.5) * 0.05;
+        const point = sampleRoadPoint(road, t);
+        if (!point) continue;
+        const side = hashString(`${road.id}:${slot}:side`) % 2 === 0 ? 1 : -1;
+        const offset = road.width / 2 + (['trunk', 'primary', 'secondary', 'tertiary'].includes(road.roadClass) ? 2.35 : 2.05) + seed() * 0.3;
+        const x = point.x + point.nx * side * offset;
+        const z = point.z + point.nz * side * offset;
+        const kind = hashString(`${road.id}:${slot}:kind`) % 5;
+        if (addStreetEdgeItem(x, z, kind, point.rotY + (seed() - 0.5) * 0.35)) edgeItems++;
+      }
     }
   }
   const emissiveGeometry = emissiveBuilder.build();

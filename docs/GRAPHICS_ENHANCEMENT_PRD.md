@@ -63,11 +63,51 @@ remaining risks.
 | --- | --- | --- |
 | 0 — Baseline and fixed-coordinate capture harness | Done (earlier commit `a21e51f`) | `review/visual-baseline.json` + 12 packs/views, runner metadata, `review/README.md`; captures were hardware ANGLE/D3D11, not device acceptance. |
 | 1 — Morning lighting | Done (earlier commit `ef838fa`) | `src/render/sun.ts` + `Sky.tsx`; 24 clear/rain before/after pairs at 06:30/07:30/08:30; geometry counts unchanged. |
-| 2A — District façade palettes | In progress | Provisional palettes keyed by the nine district IDs, deterministic per building, applied to merged vertex-coloured maps. |
-| 2B — Landmark massing | In progress | Register keyed by the seven gameplay landmark IDs, sourced from real pack features; stylized/absent entries are labelled. |
-| 3 — Roof, frontage and street-edge detail | Pending | Capped merged detail only; measured against the Phase 0 triangle/draw-call baseline. |
+| 2A — District façade palettes | Done (commit `fea7d57`) | `src/render/districtPalettes.ts`, provisional palettes for all nine district IDs, deterministic per-building sampling in merged meshes, tests in `test/districtPalettes.test.ts`. |
+| 2B — Landmark massing | Done (commit `c6db887`) | `src/render/landmarks.ts`: one-to-one register for seven IDs; museum extends real OSM building `osm-a376559242`; other entries use existing OSM meshes or are explicitly skipped. `test/landmarks.test.ts`. |
+| 3 — Roof, frontage and street-edge detail | Done (this round) | Capped merged roof/frontage/street-edge detail; measured high-tier Nlongkak +1.02% building / +12.19% prop triangles, 0 new draw calls, low tier unchanged. `test/detail.test.ts`. |
 | 4 — Licensed Open Buildings and tagged heights | Blocked | No licensed Open Buildings export or licence review exists. Existing opt-in importer and synthetic fixtures remain production-disabled; do not fabricate data. |
-| 5 — Named review and comparison evidence | Blocked on human input | Comparison harness and templates exist. Named reviewer intake, photo permissions and cultural sign-off need real people; do not invent them. |
+| 5 — Named review and comparison evidence | Blocked on human input | Comparison harness and templates exist. Named reviewer intake, photo permissions and cultural sign-off need real people; do not invent them. Fixed-coordinate before/after captures for Phases 2–3 were also not produced in this pass. |
+
+## Implementation record — 2026-12-23
+
+Renderer-only changes landed on `main`; no world pack, manifest, building ID,
+place ID, district ID, `worldVersion` or save schema changed.
+
+- **Palettes (`fea7d57`).** `src/render/districtPalettes.ts` exports
+  `DISTRICT_PALETTES` keyed by the nine `DistrictId` values, each with
+  `status: 'provisional'`, wall/trim/roof/accent arrays and sign pairs.
+  `sampleDistrictPalette` hashes the building id for deterministic sampling;
+  `paletteForDistrict` returns `null` for unknown districts. `GeoScene` passes
+  `pack.districtId` into `buildBuildingGeometry` (near, windows and far meshes),
+  so merged vertex colours change without new geometry or draw calls.
+- **Landmarks (`c6db887`).** `src/render/landmarks.ts` exports
+  `LANDMARK_REGISTER` for `museum`, `febe_viewpoint`, `lac_path`,
+  `nlongkak_roundabout`, `university_gate`, `mokolo_hall`, `boulevard_parade`.
+  Anchors are pack OSM features; WGS84 is derived via `WorldTransform`.
+  `museum` adds a portico, steps, entablature and sign band onto the real OSM
+  Musée National footprint in boulevard `c_0_0`; the roundabout, lake and
+  parade entries rely on existing OSM meshes; the three without a safe
+  footprint are skipped and labelled `skipped_no_safe_match`.
+- **Detail.** `ROOF_DETAIL_LIMITS`, `FRONTAGE_DETAIL_LIMITS` and
+  `STREET_EDGE_LIMITS` are `0/4/8`, `0/4/8` and `0/8/16` per chunk for
+  low/mid/high. Roof clutter and frontage details stay in the near building
+  mesh; street-edge bins, bollards, planters, benches and a small lean-to
+  kiosk stay in the props mesh with obstacle circles where they block. Every
+  placement uses `heightAt`, existing building/road/prop clearance checks and
+  deterministic hashes.
+- **Measured Nlongkak geometry (production loader, 16 chunks).** High:
+  1,149,444 building triangles (before detail 1,137,876, +1.02%) and 125,721
+  prop triangles (before 112,065, +12.19%), 256 street-edge items. Mid:
+  1,069,014 buildings (+0.59%), 71,627 props (+10.16%), 128 street-edge items.
+  Low: 323,022 buildings, 26,710 props, 0 street-edge items (unchanged by the
+  new caps). Draw calls are unchanged because all detail is merged. Regression
+  thresholds: 1,210,000 buildings / 138,000 props.
+- **Not completed.** Phase 4 stays blocked on a licensed Open Buildings export
+  and licence review; production ingestion remains disabled. Phase 5 needs a
+  named reviewer, photo permissions and human sign-off; no evidence was
+  invented. Fixed-coordinate before/after captures for Phases 2–3 were not
+  produced, so the new visuals are not visually reviewed or device-accepted.
 
 ## Phase 0 — Baseline and fixed-coordinate capture harness
 

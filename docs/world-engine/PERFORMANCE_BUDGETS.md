@@ -76,6 +76,20 @@ are evicted first; the LRU never evicts an in-flight load.
   frame measurements. The live software-Mesa frame at the spawn reported
   736,857 rendered triangles and 92 draw calls; the live frame at the actual
   compound gate reported 944,258 triangles and 94 draw calls.
+- Graphics Phase 2/3 (2026-12-23) re-measured the same 16-chunk pack through the
+  production loader with district palettes and capped detail enabled. High tier:
+  1,149,444 building triangles (before the new detail caps: 1,137,876; +11,568,
+  +1.02%) and 125,721 prop triangles (before: 112,065; +13,656, +12.19%), with
+  256 street-edge items (16 per chunk cap), 8 roof-detail and 8 frontage-detail
+  candidates per chunk. Mid tier: 1,069,014 buildings (+6,234, +0.59%) and
+  71,627 props (+6,606, +10.16%), 128 street-edge items. Low tier is unchanged
+  by the new caps: 323,022 buildings, 26,710 props and 0 street-edge items.
+  These stay inside the requested +10% building / +20% prop gates and add no
+  draw calls because every item is merged into the existing near building or
+  prop mesh. The measured high-tier building/prop regression thresholds in
+  `test/geo.test.ts` are now 1,210,000 and 138,000. The 640,576 figure above is
+  the older Phase 0 reference; the 1,137,876 before-detail figure reflects
+  later night-window/light-spill geometry already on `main`.
 - Terrain meshes always use the fine 8 m heightfield; quality changes props,
   shadows and draw distance.
 - Data saver lowers quality and crowd density where supported.

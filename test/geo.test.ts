@@ -961,8 +961,13 @@ test('every production pack builds finite geometry for every chunk', async () =>
   // every Nlongkak chunk at the highest tier, which is intentionally above the
   // runtime 560 m near LOD, so they catch accidental geometry explosions while
   // leaving room for small visual additions.
+  // Graphics Phase 3 measured Nlongkak high-quality totals after district
+  // palettes, the museum landmark frontage and the capped detail pass:
+  // buildings 1,149,444 (baseline before detail 1,137,876, +1.02%), props
+  // 125,721 (baseline 112,065, +12.19%). Thresholds have a small fixed margin
+  // over those measurements and stay under the +10% / +20% budget gates.
   assert.ok(budget.terrain < 155_000, `Nlongkak terrain triangles ${budget.terrain}`);
   assert.ok(budget.roads < 280_000, `Nlongkak road triangles ${budget.roads}`);
-  assert.ok(budget.buildings < 1_350_000, `Nlongkak near building triangles ${budget.buildings}`);
-  assert.ok(budget.props < 150_000, `Nlongkak prop triangles ${budget.props}`);
+  assert.ok(budget.buildings < 1_210_000, `Nlongkak near building triangles ${budget.buildings}`);
+  assert.ok(budget.props < 138_000, `Nlongkak prop triangles ${budget.props}`);
 });

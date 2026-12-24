@@ -299,6 +299,30 @@ npm run dev -- --port 3000
   lights would be needed for true night readability (follow-up).
 - Captures are hardware-GPU ANGLE/D3D11 frames from the chat cloud browser.
 
+## District palettes, landmark register and capped detail (graphics phases 2–3, 2026-12-23)
+
+Renderer-only additions on `main`:
+
+- `src/render/districtPalettes.ts` supplies provisional per-district wall/trim/
+  roof/accent/sign colours; `GeoScene` passes `pack.districtId` to the merged
+  building geometry so each building samples deterministically.
+- `src/render/landmarks.ts` is the one-to-one landmark register for the seven
+  gameplay `landmarkId` values. `museum` adds a portico/steps/entablature/sign
+  band to real OSM building `osm-a376559242`; three entries use existing OSM
+  meshes and three are explicitly skipped for lack of a safe footprint.
+- Capped roof clutter, frontage cornice/pilasters/AC and street-edge bins,
+  bollards, planters, benches and lean-to kiosks are merged into the existing
+  building/prop meshes. Caps are 0/4/8, 0/4/8 and 0/8/16 per chunk.
+
+High-tier Nlongkak geometry moved from 1,137,876 to 1,149,444 building triangles
+(+1.02%) and from 112,065 to 125,721 prop triangles (+12.19%), with 0 added
+merges/draw calls. Low tier adds none of the new detail. Before/after
+fixed-coordinate captures for these phases were **not** produced in this pass;
+the existing `visual-capture.html` and manifest can be reused for that later
+with `?entry=<id>` at the fixed views. As with the other captures, any frame
+taken through the cloud browser is ANGLE/hardware-dependent evidence, not
+Android Chrome or named cultural review.
+
 ## Single-view world review (M8)
 
 `m8-single-view.html` and `m8-single-view.ts` render production world geometry
