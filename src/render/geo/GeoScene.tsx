@@ -57,6 +57,7 @@ interface ChunkVisual {
   /** Retained source data for a lazy near-detail upgrade. */
   buildings: LoadedChunk['buildings'];
   decodedBuildings: LoadedChunk['decodedBuildings'];
+  districtId: string;
   localRoads: WorldRoad[];
   wet: boolean;
   props: THREE.Mesh | null;
@@ -107,7 +108,7 @@ function triangleCount(geometry: THREE.BufferGeometry | undefined): number {
 function addNearBuildings(visual: ChunkVisual, quality: QualityTier, distance: number): void {
   if (visual.nearBuilt || quality === 'low') return;
   visual.nearBuilt = true;
-  const geometry = buildBuildingGeometry(visual.buildings, visual.decodedBuildings, visual.heightfield, quality);
+  const geometry = buildBuildingGeometry(visual.buildings, visual.decodedBuildings, visual.heightfield, quality, 'solid', visual.districtId);
   if (!geometry) return;
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide, flatShading: true });
   const mesh = new THREE.Mesh(geometry, material);
@@ -116,7 +117,7 @@ function addNearBuildings(visual: ChunkVisual, quality: QualityTier, distance: n
   mesh.visible = true;
   visual.group.add(mesh);
   visual.buildingsNear = mesh;
-  const windowsGeometry = buildBuildingGeometry(visual.buildings, visual.decodedBuildings, visual.heightfield, quality, 'windows');
+  const windowsGeometry = buildBuildingGeometry(visual.buildings, visual.decodedBuildings, visual.heightfield, quality, 'windows', visual.districtId);
   if (windowsGeometry) {
     const minute = useGame.getState().engine?.state.world.minute ?? 420;
     const weather = useGame.getState().engine?.state.world.weather ?? 'sun';
@@ -247,13 +248,13 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
       const ranges = GEO_LOD_POLICY[qualityNow];
       const buildNear = shouldBuildNear(qualityNow, chunkDistance);
       const nearGeometry = buildNear
-        ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow)
+        ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow, 'solid', pack.districtId)
         : null;
       const nearWindowsGeometry = buildNear
-        ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow, 'windows')
+        ? buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, qualityNow, 'windows', pack.districtId)
         : null;
       const farGeometry =
-        qualityNow === 'low' ? nearGeometry : buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, 'low');
+        qualityNow === 'low' ? nearGeometry : buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, 'low', 'solid', pack.districtId);
       const buildingsNear = nearGeometry
         ? new THREE.Mesh(
             nearGeometry,
@@ -331,6 +332,7 @@ export function GeoScene({ pack, quality, onInteract, onStatus, onUnavailable }:
         nearBuilt: buildNear,
         buildings: chunk.buildings,
         decodedBuildings: chunk.decodedBuildings,
+        districtId: pack.districtId,
         localRoads,
         wet: wetNow,
         props: propsMesh,

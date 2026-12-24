@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js
 import type { DecodedBuilding } from '../../world/buildings';
 import { hashString, polygonArea, polygonCentroid, seededUnit } from '../../world/buildings';
 import { AWNING_COLOURS, BALCONY_RAILS, MARKET_FABRIC, ROUNDABOUT_ISLAND, ROUNDABOUT_RING, SIGN_STYLES, WATER_DEEP, WATER_SHALLOW, WATERWAY, WATERWAY_RIPPLE } from '../palettes';
+import { sampleDistrictPalette } from '../districtPalettes';
 import type { BuildingGeometry, Heightfield, Poi, WaterFeature, WaterwayFeature, WorldRoad } from '../../world/types';
 import { heightAt } from '../../world/terrain';
 import type { QualityTier } from '../controls';
@@ -1074,6 +1075,7 @@ export function buildBuildingGeometry(
   hf: Heightfield,
   quality: QualityTier,
   mode: 'solid' | 'windows' = 'solid',
+  districtId?: string,
 ): THREE.BufferGeometry | null {
   const windowsOnly = mode === 'windows';
   const builder = new MeshBuilder();
@@ -1114,13 +1116,16 @@ export function buildBuildingGeometry(
     const baseY = minY - 0.35;
     const height = Math.max(2.8, building.meta.height);
     const topY = baseY + height;
-    const wall = rgb255(visual.wall[0], visual.wall[1], visual.wall[2]);
-    const roof = rgb255(visual.roof[0], visual.roof[1], visual.roof[2]);
-    const trim = rgb255(
-      Math.min(255, visual.wall[0] + 28),
-      Math.min(255, visual.wall[1] + 26),
-      Math.min(255, visual.wall[2] + 22),
-    );
+    const paletteSample = sampleDistrictPalette(districtId, building.meta.id);
+    const wall = paletteSample ? rgb(paletteSample.wall) : rgb255(visual.wall[0], visual.wall[1], visual.wall[2]);
+    const roof = paletteSample ? rgb(paletteSample.roof) : rgb255(visual.roof[0], visual.roof[1], visual.roof[2]);
+    const trim = paletteSample
+      ? rgb(paletteSample.trim)
+      : rgb255(
+          Math.min(255, visual.wall[0] + 28),
+          Math.min(255, visual.wall[1] + 26),
+          Math.min(255, visual.wall[2] + 22),
+        );
     const darkWall = rgb255(
       Math.max(0, visual.wall[0] - 24),
       Math.max(0, visual.wall[1] - 24),
@@ -1196,7 +1201,7 @@ export function buildBuildingGeometry(
         }
       }
       if (i === shopEdge && (building.meta.classification === 'shop' || building.meta.classification === 'restaurant' || building.meta.classification === 'market')) {
-        const style = SIGN_STYLES[hashString(building.meta.id) % SIGN_STYLES.length];
+        const style = paletteSample ? paletteSample.sign : SIGN_STYLES[hashString(building.meta.id) % SIGN_STYLES.length];
         const signBg = rgb(style[0]);
         const signInk = rgb(style[1]);
         const signStart = edgeLength * 0.2;
@@ -1226,7 +1231,9 @@ export function buildBuildingGeometry(
         }
         if (height >= 3.2 && seededUnit(building.meta.id, 31) > 0.45) {
           const start = edgeLength * 0.2;
-          const awningColor = rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
+          const awningColor = paletteSample
+            ? rgb(paletteSample.accent)
+            : rgb(AWNING_COLOURS[hashString(building.meta.id) % AWNING_COLOURS.length]);
           const awx = a[0] + dx * start + nx * 0.85;
           const awz = a[1] + dz * start + nz * 0.85;
           builder.box(awx, signBottom - 0.4, awz, 2.4, 0.12, 1.4, awningColor, rotY);

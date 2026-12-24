@@ -237,7 +237,7 @@ function CaptureScene({ entry }: { entry: BaselineEntry }) {
             mesh.receiveShadow = tier.shadows;
             group.add(mesh);
           }
-          const buildings = buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, quality);
+          const buildings = buildBuildingGeometry(chunk.buildings, chunk.decodedBuildings, chunk.terrain, quality, 'solid', entry.districtId);
           if (buildings) {
             const mesh = new THREE.Mesh(buildings, MULTI_MATERIALS.buildings());
             mesh.name = `buildings-${id}`;
