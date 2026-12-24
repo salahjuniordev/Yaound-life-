@@ -109,8 +109,9 @@ OSM plus Copernicus DEM only.
 
 The optional importer contract is now implemented:
 
-- `src/world/openBuildings.ts` validates the explicit source/licence/attribution
-  config, parses Open Buildings V3 CSV/WKT, filters confidence/area/bounds,
+- `src/world/openBuildings.ts` validates the explicit
+  source/licence/Google-attribution/SHA-256 config, parses Open Buildings V3
+  CSV/WKT, filters confidence/area/bounds,
   deduplicates against OSM and other detections, and emits provenance-bearing
   candidates.
 - `scripts/world-build.mjs` runs the importer only when the area config contains

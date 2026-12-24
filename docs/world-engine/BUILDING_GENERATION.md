@@ -30,8 +30,9 @@ is no production Open Buildings data in any registered pack.
 
 When explicitly enabled with a licensed local CSV export, the pipeline:
 
-1. Validates the source ID, licence, attribution, snapshot date and relative
-   export path.
+1. Validates the source ID, licence, Google Open Buildings attribution, snapshot
+   date, relative export path and pinned SHA-256 digest, then checks the digest
+   against the export file before parsing.
 2. Parses closed `POLYGON`/`MULTIPOLYGON` WKT from the Open Buildings CSV.
 3. Drops detections below the configured confidence threshold.
 4. Projects footprints into game coordinates and applies the same centroid and

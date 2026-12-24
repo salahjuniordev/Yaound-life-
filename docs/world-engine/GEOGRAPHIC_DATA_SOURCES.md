@@ -149,6 +149,37 @@ only synthetic fixtures in `test/fixtures/`. It is build-time code, not runtime
 renderer code. Production ingestion stays disabled until a licensed export is
 committed or supplied locally.
 
+### Acquisition, checksum and ingestion procedure
+
+No licensed export is available in this repository, so this procedure is the
+reproducible path for a future operator with a Google Open Buildings download.
+It is not a claim that ingestion has run.
+
+1. Download the Open Buildings V3 country tiles for Cameroon from the official
+   Google Open Buildings download flow and accept the dataset terms. Record the
+   chosen licence (`CC-BY-4.0` or `ODbL-1.0` after legal review), snapshot date
+   and attribution.
+2. Crop the tiles to one area bbox with any local tool; do not edit values. Keep
+   the resulting CSV outside git (for example under `data/geodata/external/`,
+   which is gitignored).
+3. Pin the file with `sha256sum <file>` and put that digest in the area config
+   as `exportSha256`. `world:build` refuses to run when the file digest does not
+   match, and writes the digest into `manifest.json` and
+   `metadata/build-report.json`.
+4. Set `openBuildings.enabled: true` in exactly that one area config and run
+   `npm run world:build -- data/geodata/config/<area>.json` followed by
+   `npm run world:validate`.
+5. Snapshots of the derived pack are committed only after licence review,
+   visual review and the explicit `worldVersion` bump described above.
+
+Fixture coverage (`test/openBuildings.test.ts`): accepted Polygon and
+MultiPolygon rows, deterministic source IDs, low confidence, outside bounds,
+below minimum area, OSM overlap, duplicate detections, malformed field count,
+invalid area/confidence/coordinate, unsupported WKT, unclosed ring and polygon
+holes. The synthetic export's SHA-256 is pinned in the test source config to
+exercise the checksum contract. All nine checked-in area configs are asserted
+to keep production ingestion disabled.
+
 ### Enabling a licensed export
 
 Add an explicit `openBuildings` block to one area config. Ingestion only runs
@@ -164,6 +195,7 @@ when `enabled` is exactly `true`:
   "attribution": "Google Open Buildings (CC BY 4.0)",
   "snapshotDate": "2023-05-01",
   "exportFile": "data/geodata/external/open-buildings-nlongkak.csv",
+  "exportSha256": "<64-character sha256 of the pinned export>",
   "minConfidence": 0.75,
   "usage": "Optional building footprints, confidence-filtered and deduplicated against OpenStreetMap."
 }
@@ -174,9 +206,11 @@ Contract rules enforced by the build:
 - The source ID must be `google_open_buildings_v3`.
 - The licence must be one of the two licences Google publishes for the dataset:
   `CC-BY-4.0` or `ODbL-1.0`. The selected licence and attribution are copied
-  into provenance, `manifest.json`, and `licenses.json`.
+  into provenance, `manifest.json`, and `licenses.json`. The attribution must
+  contain the words "Google Open Buildings".
 - `snapshotDate` must be a real date; `exportFile` must be a relative `.csv`
-  path with no parent traversal.
+  path with no parent traversal; `exportSha256` is a required 64-character
+  SHA-256 hex digest and must match the file contents at build time.
 - The CSV must contain `latitude`, `longitude`, `area_in_meters`, `confidence`,
   and `geometry` columns. `geometry` must be closed `POLYGON` or
   `MULTIPOLYGON` WKT; holes, 3D WKT and non-polygon WKT are rejected.

@@ -32,6 +32,8 @@ export interface OpenBuildingsSourceConfig {
   attribution: string;
   snapshotDate: string;
   exportFile: string;
+  /** SHA-256 hex digest pinning the exact licensed export file. */
+  exportSha256: string;
   minConfidence: number;
   usage: string;
 }
@@ -168,7 +170,7 @@ export function validateOpenBuildingsSourceConfig(value: unknown): string[] {
     errors.push(`openBuildings.id must be ${OPEN_BUILDINGS_SOURCE_ID}`);
   }
 
-  for (const key of ['name', 'url', 'license', 'attribution', 'snapshotDate', 'exportFile'] as const) {
+  for (const key of ['name', 'url', 'license', 'attribution', 'snapshotDate', 'exportFile', 'exportSha256'] as const) {
     if (requiredString(value[key]) === null) errors.push(`openBuildings.${key} must be a non-empty string`);
   }
 
@@ -188,6 +190,10 @@ export function validateOpenBuildingsSourceConfig(value: unknown): string[] {
     errors.push('openBuildings.exportFile must be a relative .csv path without parent traversal');
   }
 
+  if (typeof value.exportSha256 === 'string' && requiredString(value.exportSha256) !== null && !/^[0-9a-f]{64}$/i.test(value.exportSha256.trim())) {
+    errors.push('openBuildings.exportSha256 must be a 64-character SHA-256 hex digest');
+  }
+
   if (value.minConfidence !== undefined) {
     if (typeof value.minConfidence !== 'number' || !Number.isFinite(value.minConfidence)) {
       errors.push('openBuildings.minConfidence must be a finite number');
@@ -196,7 +202,7 @@ export function validateOpenBuildingsSourceConfig(value: unknown): string[] {
     }
   }
 
-  if (typeof value.attribution === 'string' && !/open\s*buildings/i.test(value.attribution)) {
+  if (typeof value.attribution === 'string' && !/google\s+open\s+buildings/i.test(value.attribution)) {
     errors.push('openBuildings.attribution must name Google Open Buildings');
   }
 
@@ -215,6 +221,7 @@ export function parseOpenBuildingsSourceConfig(value: unknown): OpenBuildingsSou
     attribution: String(record.attribution).trim(),
     snapshotDate: String(record.snapshotDate).trim(),
     exportFile: String(record.exportFile).trim(),
+    exportSha256: String(record.exportSha256).trim().toLowerCase(),
     minConfidence:
       record.minConfidence === undefined
         ? OPEN_BUILDINGS_DEFAULT_MIN_CONFIDENCE

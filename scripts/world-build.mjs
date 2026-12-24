@@ -318,6 +318,7 @@ function main() {
       snapshotDate: openBuildingsSource.snapshotDate,
       usage: openBuildingsSource.usage,
       rawFile: openBuildingsSource.exportFile,
+      sha256: openBuildingsSource.exportSha256,
     });
   }
 
@@ -332,7 +333,16 @@ function main() {
   if (openBuildingsPath && !existsSync(openBuildingsPath)) {
     throw new Error(`Missing Open Buildings export: ${openBuildingsPath}`);
   }
-  const openBuildingsCsv = openBuildingsPath ? readFileSync(openBuildingsPath, 'utf8') : null;
+  const openBuildingsBytes = openBuildingsPath ? readFileSync(openBuildingsPath) : null;
+  if (openBuildingsBytes && openBuildingsSource) {
+    const actualSha256 = sha256(openBuildingsBytes);
+    if (actualSha256 !== openBuildingsSource.exportSha256) {
+      throw new Error(
+        `Open Buildings export checksum mismatch: expected ${openBuildingsSource.exportSha256}, got ${actualSha256}`,
+      );
+    }
+  }
+  const openBuildingsCsv = openBuildingsBytes ? openBuildingsBytes.toString('utf8') : null;
 
   const corners = [
     [bbox.minLon, bbox.minLat],
@@ -916,6 +926,7 @@ function main() {
           attribution: openBuildingsSource.attribution,
           snapshotDate: openBuildingsSource.snapshotDate,
           exportFile: openBuildingsSource.exportFile,
+          exportSha256: openBuildingsSource.exportSha256,
           minConfidence: openBuildingsSource.minConfidence,
           stats: openBuildingsStats,
           written: openBuildingsWritten,

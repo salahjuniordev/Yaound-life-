@@ -43,7 +43,7 @@ publishes for Open Buildings V3:
 - Creative Commons Attribution 4.0 (`CC-BY-4.0`), or
 - Open Data Commons Open Database License 1.0 (`ODbL-1.0`).
 
-The chosen licence, snapshot date and attribution must be written into
+The chosen licence, snapshot date, attribution and export SHA-256 digest must be written into
 `manifest.json` and `licenses.json`, and retained on every imported building.
 The attribution must name Google Open Buildings. Because the pack already
 contains ODbL-derived OSM data, the chosen Open Buildings licence and the

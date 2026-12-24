@@ -30,6 +30,8 @@ function source(overrides: Partial<OpenBuildingsSourceConfig> = {}): OpenBuildin
     attribution: 'Google Open Buildings (synthetic test fixture)',
     snapshotDate: '2023-05-01',
     exportFile: 'test/fixtures/open-buildings-synthetic.csv',
+    // SHA-256 of the synthetic CSV: pins the fixture to the config contract.
+    exportSha256: '30372a04a18a5f1678421825cc587bec90d342c4c43df4456fd3e14a6c4b22b5',
     minConfidence: 0.75,
     usage: 'Synthetic contract test only; never a production source.',
     ...overrides,
@@ -72,6 +74,7 @@ test('Open Buildings source config requires an explicit accepted licence and att
     url: 'http://example.invalid/export',
     snapshotDate: '2023-02-31',
     exportFile: '../outside.csv',
+    exportSha256: 'not-a-digest',
     minConfidence: 0.4,
   });
   assert.ok(bad.some((error) => error.includes('license')));
@@ -79,7 +82,18 @@ test('Open Buildings source config requires an explicit accepted licence and att
   assert.ok(bad.some((error) => error.includes('https')));
   assert.ok(bad.some((error) => error.includes('snapshotDate')));
   assert.ok(bad.some((error) => error.includes('exportFile')));
+  assert.ok(bad.some((error) => error.includes('exportSha256')));
   assert.ok(bad.some((error) => error.includes('minConfidence')));
+
+  const missingChecksum = validateOpenBuildingsSourceConfig({ ...source(), exportSha256: undefined });
+  assert.ok(missingChecksum.some((error) => error.includes('exportSha256')));
+  const shortAttribution = validateOpenBuildingsSourceConfig({ ...source(), attribution: 'Open Buildings (CC BY 4.0)' });
+  assert.ok(shortAttribution.some((error) => error.includes('Google Open Buildings')));
+  const upperChecksum = parseOpenBuildingsSourceConfig({
+    ...source(),
+    exportSha256: source().exportSha256.toUpperCase(),
+  });
+  assert.equal(upperChecksum.exportSha256, source().exportSha256);
   assert.throws(() => parseOpenBuildingsSourceConfig({ ...source(), license: 'proprietary' }), /Invalid Open Buildings source config/);
 });
 
@@ -132,11 +146,19 @@ test('Open Buildings CSV parser reports malformed and unsupported rows without a
   assert.equal(parsed.rows.length, 0);
   assert.deepEqual(
     parsed.issues.map((issue) => issue.reason),
-    ['invalid-area', 'invalid-confidence', 'unsupported-geometry', 'invalid-geometry', 'unsupported-geometry'],
+    [
+      'invalid-area',
+      'invalid-confidence',
+      'unsupported-geometry',
+      'invalid-geometry',
+      'unsupported-geometry',
+      'malformed-row',
+      'invalid-coordinate',
+    ],
   );
   assert.deepEqual(
     parsed.issues.map((issue) => issue.rowNumber),
-    [2, 3, 4, 5, 6],
+    [2, 3, 4, 5, 6, 7, 8],
   );
 });
 
